@@ -9,9 +9,69 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Daniel Rios </title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+		<style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        color: #111;
+        background-color: #fff;
+        line-height: 1.6;
+      }
+      h1 { font-size: 1.8rem; font-weight: 600; margin-bottom: 0.2rem; }
+      .subtitle { color: #666; font-size: 1rem; margin-bottom: 2rem; }
+      .nav-links a { margin-right: 1rem; color: #0066cc; text-decoration: none; }
+      .nav-links a:hover { text-decoration: underline; }
+      section { margin-top: 2.5rem; }
+      h2 { font-size: 1.3rem; border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
+      ul.project-list { list-style: none; padding: 0; }
+      ul.project-list li { margin-bottom: 1.2rem; }
+      ul.project-list a { font-weight: 500; color: #111; text-decoration: none; }
+      ul.project-list a:hover { color: #0066cc; }
+      .tag { font-size: 0.8rem; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+    </style>
 	</head>
 	<body>
-		<h1>Astro</h1>
-	</body>
+    <header>
+      <h1>Daniel Ríos</h1>
+      <p class="subtitle">Mathematician & Electrical Engineering Specialist</p>
+      <div class="nav-links">
+        <a href="https://github.com/your-username" target="_blank">GitHub</a>
+        <a href="https://linkedin.com/in/your-username" target="_blank">LinkedIn</a>
+        <a href="mailto:your-email@domain.com">Contact</a>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>About</h2>
+        <p>
+          Mathematician focused on solving complex electrical engineering challenges through advanced mathematical modeling, numerical analysis, linear algebra, and custom scientific computing software.
+        </p>
+      </section>
+
+      <section>
+        <h2>Featured Projects</h2>
+        <ul class="project-list">
+          <li>
+            <a href="#">01. Newton-Raphson Power Flow Analysis</a>
+            <span class="tag">Python</span> <span class="tag">Linear Algebra</span>
+            <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
+              Numerical solution of non-linear power equations in electrical transmission networks.
+            </p>
+          </li>
+          <li>
+            <a href="#">02. 2D Electromagnetic Wave Simulation (FDTD)</a>
+            <span class="tag">C++</span> <span class="tag">PDEs</span>
+            <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
+              Finite-Difference Time-Domain discretization of Maxwell's equations.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
 </html>
