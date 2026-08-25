@@ -1,17 +1,15 @@
 ---
-
+// src/pages/index.astro
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Daniel Rios </title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
-		<style>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Daniel Ríos | Ingeniería Matemática</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+    <style>
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         max-width: 680px;
@@ -33,41 +31,43 @@
       ul.project-list a:hover { color: #0066cc; }
       .tag { font-size: 0.8rem; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     </style>
-	</head>
-	<body>
+  </head>
+  <body>
     <header>
       <h1>Daniel Ríos</h1>
-      <p class="subtitle">Mathematician & Electrical Engineering Specialist</p>
+      <p class="subtitle">Matemático & Software Developer</p>
       <div class="nav-links">
-        <a href="https://github.com/your-username" target="_blank">GitHub</a>
-        <a href="https://linkedin.com/in/your-username" target="_blank">LinkedIn</a>
-        <a href="mailto:your-email@domain.com">Contact</a>
+        <a href="https://github.com/Dani-ri" target="_blank">GitHub</a>
+        <a href="https://linkedin.com/in/tu-usuario" target="_blank">LinkedIn</a>
+        <a href="mailto:tu-email@correo.com">Contacto</a>
       </div>
     </header>
 
     <main>
       <section>
-        <h2>About</h2>
+        <h2>Sobre mí</h2>
         <p>
-          Mathematician focused on solving complex electrical engineering challenges through advanced mathematical modeling, numerical analysis, linear algebra, and custom scientific computing software.
+          Soy estudiante del Máster en Ingeniería Matemática. Utilizaré este espacio para documentar mis proyectos 
+          de programación orientados al análisis numérico, la optimización y el modelado de datos, 
+          combinando rigor matemático con desarrollo de software eficiente.
         </p>
       </section>
 
       <section>
-        <h2>Featured Projects</h2>
+        <h2>Proyectos Destacados</h2>
         <ul class="project-list">
           <li>
-            <a href="#">01. Newton-Raphson Power Flow Analysis</a>
-            <span class="tag">Python</span> <span class="tag">Linear Algebra</span>
+            <a href="/proyectos/newton-raphson">01. Resolución de Sistemas No Lineales por Newton-Raphson</a>
+            <span class="tag">Python</span> <span class="tag">Análisis Numérico</span>
             <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
-              Numerical solution of non-linear power equations in electrical transmission networks.
+              Implementación generalizada para encontrar raíces de funciones multivariables mediante la matriz Jacobiana.
             </p>
           </li>
           <li>
-            <a href="#">02. 2D Electromagnetic Wave Simulation (FDTD)</a>
-            <span class="tag">C++</span> <span class="tag">PDEs</span>
+            <a href="#">02. Simulación Monte Carlo y Cadenas de Markov</a>
+            <span class="tag">Python</span> <span class="tag">Estocástica</span>
             <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
-              Finite-Difference Time-Domain discretization of Maxwell's equations.
+              Modelado de procesos estocásticos y cálculo de probabilidades mediante muestreo aleatorio.
             </p>
           </li>
         </ul>
