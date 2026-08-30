@@ -1,77 +1,63 @@
 ---
-// src/pages/index.astro
+import Layout from '../layouts/Layout.astro';
 ---
+<Layout isHome={true}>
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Daniel Ríos | Ingeniería Matemática</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
-    <style>
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        max-width: 680px;
-        margin: 0 auto;
-        padding: 2rem 1rem;
-        color: #111;
-        background-color: #fff;
-        line-height: 1.6;
-      }
-      h1 { font-size: 1.8rem; font-weight: 600; margin-bottom: 0.2rem; }
-      .subtitle { color: #666; font-size: 1rem; margin-bottom: 2rem; }
-      .nav-links a { margin-right: 1rem; color: #0066cc; text-decoration: none; }
-      .nav-links a:hover { text-decoration: underline; }
-      section { margin-top: 2.5rem; }
-      h2 { font-size: 1.3rem; border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
-      ul.project-list { list-style: none; padding: 0; }
-      ul.project-list li { margin-bottom: 1.2rem; }
-      ul.project-list a { font-weight: 500; color: #111; text-decoration: none; }
-      ul.project-list a:hover { color: #0066cc; }
-      .tag { font-size: 0.8rem; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>Daniel Ríos</h1>
-      <p class="subtitle">Matemático & Software Developer</p>
-      <div class="nav-links">
-        <a href="https://github.com/Dani-ri" target="_blank">GitHub</a>
-        <a href="https://linkedin.com/in/tu-usuario" target="_blank">LinkedIn</a>
-        <a href="mailto:tu-email@correo.com">Contacto</a>
-      </div>
-    </header>
+  <header style="margin-bottom: 5rem; margin-top: 5rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0;">Daniel Ríos</h1>
+    <p style="color: #8b8680; margin-top: 0.5rem; font-size: 1.1rem;">
+      matemático . desarrollador de software
+    </p>
+    
+    <div style="margin-top: 2rem; font-size: 0.9rem; display: flex; gap: 1.5rem;">
+      <a href="https://github.com/Dani-ri" target="_blank">github</a>
+      <a href="https://linkedin.com/in/tu-perfil-real" target="_blank">linkedin</a>
+      <a href="mailto:tuemailreal@gmail.com">contacto</a>
+    </div>
+  </header>
 
-    <main>
-      <section>
-        <h2>Sobre mí</h2>
-        <p>
-          Soy estudiante del Máster en Ingeniería Matemática. Utilizaré este espacio para documentar mis proyectos 
-          de programación orientados al análisis numérico, la optimización y el modelado de datos, 
-          combinando rigor matemático con desarrollo de software eficiente.
-        </p>
-      </section>
+  <main>
+    <section style="margin-bottom: 5rem; max-width: 500px;">
+      <p>
+        Mathematical Engineering Master's student. I write code to solve math problems.
+      </p>
+      <p>
+        This site is a practical log of my work in numerical analysis, artificial intelligence, optimization, and algorithms.
+      </p>
+    </section>
 
-      <section>
-        <h2>Proyectos Destacados</h2>
-        <ul class="project-list">
-          <li>
-            <a href="/proyectos/newton-raphson">01. Resolución de Sistemas No Lineales por Newton-Raphson</a>
-            <span class="tag">Python</span> <span class="tag">Análisis Numérico</span>
-            <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
-              Implementación generalizada para encontrar raíces de funciones multivariables mediante la matriz Jacobiana.
-            </p>
-          </li>
-          <li>
-            <a href="#">02. Simulación Monte Carlo y Cadenas de Markov</a>
-            <span class="tag">Python</span> <span class="tag">Estocástica</span>
-            <p style="font-size: 0.9rem; color: #555; margin: 4px 0 0 0;">
-              Modelado de procesos estocásticos y cálculo de probabilidades mediante muestreo aleatorio.
-            </p>
-          </li>
+<section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.2rem; border-bottom: 1px solid #dfdad0; padding-bottom: 0.5rem; margin-bottom: 2rem;">
+        Courses & notes
+      </h2>
+      <ul style="list-style: none; padding: 0;">
+        <li style="margin-bottom: 2.5rem;">
+          <a href="/courses/stochastic-processes" style="font-size: 1.1rem; border: none; border-bottom: 1px solid #1a1816;">
+            I. Stochastic Processes & Monte Carlo
+          </a>
+          <p style="font-size: 0.85rem; color: #8b8680; margin-top: 0.8rem;">
+            [ semester 1 ] · [ notes ]<br>
+            Markov chains, Brownian motion, and simulation techniques.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 style="font-size: 1.2rem; border-bottom: 1px solid #dfdad0; padding-bottom: 0.5rem; margin-bottom: 2rem;">
+        Project log
+      </h2>
+      <ul style="list-style: none; padding: 0;">
+        <li style="margin-bottom: 2.5rem;">
+          <a href="/proyectos/newton-raphson" style="font-size: 1.1rem; border: none; border-bottom: 1px solid #33312e;">
+            I. Solving Non-Linear Systems with Newton-Raphson
+          </a>
+          <p style="font-size: 0.85rem; color: #8b8680; margin-top: 0.8rem;">
+            [ python ] · [ numerical analysis ]<br>
+            Iterative implementation using the Jacobian matrix for multivariable functions.
+          </p>
+        </li>
         </ul>
-      </section>
-    </main>
-  </body>
-</html>
+    </section>
+  </main>
+</Layout>

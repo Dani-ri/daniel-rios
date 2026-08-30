@@ -1,39 +1,125 @@
 ---
 // src/layouts/Layout.astro
-const { frontmatter } = Astro.props;
+const { frontmatter, isHome = false } = Astro.props;
 ---
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <!-- Toma el título del archivo Markdown -->
-    <title>{frontmatter?.title || 'Proyecto Matemático'}</title>
-    <!-- Carga KaTeX para que las fórmulas matemáticas se vean bien -->
+    <title>{frontmatter?.title || 'Daniel Ríos - Mathematician'}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
     <style>
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        max-width: 680px;
-        margin: 0 auto;
-        padding: 2rem 1rem;
-        color: #111;
-        background-color: #fff;
-        line-height: 1.6;
+      :root {
+        --bg-color: #f4f1eb;
+        --text-color: #1a1816; /* <-- Texto principal más oscuro (casi negro) */
+        --accent-color: #635f59; /* <-- Detalles y enlaces más oscuros */
       }
-      a { color: #0066cc; text-decoration: none; }
-      a:hover { text-decoration: underline; }
-      pre { padding: 1rem; border-radius: 8px; overflow-x: auto; background-color: #f6f8fa; }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Courier New", Courier, monospace; 
+        font-weight: 300;
+        line-height: 1.8;
+        overflow-x: hidden;
+      }
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        opacity: 0.7;
+      }
+      .content-wrapper {
+        position: relative;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 10vh 2rem;
+        z-index: 1;
+      }
+      a { color: var(--text-color); text-decoration: none; border-bottom: 1px solid var(--accent-color); padding-bottom: 2px;}
+      a:hover { color: #000; border-bottom: 1px solid #000; }
+      nav a { border: none; font-size: 0.9rem; color: var(--accent-color); }
+      nav a:hover { border: none; letter-spacing: 1px; transition: 0.3s; }
+      
+      pre { padding: 1.5rem; border-radius: 4px; overflow-x: auto; background-color: #ebe7de; border: 1px solid #dfdad0; }
       code { font-family: monospace; font-size: 0.9em; }
+      h1, h2 { font-weight: normal; letter-spacing: -0.5px; }
     </style>
   </head>
   <body>
-    <!-- Botón para volver a la página principal -->
-    <nav style="margin-bottom: 2rem;">
-      <a href="/">← Volver al inicio</a>
-    </nav>
-    <main>
-      <!-- Aquí es donde Astro inyectará automáticamente tu texto Markdown -->
-      <slot />
-    </main>
+    <canvas id="bg-canvas"></canvas>
+    
+    <div class="content-wrapper">
+      {!isHome && (
+        <nav style="margin-bottom: 4rem;">
+          <a href="/">← back to home</a>
+        </nav>
+      )}
+      
+      <main>
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      let mouse = { x: null, y: null };
+      
+      window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+      function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize);
+      resize();
+      
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width; this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+          this.radius = Math.random() * 1.5;
+        }
+        update() {
+          this.x += this.vx; this.y += this.vy;
+          if (this.x < 0 || this.x > width) this.vx = -this.vx;
+          if (this.y < 0 || this.y > height) this.vy = -this.vy;
+          if (mouse.x != null) {
+            let dx = mouse.x - this.x; let dy = mouse.y - this.y;
+            let distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < 100) { this.x -= dx * 0.01; this.y -= dy * 0.01; }
+          }
+        }
+        draw() {
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          // Color de los nodos más oscuro
+          ctx.fillStyle = '#635f59'; 
+          ctx.fill();
+        }
+      }
+      for (let i = 0; i < 70; i++) particles.push(new Particle());
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i; j < particles.length; j++) {
+            let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y;
+            let distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < 120) {
+              ctx.beginPath(); 
+              // Color de las líneas conectadas más oscuro (RGB equivalente a #635f59)
+              ctx.strokeStyle = `rgba(99, 95, 89, ${1 - distance/120})`;
+              ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    </script>
   </body>
 </html>
