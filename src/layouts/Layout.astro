@@ -11,8 +11,8 @@ const { frontmatter, isHome = false } = Astro.props;
     <style>
       :root {
         --bg-color: #f4f1eb;
-        --text-color: #1a1816; /* <-- Texto principal más oscuro (casi negro) */
-        --accent-color: #635f59; /* <-- Detalles y enlaces más oscuros */
+        --text-color: #1a1816;
+        --accent-color: #635f59;
       }
       body {
         margin: 0;
@@ -24,14 +24,14 @@ const { frontmatter, isHome = false } = Astro.props;
         line-height: 1.8;
         overflow-x: hidden;
       }
+      /* 1. Cambiado a position: absolute para que no te persiga al hacer scroll */
       #bg-canvas {
-        position: fixed;
+        position: absolute; 
         top: 0;
         left: 0;
-        width: 100vw;
-        height: 100vh;
         z-index: -1;
         opacity: 0.7;
+        pointer-events: none; /* Evita que las partículas bloqueen los clics en los enlaces */
       }
       .content-wrapper {
         position: relative;
@@ -51,7 +51,7 @@ const { frontmatter, isHome = false } = Astro.props;
     </style>
   </head>
   <body>
-    <canvas id="bg-canvas"></canvas>
+    {isHome && <canvas id="bg-canvas"></canvas>}
     
     <div class="content-wrapper">
       {!isHome && (
@@ -67,59 +67,91 @@ const { frontmatter, isHome = false } = Astro.props;
 
     <script>
       const canvas = document.getElementById('bg-canvas');
-      const ctx = canvas.getContext('2d');
-      let width, height;
-      let particles = [];
-      let mouse = { x: null, y: null };
       
-      window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
-      function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-      window.addEventListener('resize', resize);
-      resize();
-      
-      class Particle {
-        constructor() {
-          this.x = Math.random() * width; this.y = Math.random() * height;
-          this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
-          this.radius = Math.random() * 1.5;
+      // 3. El script solo funciona si el canvas existe
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let mouse = { x: null, y: null };
+        
+        // Detección de pantallas Retina/Alta definición para máxima nitidez
+        const dpr = window.devicePixelRatio || 1;
+        
+        window.addEventListener('mousemove', (e) => { 
+          mouse.x = e.pageX; 
+          mouse.y = e.pageY; 
+        });
+        
+        function resize() { 
+          width = window.innerWidth; 
+          height = Math.max(window.innerHeight, document.documentElement.scrollHeight);
+          
+          // Multiplicamos los píxeles reales para ganar definición
+          canvas.width = width * dpr; 
+          canvas.height = height * dpr; 
+          
+          // Mantenemos el tamaño visual usando CSS
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          
+          ctx.scale(dpr, dpr);
         }
-        update() {
-          this.x += this.vx; this.y += this.vy;
-          if (this.x < 0 || this.x > width) this.vx = -this.vx;
-          if (this.y < 0 || this.y > height) this.vy = -this.vy;
-          if (mouse.x != null) {
-            let dx = mouse.x - this.x; let dy = mouse.y - this.y;
-            let distance = Math.sqrt(dx * dx + dy * dy);
-            if (distance < 100) { this.x -= dx * 0.01; this.y -= dy * 0.01; }
+        
+        window.addEventListener('resize', resize);
+        resize(); // Ajuste inicial
+        
+        class Particle {
+          constructor() {
+            this.x = Math.random() * width; 
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.5; 
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.radius = Math.random() * 1.5;
           }
-        }
-        draw() {
-          ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-          // Color de los nodos más oscuro
-          ctx.fillStyle = '#635f59'; 
-          ctx.fill();
-        }
-      }
-      for (let i = 0; i < 70; i++) particles.push(new Particle());
-      function animate() {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach(p => { p.update(); p.draw(); });
-        for (let i = 0; i < particles.length; i++) {
-          for (let j = i; j < particles.length; j++) {
-            let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y;
-            let distance = Math.sqrt(dx * dx + dy * dy);
-            if (distance < 120) {
-              ctx.beginPath(); 
-              // Color de las líneas conectadas más oscuro (RGB equivalente a #635f59)
-              ctx.strokeStyle = `rgba(99, 95, 89, ${1 - distance/120})`;
-              ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y);
-              ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+          update() {
+            this.x += this.vx; this.y += this.vy;
+            if (this.x < 0 || this.x > width) this.vx = -this.vx;
+            if (this.y < 0 || this.y > height) this.vy = -this.vy;
+            if (mouse.x != null) {
+              let dx = mouse.x - this.x; let dy = mouse.y - this.y;
+              let distance = Math.sqrt(dx * dx + dy * dy);
+              if (distance < 100) { this.x -= dx * 0.01; this.y -= dy * 0.01; }
             }
           }
+          draw() {
+            ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#635f59'; 
+            ctx.fill();
+          }
         }
-        requestAnimationFrame(animate);
+        
+        // Calcula inteligentemente cuántas partículas caben sin saturar
+        let particleCount = Math.floor((width * height) / 15000);
+        if (particleCount > 100) particleCount = 100;
+        
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        
+        function animate() {
+          ctx.clearRect(0, 0, width, height);
+          particles.forEach(p => { p.update(); p.draw(); });
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i; j < particles.length; j++) {
+              let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y;
+              let distance = Math.sqrt(dx * dx + dy * dy);
+              if (distance < 120) {
+                ctx.beginPath(); 
+                ctx.strokeStyle = `rgba(99, 95, 89, ${1 - distance/120})`;
+                ctx.lineWidth = 0.6; // Líneas un poco más finas y elegantes
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+              }
+            }
+          }
+          requestAnimationFrame(animate);
+        }
+        animate();
       }
-      animate();
     </script>
   </body>
 </html>
