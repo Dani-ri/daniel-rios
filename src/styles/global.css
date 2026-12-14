@@ -1,0 +1,514 @@
+/* =========================================================================
+   Estilo común: una pizarra de seminario.
+   Fondo de pizarra, texto en tiza, títulos en Computer Modern (la letra de
+   LaTeX) y un color de tiza por asignatura.
+   ========================================================================= */
+
+@font-face {
+  font-family: 'CMU Serif';
+  src: url('/fonts/cmu-serif-500-roman.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CMU Serif';
+  src: url('/fonts/cmu-serif-500-italic.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CMU Serif';
+  src: url('/fonts/cmu-serif-700-roman.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --board: #1a2420;
+  --board-deep: #121916;
+  --board-raised: #202b26;
+  --rule: #34443c;
+  --rule-soft: #28352f;
+  --chalk: #ece9df;
+  --chalk-2: #bcc5be;
+  --chalk-3: #8a968e;
+  --paper: #f6f4ee;
+
+  --tiza-amarilla: #f2d06b;
+  --tiza-azul: #8ec5e8;
+  --tiza-rosa: #f1a7a0;
+  --tiza-verde: #a7dbb1;
+
+  /* color de la página: lo cambia cada asignatura */
+  --accent: var(--tiza-amarilla);
+
+  --serif: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern Serif', Georgia, serif;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --measure: 44rem;
+  --wide: 74rem;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--board);
+  color: var(--chalk);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Grano de tiza: ruido muy suave encima del fondo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--chalk);
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.15s, color 0.15s;
+}
+a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  background: var(--chalk);
+  color: var(--board);
+  padding: 0.4rem 0.8rem;
+  z-index: 10;
+}
+.skip:focus {
+  left: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cabecera y pie                                                     */
+/* ------------------------------------------------------------------ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--board) 88%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.topbar-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.topbar .home {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  text-decoration: none;
+  color: var(--chalk);
+}
+.topbar nav {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.92rem;
+}
+.topbar nav a {
+  text-decoration: none;
+  color: var(--chalk-2);
+}
+.topbar nav a:hover,
+.topbar nav a[aria-current='page'] {
+  color: var(--accent);
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule-soft);
+  margin-top: 6rem;
+  background: color-mix(in srgb, var(--board-deep) 80%, transparent);
+}
+.site-footer-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--chalk-3);
+  font-size: 0.9rem;
+}
+.site-footer a {
+  color: var(--chalk-2);
+}
+.site-footer ul {
+  display: flex;
+  gap: 1.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Texto largo (trabajos, asignaturas, notas)                         */
+/* ------------------------------------------------------------------ */
+
+.prose {
+  max-width: var(--measure);
+  counter-reset: seccion;
+}
+.prose > * + * {
+  margin-top: 0;
+}
+.prose h2 {
+  font-size: 1.85rem;
+  margin: 3.4rem 0 1.1rem;
+  counter-increment: seccion;
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+.prose.numerada h2::before {
+  content: counter(seccion);
+  color: var(--accent);
+  font-size: 1.3rem;
+  min-width: 1.1rem;
+}
+.prose h3 {
+  font-size: 1.3rem;
+  margin: 2.2rem 0 0.7rem;
+  color: var(--chalk);
+}
+.prose h4 {
+  font-size: 1.1rem;
+  margin: 1.6rem 0 0.5rem;
+}
+.prose p,
+.prose li {
+  color: var(--chalk-2);
+}
+.prose strong {
+  color: var(--chalk);
+  font-weight: 600;
+}
+.prose em {
+  color: var(--chalk);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3rem;
+  margin: 0 0 1.1em;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5rem 0;
+}
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--chalk);
+}
+
+/* Matemáticas */
+.katex {
+  font-size: 1.08em;
+  color: var(--chalk);
+}
+.katex-display {
+  margin: 1.4em 0;
+  padding: 0.3em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.katex-display > .katex {
+  font-size: 1.12em;
+}
+
+/* Código */
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+}
+:not(pre) > code {
+  background: var(--board-raised);
+  border: 1px solid var(--rule-soft);
+  border-radius: 3px;
+  padding: 0.08em 0.35em;
+  color: var(--chalk);
+}
+pre {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  margin: 0 0 1.6em;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule-soft);
+  border-radius: 4px;
+  background: var(--board-deep) !important;
+  tab-size: 4;
+}
+.code-file {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--chalk-3);
+  margin: 0.6rem 0 0.4rem;
+}
+.code-file + pre {
+  margin-top: 0;
+}
+
+/* Tablas */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4rem 0 1.8rem;
+  font-size: 0.93rem;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  overflow-x: auto;
+}
+.prose thead th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--chalk);
+  border-bottom: 1px solid var(--chalk-3);
+  padding: 0.45rem 0.8rem 0.45rem 0;
+  white-space: nowrap;
+}
+.prose td {
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 0.42rem 0.8rem 0.42rem 0;
+  color: var(--chalk-2);
+  vertical-align: top;
+}
+.prose tr.destacada td,
+.prose td strong {
+  color: var(--accent);
+}
+
+/* Figuras: hojas de papel sobre la pizarra */
+.figura {
+  margin: 2rem 0 2.2rem;
+}
+.figura img {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  border-radius: 3px;
+  padding: 0.7rem;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+.figura.estrecha img {
+  max-width: 34rem;
+}
+.figura figcaption,
+.figura figcaption p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--chalk-3);
+  margin: 0.7rem 0 0;
+}
+
+/* Cajas (como los recuadros de las memorias) */
+.caja {
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-left-width: 3px;
+  border-radius: 3px;
+  padding: 1rem 1.25rem 0.4rem;
+  margin: 1.6rem 0 2rem;
+  background: color-mix(in srgb, var(--board-raised) 75%, transparent);
+}
+.caja > p:first-child strong:first-child {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 0.3em;
+}
+.caja p,
+.caja li {
+  color: var(--chalk);
+}
+.caja.teorema {
+  border-color: var(--rule);
+  border-left-color: var(--accent);
+}
+.caja.teorema p,
+.caja.teorema li {
+  color: var(--chalk-2);
+}
+
+/* Los resultados principales de un trabajo, arriba */
+.resultados {
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.3rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--board-deep) 70%, transparent);
+}
+.resultados > p:first-child {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.resultados ul {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+}
+.resultados li {
+  color: var(--chalk);
+}
+
+/* Utilidades */
+.wrap {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.muted {
+  color: var(--chalk-3);
+}
+.swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--c, var(--accent));
+  margin-right: 0.45em;
+  transform: translateY(-0.05em);
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 1rem;
+  }
+  .prose h2 {
+    font-size: 1.55rem;
+  }
+  .topbar nav {
+    gap: 1rem;
+  }
+  .topbar nav .opcional {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

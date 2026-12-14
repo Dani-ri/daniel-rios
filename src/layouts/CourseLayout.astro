@@ -1,0 +1,145 @@
+---
+// Plantilla de las páginas de asignatura (src/pages/asignaturas/*.md).
+// El texto de la asignatura va en el markdown; la lista de trabajos sale de src/data/site.ts.
+import Base from './Base.astro';
+import { getCourse, projectsOf } from '../data/site';
+
+const { frontmatter } = Astro.props;
+const course = getCourse(frontmatter.slug);
+const lista = projectsOf(course.slug);
+---
+
+<Base title={course.name} description={course.short} accent={course.color} current="trabajos">
+  <div class="wrap asignatura">
+    <header class="cabecera">
+      <p class="contexto">
+        <a href="/#trabajos">Trabajos del máster</a>
+        <span class="muted">{frontmatter.curso}</span>
+      </p>
+      <h1><span class="swatch"></span>{course.name}</h1>
+      <p class="lema">{course.short}</p>
+    </header>
+
+    <div class="cuerpo">
+      <div class="prose">
+        <slot />
+      </div>
+
+      <section class="lista" aria-labelledby="titulo-trabajos">
+        <h2 id="titulo-trabajos">Trabajos</h2>
+        <ol>
+          {
+            lista.map((p) => (
+              <li>
+                <a href={`/proyectos/${p.slug}`}>
+                  <span class="tipo">{p.kind}</span>
+                  <span class="titulo">{p.title}</span>
+                  <span class="corto">{p.short}</span>
+                  <span class="cifra">
+                    <strong>{p.result.value}</strong> {p.result.label}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .asignatura {
+    padding-top: 3.5rem;
+  }
+  .contexto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    font-size: 0.95rem;
+    margin-bottom: 1.4rem;
+  }
+  .contexto a {
+    color: var(--chalk-2);
+  }
+  h1 {
+    font-size: clamp(2.3rem, 5.5vw, 4rem);
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    max-width: 18ch;
+  }
+  h1 .swatch {
+    width: 0.4em;
+    height: 0.4em;
+    transform: translateY(-0.15em);
+  }
+  .lema {
+    font-size: 1.2rem;
+    color: var(--chalk);
+    max-width: 40rem;
+  }
+  .cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    gap: 4.5rem;
+    margin-top: 2.5rem;
+    align-items: start;
+  }
+  .cuerpo :global(.prose h2:first-child) {
+    margin-top: 0;
+  }
+  .lista h2 {
+    font-size: 1.85rem;
+    margin-bottom: 1rem;
+  }
+  .lista ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .lista li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .lista a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.2rem 0.2rem 1.3rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .tipo {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+  .titulo {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    line-height: 1.2;
+    color: var(--chalk);
+  }
+  .lista a:hover .titulo {
+    color: var(--accent);
+  }
+  .corto {
+    color: var(--chalk-2);
+    font-size: 0.97rem;
+  }
+  .cifra {
+    font-size: 0.9rem;
+    color: var(--chalk-3);
+    margin-top: 0.3rem;
+  }
+  .cifra strong {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--chalk);
+  }
+  @media (max-width: 960px) {
+    .cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,229 @@
+---
+// Fondo animado: puntos de tiza que se mueven y, en cada fotograma, el árbol
+// generador mínimo que los une (algoritmo de Prim, O(n²)).
+// mode = "hero" en la portada (más puntos, más visible); "quiet" en el resto.
+interface Props {
+  mode?: 'hero' | 'quiet';
+  color?: string;
+}
+const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
+---
+
+<canvas id="pizarra" data-mode={mode} data-color={color} aria-hidden="true"></canvas>
+
+<style>
+  #pizarra {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+  }
+  #pizarra[data-mode='quiet'] {
+    opacity: 0.42;
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('pizarra') as HTMLCanvasElement | null;
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const hero = canvas.dataset.mode === 'hero';
+    const accent = canvas.dataset.color || '#f2d06b';
+    const readout = document.getElementById('mst-longitud');
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // rgb del color de tiza para poder variar la opacidad
+    const hex = accent.replace('#', '');
+    const [ar, ag, ab] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    const RADIO_VECINO = hero ? 135 : 120;
+
+    type P = { x: number; y: number; vx: number; vy: number; r: number };
+    let pts: P[] = [];
+    const raton = { x: -9999, y: -9999 };
+
+    // Estructuras de Prim reutilizadas entre fotogramas
+    let enArbol = new Uint8Array(0);
+    let mejor = new Float64Array(0);
+    let padre = new Int32Array(0);
+
+    function cuantos() {
+      const area = W * H;
+      return hero
+        ? Math.max(45, Math.min(115, Math.floor(area / 11000)))
+        : Math.max(30, Math.min(70, Math.floor(area / 19000)));
+    }
+
+    function crear(n: number) {
+      pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const v = 0.12 + Math.random() * 0.28;
+        pts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: Math.cos(ang) * v,
+          vy: Math.sin(ang) * v,
+          r: 0.8 + Math.random() * 1.5,
+        });
+      }
+      enArbol = new Uint8Array(n);
+      mejor = new Float64Array(n);
+      padre = new Int32Array(n);
+    }
+
+    function ajustar() {
+      const antW = W;
+      const antH = H;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas!.width = Math.round(W * dpr);
+      canvas!.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (pts.length === 0 || antW === 0) {
+        crear(cuantos());
+      } else {
+        // reescalar las posiciones en vez de regenerar los puntos
+        for (const p of pts) {
+          p.x *= W / antW;
+          p.y *= H / antH;
+        }
+      }
+    }
+
+    function mover() {
+      for (const p of pts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx = -p.vx;
+        if (p.y < 0 || p.y > H) p.vy = -p.vy;
+        const dx = p.x - raton.x;
+        const dy = p.y - raton.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 110 * 110 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const f = (110 - d) / 110;
+          p.x += (dx / d) * f * 1.6;
+          p.y += (dy / d) * f * 1.6;
+        }
+      }
+    }
+
+    // Prim sobre el grafo completo con pesos euclídeos. Devuelve la longitud total.
+    function prim(): number {
+      const n = pts.length;
+      enArbol.fill(0);
+      mejor.fill(Infinity);
+      padre.fill(-1);
+      mejor[0] = 0;
+      let total = 0;
+      for (let paso = 0; paso < n; paso++) {
+        let k = -1;
+        let mk = Infinity;
+        for (let j = 0; j < n; j++) {
+          if (!enArbol[j] && mejor[j] < mk) {
+            mk = mejor[j];
+            k = j;
+          }
+        }
+        if (k < 0) break;
+        enArbol[k] = 1;
+        if (padre[k] >= 0) total += Math.sqrt(mk);
+        const pk = pts[k];
+        for (let j = 0; j < n; j++) {
+          if (enArbol[j]) continue;
+          const dx = pts[j].x - pk.x;
+          const dy = pts[j].y - pk.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < mejor[j]) {
+            mejor[j] = d2;
+            padre[j] = k;
+          }
+        }
+      }
+      return total;
+    }
+
+    let fotograma = 0;
+
+    function dibujar() {
+      ctx.clearRect(0, 0, W, H);
+      const n = pts.length;
+
+      // 1. vecinos cercanos: trazos de tiza muy tenues
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const dx = pts[i].x - pts[j].x;
+          const dy = pts[i].y - pts[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < RADIO_VECINO) {
+            ctx.strokeStyle = `rgba(236,233,223,${(1 - d / RADIO_VECINO) * (hero ? 0.16 : 0.12)})`;
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 2. árbol generador mínimo en tiza de color
+      const total = prim();
+      ctx.lineCap = 'round';
+      ctx.lineWidth = hero ? 1.35 : 1.1;
+      ctx.strokeStyle = `rgba(${ar},${ag},${ab},${hero ? 0.62 : 0.5})`;
+      ctx.beginPath();
+      for (let j = 0; j < n; j++) {
+        const k = padre[j];
+        if (k < 0) continue;
+        ctx.moveTo(pts[k].x, pts[k].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+      }
+      ctx.stroke();
+
+      // 3. puntos
+      ctx.fillStyle = 'rgba(236,233,223,0.85)';
+      for (const p of pts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (readout && fotograma % 12 === 0) {
+        readout.textContent = Math.round(total).toLocaleString('es-ES');
+      }
+      fotograma++;
+    }
+
+    function bucle() {
+      mover();
+      dibujar();
+      requestAnimationFrame(bucle);
+    }
+
+    ajustar();
+    window.addEventListener('resize', ajustar);
+    window.addEventListener('pointermove', (e) => {
+      raton.x = e.clientX;
+      raton.y = e.clientY;
+    });
+    window.addEventListener('pointerleave', () => {
+      raton.x = -9999;
+      raton.y = -9999;
+    });
+
+    if (quieto) {
+      dibujar();
+      window.addEventListener('resize', () => dibujar());
+    } else {
+      requestAnimationFrame(bucle);
+    }
+  }
+</script>

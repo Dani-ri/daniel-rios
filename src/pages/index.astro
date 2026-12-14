@@ -1,63 +1,410 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Base from '../layouts/Base.astro';
+import { site, courses, projectsOf } from '../data/site';
 ---
-<Layout isHome={true}>
 
-  <header style="margin-bottom: 5rem; margin-top: 5rem;">
-    <h1 style="font-size: 2.5rem; margin-bottom: 0;">Daniel Ríos</h1>
-    <p style="color: #8b8680; margin-top: 0.5rem; font-size: 1.1rem;">
-      matemático . desarrollador de software
-    </p>
-    
-    <div style="margin-top: 2rem; font-size: 0.9rem; display: flex; gap: 1.5rem;">
-      <a href="https://github.com/Dani-ri" target="_blank">github</a>
-      <a href="https://linkedin.com/in/tu-perfil-real" target="_blank">linkedin</a>
-      <a href="mailto:tuemailreal@gmail.com">contacto</a>
+<Base board="hero" current="inicio">
+  <section class="portada">
+    <div class="wrap portada-inner">
+      <h1>Daniel<br />Ríos Palencia</h1>
+      <p class="lede">
+        Matemático. Estudio el Máster en Ingeniería Matemática en la Universidad Complutense de Madrid y
+        escribo el código que resuelve los modelos que planteo: optimización, métodos numéricos,
+        logística y estadística.
+      </p>
+      <p class="enlaces">
+        <a href="#trabajos">Ver los trabajos</a>
+        <a href={`mailto:${site.email}`}>Escribirme</a>
+        <a href={site.github} rel="me">GitHub</a>
+      </p>
     </div>
-  </header>
+    <p class="leyenda wrap">
+      El fondo es el árbol generador mínimo de estos puntos, recalculado en cada fotograma con el
+      algoritmo de Prim. Longitud ahora: <span id="mst-longitud">0</span> px.
+    </p>
+  </section>
 
-  <main>
-    <section style="margin-bottom: 5rem; max-width: 500px;">
-      <p>
-        Mathematical Engineering Master's student. I write code to solve math problems.
-      </p>
-      <p>
-        This site is a practical log of my work in numerical analysis, artificial intelligence, optimization, and algorithms.
-      </p>
-    </section>
+  <section id="sobre-mi" class="bloque">
+    <div class="wrap sobre">
+      <div class="prose">
+        <h2>Sobre mí</h2>
+        <p>
+          Me interesa el momento en que un modelo matemático se convierte en un programa que funciona:
+          plantear bien el problema, entender por qué el método es correcto y escribir el código que lo
+          resuelve, comprobando el resultado por un camino independiente siempre que se pueda.
+        </p>
+        <p>
+          Estudié Matemáticas en la Universidad Autónoma de Madrid. En el trabajo de fin de grado construí
+          y entrené una red generativa antagónica (GAN) para superresolución fotorrealista, que multiplica
+          por 16 el número de píxeles de una imagen, y estudié la base matemática de las redes neuronales
+          que hay detrás.
+        </p>
+        <p>
+          Después he trabajado con datos reales. En AlamoConsulting, como científico de datos en
+          prácticas, construí validaciones de calidad del dato para reportes regulatorios bancarios y
+          participé en el diseño de su gobierno del dato. En Deloitte, como analista de inteligencia
+          artificial, diseñé agentes autónomos con LangChain y LangGraph, asistentes conversacionales RAG
+          sobre Azure OpenAI y soluciones de procesamiento inteligente de documentos.
+        </p>
+        <p>
+          Ahora curso el máster, y esta web reúne lo que voy haciendo en él. Cada trabajo tiene su página
+          con el problema, la matemática, la implementación y los resultados, con el mismo formato para
+          que se puedan comparar.
+        </p>
+      </div>
 
-<section style="margin-bottom: 4rem;">
-      <h2 style="font-size: 1.2rem; border-bottom: 1px solid #dfdad0; padding-bottom: 0.5rem; margin-bottom: 2rem;">
-        Courses & notes
-      </h2>
-      <ul style="list-style: none; padding: 0;">
-        <li style="margin-bottom: 2.5rem;">
-          <a href="/courses/stochastic-processes" style="font-size: 1.1rem; border: none; border-bottom: 1px solid #1a1816;">
-            I. Stochastic Processes & Monte Carlo
-          </a>
-          <p style="font-size: 0.85rem; color: #8b8680; margin-top: 0.8rem;">
-            [ semester 1 ] · [ notes ]<br>
-            Markov chains, Brownian motion, and simulation techniques.
-          </p>
+      <aside class="trayectoria" aria-labelledby="titulo-trayectoria">
+        <h3 id="titulo-trayectoria">Trayectoria</h3>
+        <ol>
+          <li>
+            <span class="anio">2021–2025</span>
+            <span class="que">Grado en Matemáticas</span>
+            <span class="donde">Universidad Autónoma de Madrid</span>
+          </li>
+          <li>
+            <span class="anio">2025–2026</span>
+            <span class="que">Científico de datos en prácticas</span>
+            <span class="donde">AlamoConsulting</span>
+          </li>
+          <li>
+            <span class="anio">2025–2026</span>
+            <span class="que">Analista de inteligencia artificial</span>
+            <span class="donde">Deloitte</span>
+          </li>
+          <li>
+            <span class="anio">2026–2027</span>
+            <span class="que">Máster en Ingeniería Matemática</span>
+            <span class="donde">Universidad Complutense de Madrid</span>
+          </li>
+        </ol>
+        <h3>Herramientas</h3>
+        <p>
+          Python, R, SQL, SAS, MATLAB, C y GAMS. PyTorch, TensorFlow, scikit-learn, pandas, PySpark y Git.
+          Inglés C1.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="trabajos" class="bloque">
+    <div class="wrap">
+      <header class="indice-cabecera">
+        <h2>Trabajos del máster</h2>
+        <p>
+          Ordenados por asignatura. A la derecha de cada uno, la cifra que mejor lo resume.
+        </p>
+      </header>
+
+      <div class="indice">
+        {
+          courses.map((c) => (
+            <section class="curso" style={`--c: ${c.color}`}>
+              <h3>
+                <a href={`/asignaturas/${c.slug}`}>{c.name}</a>
+              </h3>
+              <p class="curso-corto">{c.short}</p>
+              <ol>
+                {projectsOf(c.slug).map((p) => (
+                  <li>
+                    <a href={`/proyectos/${p.slug}`}>
+                      <span class="t">{p.title}</span>
+                      <span class="puntos" aria-hidden="true" />
+                      <span class="v">
+                        {p.result.value} <span class="l">{p.result.label}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="fuera-del-aula" class="bloque">
+    <div class="wrap fuera">
+      <h2>Fuera del aula</h2>
+      <ul>
+        <li>
+          <a href="/norwegian/norwegian">Aprendiendo noruego</a>
+          <span>Mis apuntes de gramática y vocabulario, en inglés.</span>
+        </li>
+        <li>
+          <a href="/courses/stochastic-processes">Procesos estocásticos</a>
+          <span>Notas sobre el movimiento browniano y las ecuaciones diferenciales estocásticas.</span>
+        </li>
+        <li>
+          <a href="/proyectos/newton-raphson">Newton-Raphson multivariable</a>
+          <span>Sistemas no lineales con la matriz jacobiana, en Python.</span>
         </li>
       </ul>
-    </section>
+    </div>
+  </section>
+</Base>
 
-    <section>
-      <h2 style="font-size: 1.2rem; border-bottom: 1px solid #dfdad0; padding-bottom: 0.5rem; margin-bottom: 2rem;">
-        Project log
-      </h2>
-      <ul style="list-style: none; padding: 0;">
-        <li style="margin-bottom: 2.5rem;">
-          <a href="/proyectos/newton-raphson" style="font-size: 1.1rem; border: none; border-bottom: 1px solid #33312e;">
-            I. Solving Non-Linear Systems with Newton-Raphson
-          </a>
-          <p style="font-size: 0.85rem; color: #8b8680; margin-top: 0.8rem;">
-            [ python ] · [ numerical analysis ]<br>
-            Iterative implementation using the Jacobian matrix for multivariable functions.
-          </p>
-        </li>
-        </ul>
-    </section>
-  </main>
-</Layout>
+<style>
+  /* Portada */
+  .portada {
+    min-height: calc(100svh - 3.2rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: 4rem 0 5rem;
+  }
+  .portada-inner {
+    width: 100%;
+  }
+  .portada h1 {
+    font-size: clamp(3.4rem, 10.5vw, 8.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    text-shadow: 0 0 24px var(--board), 0 0 48px var(--board);
+  }
+  .lede {
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    line-height: 1.55;
+    max-width: 36rem;
+    color: var(--chalk);
+    text-shadow: 0 0 18px var(--board);
+    margin-bottom: 2rem;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .enlaces a {
+    text-decoration: none;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--board) 80%, transparent);
+    color: var(--chalk);
+    font-size: 0.95rem;
+  }
+  .enlaces a:first-child {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .enlaces a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .leyenda {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.2rem;
+    margin: 0 auto;
+    font-size: 0.82rem;
+    color: var(--chalk-3);
+  }
+  .leyenda span {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bloques: un panel de pizarra encima del fondo animado */
+  .bloque {
+    padding: 5.5rem 0 1rem;
+    background: color-mix(in srgb, var(--board) 82%, transparent);
+  }
+  .bloque h2 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    margin-bottom: 1.4rem;
+  }
+
+  /* Sobre mí */
+  .sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
+    gap: 5rem;
+  }
+  .sobre .prose h2 {
+    margin-top: 0;
+    display: block;
+  }
+  .trayectoria {
+    padding-top: 0.6rem;
+  }
+  .trayectoria h3 {
+    font-size: 1.3rem;
+    margin: 0 0 1rem;
+  }
+  .trayectoria h3 + p {
+    color: var(--chalk-2);
+    font-size: 0.97rem;
+  }
+  .trayectoria ol {
+    list-style: none;
+    margin: 0 0 2.4rem;
+    padding: 0 0 0 1.2rem;
+    border-left: 1px solid var(--rule);
+  }
+  .trayectoria li {
+    position: relative;
+    display: grid;
+    margin-bottom: 1.15rem;
+  }
+  .trayectoria li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.2rem - 4px);
+    top: 0.45rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--board);
+    border: 1px solid var(--accent);
+  }
+  .trayectoria li:last-child::before {
+    background: var(--accent);
+  }
+  .anio {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .que {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--chalk);
+  }
+  .donde {
+    font-size: 0.92rem;
+    color: var(--chalk-3);
+  }
+
+  /* Índice de trabajos */
+  .indice-cabecera p {
+    color: var(--chalk-2);
+    max-width: 40rem;
+  }
+  .indice {
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 3.2rem;
+  }
+  .curso h3 {
+    font-size: 1.65rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+  .curso h3::before {
+    content: '';
+    width: 2.2rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--c);
+    transform: translateY(-0.3rem);
+    flex: none;
+  }
+  .curso h3 a {
+    text-decoration: none;
+  }
+  .curso h3 a:hover {
+    color: var(--c);
+  }
+  .curso-corto {
+    color: var(--chalk-3);
+    margin: 0.35rem 0 0.9rem 2.9rem;
+    font-size: 0.95rem;
+  }
+  .curso ol {
+    list-style: none;
+    margin: 0 0 0 2.9rem;
+    padding: 0;
+  }
+  .curso li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    text-decoration: none;
+  }
+  .curso .t {
+    font-size: 1.08rem;
+    color: var(--chalk);
+  }
+  .curso .puntos {
+    flex: 1;
+    min-width: 2rem;
+    border-bottom: 2px dotted var(--rule);
+    transform: translateY(-0.3rem);
+  }
+  .curso .v {
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .curso .l {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--chalk-3);
+  }
+  .curso li a:hover .t {
+    color: var(--c);
+  }
+  .curso li a:hover .puntos {
+    border-bottom-color: var(--c);
+  }
+
+  /* Fuera del aula */
+  .fuera ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.5rem 3rem;
+  }
+  .fuera li {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .fuera li a {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+  }
+  .fuera li span {
+    color: var(--chalk-3);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    .sobre {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .curso-corto,
+    .curso ol {
+      margin-left: 0;
+    }
+    .curso li a {
+      flex-wrap: wrap;
+      gap: 0.1rem 0.6rem;
+    }
+    .curso .puntos {
+      display: none;
+    }
+    .curso .v {
+      width: 100%;
+      font-size: 1rem;
+    }
+    .leyenda {
+      position: static;
+      margin-top: 3rem;
+    }
+  }
+</style>

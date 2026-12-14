@@ -30,3 +30,4 @@ def newton_raphson(f, J, x0, tol=1e-5, max_iter=50):
             print(f"Convergencia en {i} iteraciones.")
             return x
     raise ValueError("El método no convergió")
+```

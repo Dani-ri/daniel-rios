@@ -1,157 +1,32 @@
 ---
-// src/layouts/Layout.astro
-const { frontmatter, isHome = false } = Astro.props;
+// Plantilla de las notas sueltas (páginas .md que no son trabajos de una asignatura).
+import Base from './Base.astro';
+const { frontmatter } = Astro.props;
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{frontmatter?.title || 'Daniel Ríos - Mathematician'}</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
-    <style>
-      :root {
-        --bg-color: #f4f1eb;
-        --text-color: #1a1816;
-        --accent-color: #635f59;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        background-color: var(--bg-color);
-        color: var(--text-color);
-        font-family: "Courier New", Courier, monospace; 
-        font-weight: 300;
-        line-height: 1.8;
-        overflow-x: hidden;
-      }
-      /* 1. Cambiado a position: absolute para que no te persiga al hacer scroll */
-      #bg-canvas {
-        position: absolute; 
-        top: 0;
-        left: 0;
-        z-index: -1;
-        opacity: 0.7;
-        pointer-events: none; /* Evita que las partículas bloqueen los clics en los enlaces */
-      }
-      .content-wrapper {
-        position: relative;
-        max-width: 700px;
-        margin: 0 auto;
-        padding: 10vh 2rem;
-        z-index: 1;
-      }
-      a { color: var(--text-color); text-decoration: none; border-bottom: 1px solid var(--accent-color); padding-bottom: 2px;}
-      a:hover { color: #000; border-bottom: 1px solid #000; }
-      nav a { border: none; font-size: 0.9rem; color: var(--accent-color); }
-      nav a:hover { border: none; letter-spacing: 1px; transition: 0.3s; }
-      
-      pre { padding: 1.5rem; border-radius: 4px; overflow-x: auto; background-color: #ebe7de; border: 1px solid #dfdad0; }
-      code { font-family: monospace; font-size: 0.9em; }
-      h1, h2 { font-weight: normal; letter-spacing: -0.5px; }
-    </style>
-  </head>
-  <body>
-    {isHome && <canvas id="bg-canvas"></canvas>}
-    
-    <div class="content-wrapper">
-      {!isHome && (
-        <nav style="margin-bottom: 4rem;">
-          <a href="/">← back to home</a>
-        </nav>
-      )}
-      
-      <main>
-        <slot />
-      </main>
-    </div>
 
-    <script>
-      const canvas = document.getElementById('bg-canvas');
-      
-      // 3. El script solo funciona si el canvas existe
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        let particles = [];
-        let mouse = { x: null, y: null };
-        
-        // Detección de pantallas Retina/Alta definición para máxima nitidez
-        const dpr = window.devicePixelRatio || 1;
-        
-        window.addEventListener('mousemove', (e) => { 
-          mouse.x = e.pageX; 
-          mouse.y = e.pageY; 
-        });
-        
-        function resize() { 
-          width = window.innerWidth; 
-          height = Math.max(window.innerHeight, document.documentElement.scrollHeight);
-          
-          // Multiplicamos los píxeles reales para ganar definición
-          canvas.width = width * dpr; 
-          canvas.height = height * dpr; 
-          
-          // Mantenemos el tamaño visual usando CSS
-          canvas.style.width = `${width}px`;
-          canvas.style.height = `${height}px`;
-          
-          ctx.scale(dpr, dpr);
-        }
-        
-        window.addEventListener('resize', resize);
-        resize(); // Ajuste inicial
-        
-        class Particle {
-          constructor() {
-            this.x = Math.random() * width; 
-            this.y = Math.random() * height;
-            this.vx = (Math.random() - 0.5) * 0.5; 
-            this.vy = (Math.random() - 0.5) * 0.5;
-            this.radius = Math.random() * 1.5;
-          }
-          update() {
-            this.x += this.vx; this.y += this.vy;
-            if (this.x < 0 || this.x > width) this.vx = -this.vx;
-            if (this.y < 0 || this.y > height) this.vy = -this.vy;
-            if (mouse.x != null) {
-              let dx = mouse.x - this.x; let dy = mouse.y - this.y;
-              let distance = Math.sqrt(dx * dx + dy * dy);
-              if (distance < 100) { this.x -= dx * 0.01; this.y -= dy * 0.01; }
-            }
-          }
-          draw() {
-            ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-            ctx.fillStyle = '#635f59'; 
-            ctx.fill();
-          }
-        }
-        
-        // Calcula inteligentemente cuántas partículas caben sin saturar
-        let particleCount = Math.floor((width * height) / 15000);
-        if (particleCount > 100) particleCount = 100;
-        
-        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
-        
-        function animate() {
-          ctx.clearRect(0, 0, width, height);
-          particles.forEach(p => { p.update(); p.draw(); });
-          for (let i = 0; i < particles.length; i++) {
-            for (let j = i; j < particles.length; j++) {
-              let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y;
-              let distance = Math.sqrt(dx * dx + dy * dy);
-              if (distance < 120) {
-                ctx.beginPath(); 
-                ctx.strokeStyle = `rgba(99, 95, 89, ${1 - distance/120})`;
-                ctx.lineWidth = 0.6; // Líneas un poco más finas y elegantes
-                ctx.moveTo(particles[i].x, particles[i].y);
-                ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
-              }
-            }
-          }
-          requestAnimationFrame(animate);
-        }
-        animate();
-      }
-    </script>
-  </body>
-</html>
+<Base title={frontmatter?.title} accent="#ece9df">
+  <article class="wrap nota">
+    <p class="contexto"><a href="/#fuera-del-aula">Notas</a></p>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .nota {
+    padding-top: 3.5rem;
+  }
+  .contexto {
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+  }
+  .contexto a {
+    color: var(--chalk-2);
+  }
+  .nota :global(h1) {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.08;
+    margin-bottom: 1.6rem;
+  }
+</style>
