@@ -1,35 +1,60 @@
 ---
+// Plantilla base de todas las páginas: <head>, cabecera con el menú y el
+// selector de idioma, fondo animado y pie.
+//
+// Cada página le pasa:
+//   lang  'es' o 'en' (si no se pasa, se deduce de la URL: /en/... es inglés)
+//   alt   la ruta de esta misma página en el otro idioma (para el selector ES/EN)
 import '../styles/global.css';
 import ChalkBoard from '../components/ChalkBoard.astro';
 import { site } from '../data/site';
+import { ui, rutas, langFromUrl, type Lang } from '../i18n/ui';
 
 interface Props {
   title?: string;
   description?: string;
   accent?: string; // color de tiza de la página
   board?: 'hero' | 'quiet';
-  current?: 'inicio' | 'trabajos' | 'sobre-mi';
+  current?: 'inicio' | 'proyectos' | 'sobre-mi';
+  lang?: Lang;
+  alt?: string;
 }
 
+const lang: Lang = Astro.props.lang ?? langFromUrl(Astro.url);
+const otro: Lang = lang === 'es' ? 'en' : 'es';
 const {
   title,
-  description = 'Daniel Ríos Palencia: trabajos del Máster en Ingeniería Matemática (UCM) en optimización, métodos numéricos, logística y estadística.',
+  description = ui.descripcionSitio[lang],
   accent = '#f2d06b',
   board = 'quiet',
   current,
+  alt = rutas.inicio[otro],
 } = Astro.props;
 
-const fullTitle = title ? `${title} | Daniel Ríos` : 'Daniel Ríos Palencia, ingeniería matemática';
+const fullTitle = title ? `${title} | Daniel Ríos` : ui.tituloSitio[lang];
+const inicio = rutas.inicio[lang];
+
+// Enlaces absolutos para buscadores (solo si `site` está definido en astro.config.mjs)
+const absoluta = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : undefined);
+const aquiAbs = absoluta(Astro.url.pathname);
+const altAbs = absoluta(alt);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1a2420" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    {aquiAbs && <link rel="canonical" href={aquiAbs} />}
+    {aquiAbs && <link rel="alternate" hreflang={lang} href={aquiAbs} />}
+    {altAbs && <link rel="alternate" hreflang={otro} href={altAbs} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -38,18 +63,45 @@ const fullTitle = title ? `${title} | Daniel Ríos` : 'Daniel Ríos Palencia, in
       href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"
       crossorigin="anonymous"
     />
+    <!--
+      Si el visitante eligió antes el otro idioma con el selector ES/EN,
+      se le lleva directamente a esta misma página en ese idioma.
+    -->
+    <script is:inline define:vars={{ lang, alt }}>
+      try {
+        var pref = localStorage.getItem('idioma');
+        if (pref && pref !== lang && alt) location.replace(alt + location.hash);
+      } catch (e) {}
+    </script>
   </head>
   <body style={`--accent: ${accent}`}>
-    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <a class="skip" href="#contenido">{ui.saltar[lang]}</a>
     <ChalkBoard mode={board} color={accent} />
 
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="home" href="/">Daniel Ríos</a>
-        <nav aria-label="Principal">
-          <a href="/#trabajos" aria-current={current === 'trabajos' ? 'page' : undefined}>Trabajos</a>
-          <a href="/#sobre-mi" aria-current={current === 'sobre-mi' ? 'page' : undefined}>Sobre mí</a>
-          <a class="opcional" href={site.github} rel="me">GitHub</a>
+        <a class="home" href={inicio}>Daniel Ríos</a>
+        <nav aria-label={ui.navPrincipal[lang]}>
+          <a href={rutas.proyectos[lang]} aria-current={current === 'proyectos' ? 'page' : undefined}>
+            {ui.navProyectos[lang]}
+          </a>
+          <a class="opcional" href={`${inicio}#sobre-mi`} aria-current={current === 'sobre-mi' ? 'page' : undefined}>
+            {ui.navSobreMi[lang]}
+          </a>
+          <a class="opcional" href={`${inicio}#experiencia`}>{ui.navExperiencia[lang]}</a>
+          <a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.navCV[lang]}</a>
+          <div class="idiomas" role="group" aria-label={ui.idioma[lang]}>
+            <span class="activo" aria-current="true" lang={lang}>{lang.toUpperCase()}</span>
+            <a
+              href={alt}
+              hreflang={otro}
+              lang={otro}
+              title={ui.cambiarIdioma[lang]}
+              data-idioma={otro}
+            >
+              {otro.toUpperCase()}
+            </a>
+          </div>
         </nav>
       </div>
     </header>
@@ -60,12 +112,25 @@ const fullTitle = title ? `${title} | Daniel Ríos` : 'Daniel Ríos Palencia, in
 
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p>{site.name}, 2026. Hecho con Astro y KaTeX.</p>
+        <p>{site.name}, 2026. {ui.pie[lang]}</p>
         <ul>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li><a href={site.github} rel="me">GitHub</a></li>
+          <li><a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.navCV[lang]}</a></li>
+          <li><a href={alt} hreflang={otro} data-idioma={otro}>{otro === 'en' ? 'English' : 'Español'}</a></li>
         </ul>
       </div>
     </footer>
+
+    <script>
+      // Al cambiar de idioma se recuerda la elección para las próximas visitas.
+      document.querySelectorAll<HTMLAnchorElement>('a[data-idioma]').forEach((a) => {
+        a.addEventListener('click', () => {
+          try {
+            localStorage.setItem('idioma', a.dataset.idioma || 'es');
+          } catch (e) {}
+        });
+      });
+    </script>
   </body>
 </html>

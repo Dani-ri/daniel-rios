@@ -213,6 +213,7 @@ img {
 }
 .topbar nav {
   display: flex;
+  align-items: center;
   gap: 1.4rem;
   font-size: 0.92rem;
 }
@@ -223,6 +224,35 @@ img {
 .topbar nav a:hover,
 .topbar nav a[aria-current='page'] {
   color: var(--accent);
+}
+
+/* Selector de idioma ES / EN */
+.topbar .idiomas {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  overflow: hidden;
+  align-self: center;
+}
+.topbar .idiomas span,
+.topbar .idiomas a {
+  padding: 0.32rem 0.6rem;
+}
+.topbar .idiomas .activo {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.topbar .idiomas a {
+  color: var(--chalk-3);
+}
+.topbar .idiomas a:hover {
+  color: var(--chalk);
+  background: color-mix(in srgb, var(--chalk) 8%, transparent);
 }
 
 .site-footer {
@@ -420,6 +450,67 @@ pre {
   line-height: 1.5;
   color: var(--chalk-3);
   margin: 0.7rem 0 0;
+}
+
+/* Comparador antes/después (página del TFG).
+   La imagen generada (.sr) ocupa todo el recuadro; la de entrada (.lr) va
+   encima y se recorta por la derecha hasta la posición --pos del deslizador. */
+.comparador .comp {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--board-deep);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+.comparador .comp img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.comparador .comp img.lr {
+  /* la entrada es pequeña: se amplía sin suavizar para que se vean los píxeles */
+  image-rendering: pixelated;
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+.comparador .comp::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--chalk);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.comparador .comp input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.comparador .comp:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.comparador .etiquetas {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--chalk-3);
+  margin-top: 0.4rem;
 }
 
 /* Cajas (como los recuadros de las memorias) */

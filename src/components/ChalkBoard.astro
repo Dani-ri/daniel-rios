@@ -197,7 +197,7 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
       }
 
       if (readout && fotograma % 12 === 0) {
-        readout.textContent = Math.round(total).toLocaleString('es-ES');
+        readout.textContent = Math.round(total).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'es-ES');
       }
       fotograma++;
     }

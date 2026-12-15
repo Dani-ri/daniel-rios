@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # R
 .Rhistory
+
+# Guía privada del código (solo para mí, no se sube a GitHub)
+GUIA.md

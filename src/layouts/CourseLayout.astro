@@ -1,23 +1,35 @@
 ---
-// Plantilla de las páginas de asignatura (src/pages/asignaturas/*.md).
+// Plantilla de las páginas de asignatura:
+//   src/pages/asignaturas/<slug>.md   (español)
+//   src/pages/en/courses/<slug>.md    (inglés)
 // El texto de la asignatura va en el markdown; la lista de trabajos sale de src/data/site.ts.
 import Base from './Base.astro';
 import { getCourse, projectsOf } from '../data/site';
+import { ui, rutas, langFromUrl, type Lang } from '../i18n/ui';
 
 const { frontmatter } = Astro.props;
+const lang: Lang = langFromUrl(Astro.url);
+const otro: Lang = lang === 'es' ? 'en' : 'es';
 const course = getCourse(frontmatter.slug);
 const lista = projectsOf(course.slug);
 ---
 
-<Base title={course.name} description={course.short} accent={course.color} current="trabajos">
+<Base
+  title={course.name[lang]}
+  description={course.short[lang]}
+  accent={course.color}
+  current="proyectos"
+  lang={lang}
+  alt={rutas.asignatura(course.slug)[otro]}
+>
   <div class="wrap asignatura">
     <header class="cabecera">
       <p class="contexto">
-        <a href="/#trabajos">Trabajos del máster</a>
+        <a href={rutas.proyectos[lang]}>{ui.trabajosDelMaster[lang]}</a>
         <span class="muted">{frontmatter.curso}</span>
       </p>
-      <h1><span class="swatch"></span>{course.name}</h1>
-      <p class="lema">{course.short}</p>
+      <h1><span class="swatch"></span>{course.name[lang]}</h1>
+      <p class="lema">{course.short[lang]}</p>
     </header>
 
     <div class="cuerpo">
@@ -26,17 +38,17 @@ const lista = projectsOf(course.slug);
       </div>
 
       <section class="lista" aria-labelledby="titulo-trabajos">
-        <h2 id="titulo-trabajos">Trabajos</h2>
+        <h2 id="titulo-trabajos">{ui.trabajos[lang]}</h2>
         <ol>
           {
             lista.map((p) => (
               <li>
-                <a href={`/proyectos/${p.slug}`}>
-                  <span class="tipo">{p.kind}</span>
-                  <span class="titulo">{p.title}</span>
-                  <span class="corto">{p.short}</span>
+                <a href={rutas.proyecto(p.slug)[lang]}>
+                  <span class="tipo">{p.kind[lang]}</span>
+                  <span class="titulo">{p.title[lang]}</span>
+                  <span class="corto">{p.short[lang]}</span>
                   <span class="cifra">
-                    <strong>{p.result.value}</strong> {p.result.label}
+                    <strong>{p.result.value[lang]}</strong> {p.result.label[lang]}
                   </span>
                 </a>
               </li>

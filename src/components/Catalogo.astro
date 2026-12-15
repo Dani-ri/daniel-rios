@@ -1,0 +1,144 @@
+---
+// Catálogo de todos los proyectos con filtro por área.
+// Lo usan src/pages/proyectos/index.astro (es) y src/pages/en/projects/index.astro (en).
+// Sin JavaScript se ven todos los proyectos; con JavaScript, los botones filtran.
+import Base from '../layouts/Base.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects, areas } from '../data/site';
+import { ui, rutas, fmt, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const otro: Lang = lang === 'es' ? 'en' : 'es';
+const cuenta = (a: string) => projects.filter((p) => p.areas.includes(a)).length;
+---
+
+<Base
+  title={ui.catalogoTitulo[lang]}
+  description={ui.catalogoIntro[lang]}
+  current="proyectos"
+  lang={lang}
+  alt={rutas.proyectos[otro]}
+>
+  <div class="wrap catalogo">
+    <header>
+      <h1>{ui.catalogoTitulo[lang]}</h1>
+      <p class="intro">{ui.catalogoIntro[lang]}</p>
+    </header>
+
+    <div class="filtros" role="group" aria-label={ui.filtrarPorArea[lang]}>
+      <button type="button" data-area="" aria-pressed="true">
+        {ui.todas[lang]} <span>{projects.length}</span>
+      </button>
+      {
+        areas.map((a) => (
+          <button type="button" data-area={a.slug} aria-pressed="false" style={`--a: ${a.color}`}>
+            {a.name[lang]} <span>{cuenta(a.slug)}</span>
+          </button>
+        ))
+      }
+    </div>
+    <p class="contador" aria-live="polite" data-plantilla={ui.nProyectos[lang]}>
+      {fmt(ui.nProyectos[lang], { n: projects.length })}
+    </p>
+
+    <div class="rejilla">
+      {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  const botones = document.querySelectorAll<HTMLButtonElement>('.filtros button');
+  const tarjetas = document.querySelectorAll<HTMLElement>('.catalogo .tarjeta');
+  const contador = document.querySelector<HTMLElement>('.contador');
+
+  function filtrar(area: string) {
+    let n = 0;
+    tarjetas.forEach((t) => {
+      const visible = !area || (t.dataset.areas || '').split(' ').includes(area);
+      t.hidden = !visible;
+      if (visible) n++;
+    });
+    botones.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.area || '') === area)));
+    if (contador) contador.textContent = (contador.dataset.plantilla || '{n}').replace('{n}', String(n));
+    const url = new URL(location.href);
+    if (area) url.searchParams.set('area', area);
+    else url.searchParams.delete('area');
+    history.replaceState(null, '', url);
+  }
+
+  botones.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.area || '')));
+  // /proyectos/?area=optimizacion abre el catálogo ya filtrado
+  const inicial = new URLSearchParams(location.search).get('area');
+  if (inicial) filtrar(inicial);
+</script>
+
+<style>
+  .catalogo {
+    padding-top: 3.5rem;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    margin-bottom: 1rem;
+  }
+  .intro {
+    font-size: 1.15rem;
+    color: var(--chalk-2);
+    max-width: 44rem;
+  }
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 2rem 0 0.8rem;
+  }
+  .filtros button {
+    --a: var(--chalk);
+    font: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+    color: var(--chalk-2);
+    background: color-mix(in srgb, var(--board) 80%, transparent);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.4rem 0.95rem;
+    transition:
+      border-color 0.15s,
+      color 0.15s,
+      background 0.15s;
+  }
+  .filtros button span {
+    color: var(--chalk-3);
+    font-size: 0.82rem;
+    margin-left: 0.2rem;
+  }
+  .filtros button:hover {
+    border-color: var(--a);
+    color: var(--chalk);
+  }
+  .filtros button[aria-pressed='true'] {
+    border-color: var(--a);
+    color: var(--board-deep);
+    background: var(--a);
+  }
+  .filtros button[aria-pressed='true'] span {
+    color: var(--board-deep);
+  }
+  .contador {
+    font-size: 0.88rem;
+    color: var(--chalk-3);
+    margin-bottom: 1.4rem;
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 1.2rem;
+  }
+  .rejilla :global(.tarjeta[hidden]) {
+    display: none;
+  }
+</style>

@@ -1,62 +1,116 @@
 ---
-// Plantilla común de todos los trabajos (páginas .md de src/pages/proyectos/).
-// El frontmatter de cada página solo necesita `slug` y `resumen`; el resto
-// (asignatura, título, herramientas, navegación) sale de src/data/site.ts.
+// Plantilla común de todos los proyectos:
+//   src/pages/proyectos/<slug>.md      (español)
+//   src/pages/en/projects/<slug>.md    (inglés)
+// El frontmatter de cada página necesita `slug` y `resumen`, y admite
+// `datos`, `autoria`, `tutores` y `pdf`. El resto (asignatura, título,
+// herramientas, navegación) sale de src/data/site.ts.
+// El idioma se deduce de la carpeta: lo que está bajo /en/ es inglés.
 import Base from './Base.astro';
-import { getProject, getCourse, projectsOf } from '../data/site';
+import {
+  getProject,
+  getCourse,
+  projectsOf,
+  projectColor,
+  projectContext,
+} from '../data/site';
+import { ui, rutas, fmt, formatMonth, langFromUrl, type Lang } from '../i18n/ui';
 
 const { frontmatter, headings = [] } = Astro.props;
+const lang: Lang = langFromUrl(Astro.url);
+const otro: Lang = lang === 'es' ? 'en' : 'es';
+
 const project = getProject(frontmatter.slug);
-const course = getCourse(project.course);
-const hermanos = projectsOf(course.slug);
+const course = project.course ? getCourse(project.course) : undefined;
+const color = projectColor(project);
+const hermanos = course ? projectsOf(course.slug) : [];
 const i = hermanos.findIndex((p) => p.slug === project.slug);
 const anterior = i > 0 ? hermanos[i - 1] : undefined;
-const siguiente = i < hermanos.length - 1 ? hermanos[i + 1] : undefined;
+const siguiente = i >= 0 && i < hermanos.length - 1 ? hermanos[i + 1] : undefined;
 const secciones = headings.filter((h: { depth: number }) => h.depth === 2);
+
+const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.date, lang)}` : '');
 ---
 
-<Base title={project.title} description={project.short} accent={course.color} current="trabajos">
+<Base
+  title={project.title[lang]}
+  description={project.short[lang]}
+  accent={color}
+  current="proyectos"
+  lang={lang}
+  alt={rutas.proyecto(project.slug)[otro]}
+>
   <article class="trabajo wrap">
     <header class="cabecera">
       <p class="contexto">
-        <a href={`/asignaturas/${course.slug}`}><span class="swatch"></span>{course.name}</a>
-        <span class="muted">{project.kind}{project.date ? `, ${project.date}` : ''}</span>
+        {
+          course ? (
+            <a href={rutas.asignatura(course.slug)[lang]}>
+              <span class="swatch" />
+              {course.name[lang]}
+            </a>
+          ) : (
+            <a href={rutas.proyectos[lang]}>
+              <span class="swatch" />
+              {projectContext(project, lang)}
+            </a>
+          )
+        }
+        <span class="muted">{contexto}</span>
       </p>
-      <h1>{project.title}</h1>
+      <h1>{project.title[lang]}</h1>
       <p class="resumen">{frontmatter.resumen}</p>
       <dl class="ficha">
         <div>
-          <dt>Herramientas</dt>
-          <dd>{project.tools.join(', ')}</dd>
+          <dt>{ui.herramientasFicha[lang]}</dt>
+          <dd>{project.tools[lang].join(', ')}</dd>
         </div>
         {
           frontmatter.datos && (
             <div>
-              <dt>Datos</dt>
+              <dt>{ui.datosFicha[lang]}</dt>
               <dd>{frontmatter.datos}</dd>
+            </div>
+          )
+        }
+        {
+          frontmatter.tutores && (
+            <div>
+              <dt>{ui.tutoresFicha[lang]}</dt>
+              <dd>{frontmatter.tutores}</dd>
             </div>
           )
         }
         {
           frontmatter.autoria && (
             <div>
-              <dt>Autoría</dt>
+              <dt>{ui.autoriaFicha[lang]}</dt>
               <dd>{frontmatter.autoria}</dd>
             </div>
           )
         }
       </dl>
+      {
+        frontmatter.pdf && (
+          <p class="descarga">
+            <a href={frontmatter.pdf} target="_blank" rel="noopener">
+              {ui.memoriaPdf[lang]}
+            </a>
+          </p>
+        )
+      }
     </header>
 
     <div class="cuerpo">
       <div class="prose numerada">
         <slot />
+        {lang === 'en' && course && <p class="nota-figuras">{ui.figurasEnEspanol.en}</p>}
       </div>
 
       {
         secciones.length > 0 && (
-          <aside class="indice" aria-label="En esta página">
-            <p>En esta página</p>
+          <aside class="indice" aria-label={ui.enEstaPagina[lang]}>
+            <p>{ui.enEstaPagina[lang]}</p>
             <ol>
               {secciones.map((h: { slug: string; text: string }) => (
                 <li>
@@ -69,26 +123,32 @@ const secciones = headings.filter((h: { depth: number }) => h.depth === 2);
       }
     </div>
 
-    <nav class="paso" aria-label="Otros trabajos de la asignatura">
+    <nav class="paso" aria-label={ui.otrosTrabajos[lang]}>
       <div>
         {
           anterior && (
-            <a href={`/proyectos/${anterior.slug}`} rel="prev">
-              <span class="muted">Anterior</span>
-              {anterior.title}
+            <a href={rutas.proyecto(anterior.slug)[lang]} rel="prev">
+              <span class="muted">{ui.anterior[lang]}</span>
+              {anterior.title[lang]}
             </a>
           )
         }
       </div>
       <div class="centro">
-        <a href={`/asignaturas/${course.slug}`}>Todos los trabajos de {course.name}</a>
+        {
+          course ? (
+            <a href={rutas.asignatura(course.slug)[lang]}>{fmt(ui.todosLosDe[lang], { x: course.name[lang] })}</a>
+          ) : (
+            <a href={rutas.proyectos[lang]}>{ui.volverProyectos[lang]}</a>
+          )
+        }
       </div>
       <div class="dcha">
         {
           siguiente && (
-            <a href={`/proyectos/${siguiente.slug}`} rel="next">
-              <span class="muted">Siguiente</span>
-              {siguiente.title}
+            <a href={rutas.proyecto(siguiente.slug)[lang]} rel="next">
+              <span class="muted">{ui.siguiente[lang]}</span>
+              {siguiente.title[lang]}
             </a>
           )
         }
@@ -96,6 +156,18 @@ const secciones = headings.filter((h: { depth: number }) => h.depth === 2);
     </nav>
   </article>
 </Base>
+
+<script>
+  // Comparador antes/después (lo usa la página del TFG): el deslizador mueve
+  // la línea que separa la imagen de entrada de la imagen generada.
+  document.querySelectorAll<HTMLElement>('.comparador .comp').forEach((comp) => {
+    const range = comp.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!range) return;
+    const poner = () => comp.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', poner);
+    poner();
+  });
+</script>
 
 <style>
   .trabajo {
@@ -145,6 +217,30 @@ const secciones = headings.filter((h: { depth: number }) => h.depth === 2);
   .ficha dd {
     margin: 0;
     color: var(--chalk);
+  }
+  .descarga {
+    margin-top: 1.4rem;
+  }
+  .descarga a {
+    display: inline-block;
+    text-decoration: none;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+  .descarga a::before {
+    content: '↓ ';
+  }
+  .descarga a:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .nota-figuras {
+    margin-top: 3rem;
+    font-size: 0.88rem;
+    color: var(--chalk-3) !important;
+    font-style: italic;
   }
 
   .cuerpo {

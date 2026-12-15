@@ -1,33 +1,50 @@
 # daniel-rios
 
-Web personal de Daniel Ríos Palencia: los trabajos del Máster en Ingeniería Matemática (UCM), cada uno con el problema, la matemática, la implementación y los resultados. Hecha con [Astro](https://astro.build) y [KaTeX](https://katex.org).
+Web personal de Daniel Ríos Palencia, en español e inglés: el trabajo de fin de grado (GANs para superresolución) y los trabajos del Máster en Ingeniería Matemática (UCM), cada uno con el problema, la matemática, la implementación y los resultados. Hecha con [Astro](https://astro.build) y [KaTeX](https://katex.org).
+
+## Idiomas
+
+El español vive en la raíz (`/`, `/proyectos/...`) y el inglés bajo `/en/` (`/en/`, `/en/projects/...`). Cada página tiene su gemela en el otro idioma, y el selector ES/EN de la cabecera lleva de una a otra y recuerda la elección.
 
 ## Estructura
 
 ```text
 src/
-├── data/site.ts            asignaturas y trabajos (título, resumen, cifra clave, herramientas)
+├── i18n/ui.ts              textos de la interfaz (menús, botones) y rutas en los dos idiomas
+├── data/
+│   ├── site.ts             asignaturas, proyectos, áreas y notas (títulos, cifras, herramientas)
+│   ├── perfil.ts           textos de la portada: presentación, sobre mí, experiencia, formación
+│   └── noruego.ts          apuntes de noruego (gramática y vocabulario)
 ├── layouts/
-│   ├── Base.astro          cabecera, pie y fondo animado
-│   ├── ProjectLayout.astro plantilla común de los trabajos
+│   ├── Base.astro          <head>, cabecera con selector de idioma, fondo animado y pie
+│   ├── ProjectLayout.astro plantilla común de los proyectos
 │   ├── CourseLayout.astro  plantilla de las asignaturas
-│   └── Layout.astro        notas sueltas
-├── components/ChalkBoard.astro   fondo: árbol generador mínimo (Prim) de puntos en movimiento
-├── styles/global.css       estilo común (pizarra, Computer Modern, colores por asignatura)
+│   └── NoteLayout.astro    plantilla de las notas
+├── components/
+│   ├── Home.astro          portada (la usan / y /en/)
+│   ├── Catalogo.astro      lista de proyectos con filtros por área
+│   ├── ProjectCard.astro   tarjeta de un proyecto
+│   ├── Noruego.astro       página de los apuntes de noruego
+│   └── ChalkBoard.astro    fondo: árbol generador mínimo (Prim) de puntos en movimiento
+├── styles/global.css       estilo común (pizarra, Computer Modern, colores)
 └── pages/
-    ├── index.astro         portada
-    ├── asignaturas/*.md    una página por asignatura
-    └── proyectos/*.md      una página por trabajo
+    ├── index.astro, proyectos/, asignaturas/, notas/      español
+    ├── en/index.astro, en/projects/, en/courses/, en/notes/   inglés
+    └── 404.astro
 public/
-├── img/<trabajo>/          figuras de cada trabajo
+├── img/<proyecto>/         figuras de cada proyecto
+├── cv/                     CV en PDF (español e inglés)
+├── docs/                   memoria del TFG en PDF
 └── fonts/                  CMU Serif e IBM Plex (licencia OFL)
 ```
 
-## Añadir un trabajo
+## Añadir un proyecto
 
-1. Crea `src/pages/proyectos/<slug>.md` con `layout: ../../layouts/ProjectLayout.astro`, `slug` y `resumen` en el frontmatter, y las secciones `## El problema`, `## Matemáticas`, `## Implementación`, `## Resultados` y `## Conclusiones`.
-2. Añade su entrada en `projects` dentro de `src/data/site.ts`. La portada, la página de la asignatura y la navegación se actualizan solas.
+1. Añade su entrada en `projects` dentro de `src/data/site.ts`, con los textos en `{ es, en }`.
+2. Crea `src/pages/proyectos/<slug>.md` (layout `../../layouts/ProjectLayout.astro`) y `src/pages/en/projects/<slug>.md` (layout `../../../layouts/ProjectLayout.astro`), con el mismo `slug` y su `resumen` en cada idioma.
 3. Las figuras van en `public/img/<slug>/`. Las fórmulas se escriben en LaTeX entre `$...$` o `$$...$$`.
+
+La portada, el catálogo, la página de la asignatura y la navegación se actualizan solos.
 
 ## Comandos
 

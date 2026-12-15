@@ -1,0 +1,747 @@
+---
+// Portada, en los dos idiomas. La usan src/pages/index.astro (es) y src/pages/en/index.astro (en).
+// Los textos personales están en src/data/perfil.ts; los proyectos, en src/data/site.ts.
+import Base from '../layouts/Base.astro';
+import ProjectCard from './ProjectCard.astro';
+import { site, courses, projects, projectsOf, notes, getProject, projectColor } from '../data/site';
+import { perfil } from '../data/perfil';
+import { ui, rutas, fmt, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const otro: Lang = lang === 'es' ? 'en' : 'es';
+const destacados = projects.filter((p) => p.featured);
+---
+
+<Base board="hero" current="inicio" lang={lang} alt={rutas.inicio[otro]}>
+  <!-- ============================ PORTADA ============================ -->
+  <section class="portada">
+    <div class="wrap portada-inner">
+      <p class="etiqueta">{perfil.etiqueta[lang]}</p>
+      <h1>Daniel<br />Ríos Palencia</h1>
+      <p class="lema">{perfil.lema[lang]}</p>
+      <p class="lede">{perfil.entradilla[lang]}</p>
+      <p class="enlaces">
+        <a class="principal" href={rutas.proyectos[lang]}>{ui.verProyectos[lang]}</a>
+        <a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.descargarCV[lang]}</a>
+        <a href={`mailto:${site.email}`}>{ui.escribirme[lang]}</a>
+        <a href={site.github} rel="me">GitHub</a>
+      </p>
+    </div>
+    <p class="leyenda wrap">
+      {ui.leyendaFondo[lang]} <span id="mst-longitud">0</span> px.
+    </p>
+  </section>
+
+  <!-- ============================ CIFRAS ============================ -->
+  <section class="bloque cifras-bloque" aria-label={lang === 'es' ? 'Cifras' : 'In numbers'}>
+    <div class="wrap">
+      <ul class="cifras">
+        {
+          perfil.cifras.map((c) => {
+            const p = getProject(c.proyecto);
+            return (
+              <li style={`--c: ${projectColor(p)}`}>
+                <a href={rutas.proyecto(p.slug)[lang]}>
+                  <strong>{c.valor[lang]}</strong>
+                  <span>{c.texto[lang]}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ DESTACADOS ============================ -->
+  <section id="destacados" class="bloque">
+    <div class="wrap">
+      <header class="cabecera-seccion">
+        <h2>{ui.destacados[lang]}</h2>
+        <p>{ui.destacadosIntro[lang]}</p>
+      </header>
+      <div class="rejilla">
+        {destacados.map((p) => <ProjectCard project={p} lang={lang} grande />)}
+      </div>
+      <p class="mas">
+        <a href={rutas.proyectos[lang]}>{fmt(ui.verTodos[lang], { n: projects.length })} →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================ SOBRE MÍ ============================ -->
+  <section id="sobre-mi" class="bloque">
+    <div class="wrap sobre">
+      <div class="prose">
+        <h2>{ui.navSobreMi[lang]}</h2>
+        {perfil.sobreMi[lang].map((parrafo) => <p set:html={parrafo} />)}
+      </div>
+
+      <aside class="lateral" aria-labelledby="titulo-formacion">
+        <h3 id="titulo-formacion">{ui.formacion[lang]}</h3>
+        <ol class="linea">
+          {
+            perfil.formacion.map((f) => (
+              <li>
+                <span class="anio">{f.fechas}</span>
+                <span class="que">{f.titulo[lang]}</span>
+                <span class="donde">{f.centro[lang]}</span>
+                <span class="detalle">{f.detalle[lang]}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <h3>{ui.idiomas[lang]}</h3>
+        <ul class="idiomas-lista">
+          {
+            perfil.idiomas.map((i) => (
+              <li>
+                <span>{i.idioma[lang]}</span> <span class="muted">{i.nivel[lang]}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <ul class="pilares">
+        {
+          perfil.pilares.map((p) => (
+            <li style={`--c: ${p.color}`}>
+              <h3>{p.titulo[lang]}</h3>
+              <p>{p.texto[lang]}</p>
+              <p class="herr">{p.herramientas}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ EXPERIENCIA ============================ -->
+  <section id="experiencia" class="bloque">
+    <div class="wrap">
+      <header class="cabecera-seccion">
+        <h2>{ui.experiencia[lang]}</h2>
+      </header>
+      <div class="experiencia">
+        {
+          perfil.experiencia.map((e) => (
+            <article class="puesto">
+              <header>
+                <p class="fechas">
+                  {e.fechas[lang]} · {e.lugar}
+                </p>
+                <h3>{e.empresa}</h3>
+                <p class="cargo">{e.puesto[lang]}</p>
+              </header>
+              <ul class="logros">
+                {e.logros[lang].map((l) => (
+                  <li>{l}</li>
+                ))}
+              </ul>
+              <ul class="chips">
+                {e.etiquetas.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="herramientas">
+        <h3>{ui.herramientas[lang]}</h3>
+        <dl>
+          {
+            perfil.herramientas.map((g) => (
+              <div>
+                <dt>{g.grupo[lang]}</dt>
+                <dd>
+                  <ul class="chips">
+                    {g.items.map((t) => (
+                      <li>{t}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PROYECTOS POR ASIGNATURA ============================ -->
+  <section id="trabajos" class="bloque">
+    <div class="wrap">
+      <header class="cabecera-seccion">
+        <h2>{ui.porAsignatura[lang]}</h2>
+        <p>{ui.porAsignaturaIntro[lang]}</p>
+      </header>
+
+      <div class="indice">
+        {
+          courses.map((c) => (
+            <section class="curso" style={`--c: ${c.color}`}>
+              <h3>
+                <a href={rutas.asignatura(c.slug)[lang]}>{c.name[lang]}</a>
+              </h3>
+              <p class="curso-corto">{c.short[lang]}</p>
+              <ol>
+                {projectsOf(c.slug).map((p) => (
+                  <li>
+                    <a href={rutas.proyecto(p.slug)[lang]}>
+                      <span class="t">{p.title[lang]}</span>
+                      <span class="puntos" aria-hidden="true" />
+                      <span class="v">
+                        {p.result.value[lang]} <span class="l">{p.result.label[lang]}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ FUERA DEL AULA ============================ -->
+  <section id="fuera-del-aula" class="bloque">
+    <div class="wrap fuera">
+      <h2>{ui.fueraDelAula[lang]}</h2>
+      <ul>
+        {
+          notes.map((n) => (
+            <li>
+              <a href={rutas.nota(n.slug)[lang]}>{n.title[lang]}</a>
+              <span>{n.short[lang]}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACTO ============================ -->
+  <section id="contacto" class="bloque">
+    <div class="wrap contacto">
+      <h2>{ui.contactoTitulo[lang]}</h2>
+      <p>{perfil.contacto[lang]}</p>
+      <p class="enlaces">
+        <a class="principal" href={`mailto:${site.email}`}>{site.email}</a>
+        <a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.descargarCV[lang]}</a>
+        <a href={rutas.cv[otro]} target="_blank" rel="noopener">{ui.cvOtroIdioma[lang]}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Portada ---------- */
+  .portada {
+    min-height: calc(100svh - 3.2rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: 4rem 0 5rem;
+  }
+  .portada-inner {
+    width: 100%;
+  }
+  .etiqueta {
+    display: inline-block;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    margin-bottom: 1.6rem;
+    background: color-mix(in srgb, var(--board) 80%, transparent);
+  }
+  .portada h1 {
+    font-size: clamp(3.4rem, 10.5vw, 8.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin-bottom: 1.8rem;
+    text-shadow:
+      0 0 24px var(--board),
+      0 0 48px var(--board);
+  }
+  .lema {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 3vw, 2.15rem);
+    line-height: 1.25;
+    max-width: 40rem;
+    color: var(--chalk);
+    text-shadow: 0 0 18px var(--board);
+    margin-bottom: 1.1rem;
+  }
+  .lede {
+    font-size: clamp(1.02rem, 1.6vw, 1.15rem);
+    line-height: 1.6;
+    max-width: 38rem;
+    color: var(--chalk-2);
+    text-shadow: 0 0 18px var(--board);
+    margin-bottom: 2rem;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .enlaces a {
+    text-decoration: none;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--board) 80%, transparent);
+    color: var(--chalk);
+    font-size: 0.95rem;
+  }
+  .enlaces a.principal {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--board-deep);
+    font-weight: 500;
+  }
+  .enlaces a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .enlaces a.principal:hover {
+    color: var(--board-deep);
+    background: color-mix(in srgb, var(--accent) 85%, white);
+  }
+  .leyenda {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.2rem;
+    margin: 0 auto;
+    font-size: 0.82rem;
+    color: var(--chalk-3);
+  }
+  .leyenda span {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Bloques: un panel de pizarra encima del fondo animado ---------- */
+  .bloque {
+    padding: 5rem 0 1rem;
+    background: color-mix(in srgb, var(--board) 84%, transparent);
+  }
+  .bloque h2 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    margin-bottom: 1rem;
+  }
+  .cabecera-seccion {
+    margin-bottom: 2rem;
+  }
+  .cabecera-seccion p {
+    color: var(--chalk-2);
+    max-width: 42rem;
+  }
+
+  /* ---------- Cifras ---------- */
+  .cifras-bloque {
+    padding-top: 3rem;
+  }
+  .cifras {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .cifras a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-left: 3px solid var(--c);
+    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
+    border-radius: 0 6px 6px 0;
+    text-decoration: none;
+  }
+  .cifras strong {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
+    line-height: 1;
+    color: var(--c);
+  }
+  .cifras span {
+    font-size: 0.92rem;
+    color: var(--chalk-2);
+    line-height: 1.45;
+  }
+  .cifras a:hover span {
+    color: var(--chalk);
+  }
+
+  /* ---------- Destacados ---------- */
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+  .mas {
+    margin-top: 1.6rem;
+  }
+  .mas a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 1.02rem;
+  }
+  .mas a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Sobre mí ---------- */
+  .sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
+    gap: 5rem;
+  }
+  .sobre .prose h2 {
+    margin-top: 0;
+    display: block;
+  }
+  .sobre .prose p {
+    font-size: 1.05rem;
+  }
+  .lateral {
+    padding-top: 0.6rem;
+  }
+  .lateral h3 {
+    font-size: 1.3rem;
+    margin: 0 0 1rem;
+  }
+  .linea {
+    list-style: none;
+    margin: 0 0 2.2rem;
+    padding: 0 0 0 1.2rem;
+    border-left: 1px solid var(--rule);
+  }
+  .linea li {
+    position: relative;
+    display: grid;
+    margin-bottom: 1.3rem;
+  }
+  .linea li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.2rem - 4px);
+    top: 0.45rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--board);
+    border: 1px solid var(--accent);
+  }
+  .linea li:first-child::before {
+    background: var(--accent);
+  }
+  .anio {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .que {
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    color: var(--chalk);
+  }
+  .donde {
+    font-size: 0.92rem;
+    color: var(--chalk-2);
+  }
+  .detalle {
+    font-size: 0.88rem;
+    color: var(--chalk-3);
+    margin-top: 0.3rem;
+  }
+  .idiomas-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .pilares {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+  .pilares li {
+    padding: 1.3rem 1.35rem 1rem;
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--c);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
+  }
+  .pilares h3 {
+    font-size: 1.35rem;
+    color: var(--c);
+    margin-bottom: 0.6rem;
+  }
+  .pilares p {
+    color: var(--chalk-2);
+    font-size: 0.95rem;
+  }
+  .pilares .herr {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--chalk-3);
+    margin-bottom: 0;
+  }
+
+  /* ---------- Experiencia ---------- */
+  .experiencia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+  .puesto {
+    padding: 1.4rem 1.5rem 1.3rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
+  }
+  .fechas {
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .puesto h3 {
+    font-size: 1.7rem;
+  }
+  .cargo {
+    color: var(--chalk);
+    margin: 0.15rem 0 0.9rem;
+  }
+  .logros {
+    margin: 0 0 1rem;
+    padding-left: 1.15rem;
+  }
+  .logros li {
+    color: var(--chalk-2);
+    font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+  }
+  .logros li::marker {
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .chips li {
+    font-size: 0.8rem;
+    color: var(--chalk-2);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.1rem 0.65rem;
+    background: color-mix(in srgb, var(--board-deep) 50%, transparent);
+  }
+  .herramientas {
+    margin-top: 3rem;
+  }
+  .herramientas h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .herramientas dl {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+  }
+  .herramientas dl > div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+  .herramientas dt {
+    color: var(--chalk-3);
+    font-size: 0.92rem;
+  }
+  .herramientas dd {
+    margin: 0;
+  }
+
+  /* ---------- Índice por asignatura ---------- */
+  .indice {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 3rem;
+  }
+  .curso h3 {
+    font-size: 1.6rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+  .curso h3::before {
+    content: '';
+    width: 2.2rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--c);
+    transform: translateY(-0.3rem);
+    flex: none;
+  }
+  .curso h3 a {
+    text-decoration: none;
+  }
+  .curso h3 a:hover {
+    color: var(--c);
+  }
+  .curso-corto {
+    color: var(--chalk-3);
+    margin: 0.35rem 0 0.9rem 2.9rem;
+    font-size: 0.95rem;
+  }
+  .curso ol {
+    list-style: none;
+    margin: 0 0 0 2.9rem;
+    padding: 0;
+  }
+  .curso li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    text-decoration: none;
+  }
+  .curso .t {
+    font-size: 1.06rem;
+    color: var(--chalk);
+  }
+  .curso .puntos {
+    flex: 1;
+    min-width: 2rem;
+    border-bottom: 2px dotted var(--rule);
+    transform: translateY(-0.3rem);
+  }
+  .curso .v {
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .curso .l {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--chalk-3);
+  }
+  .curso li a:hover .t {
+    color: var(--c);
+  }
+  .curso li a:hover .puntos {
+    border-bottom-color: var(--c);
+  }
+
+  /* ---------- Fuera del aula ---------- */
+  .fuera ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.5rem 3rem;
+  }
+  .fuera li {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .fuera li a {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+  }
+  .fuera li span {
+    color: var(--chalk-3);
+    font-size: 0.95rem;
+  }
+
+  /* ---------- Contacto ---------- */
+  #contacto {
+    padding-bottom: 4rem;
+  }
+  .contacto p {
+    color: var(--chalk-2);
+    font-size: 1.1rem;
+    max-width: 40rem;
+  }
+
+  @media (max-width: 1000px) {
+    .cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pilares {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .sobre {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .rejilla,
+    .experiencia {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .cifras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .curso-corto,
+    .curso ol {
+      margin-left: 0;
+    }
+    .curso li a {
+      flex-wrap: wrap;
+      gap: 0.1rem 0.6rem;
+    }
+    .curso .puntos {
+      display: none;
+    }
+    .curso .v {
+      width: 100%;
+      font-size: 1rem;
+    }
+    .leyenda {
+      position: static;
+      margin-top: 3rem;
+    }
+    .herramientas dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+    }
+  }
+</style>
