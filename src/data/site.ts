@@ -132,8 +132,8 @@ export const projects: Project[] = [
     },
     result: { value: { es: '×16', en: '×16' }, label: { es: 'píxeles por imagen', en: 'pixels per image' } },
     tools: {
-      es: ['Python', 'TensorLayerX', 'TensorFlow', 'GPU remota', 'LaTeX'],
-      en: ['Python', 'TensorLayerX', 'TensorFlow', 'remote GPU', 'LaTeX'],
+      es: ['Python', 'tensorlayer/SRGAN', 'Servidor externo', 'LaTeX'],
+      en: ['Python', 'tensorlayer/SRGAN', 'External server', 'LaTeX'],
     },
   },
 

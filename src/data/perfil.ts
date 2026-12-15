@@ -135,7 +135,7 @@ export const perfil = {
       empresa: 'AlamoConsulting',
       puesto: { es: 'Científico de datos (prácticas)', en: 'Data Scientist (internship)' },
       lugar: 'Tres Cantos',
-      fechas: { es: 'feb. 2025 – jun. 2026', en: 'Feb 2025 – Jun 2026' },
+      fechas: { es: 'feb. 2025 – jun. 2025', en: 'Feb 2025 – Jun 2025' },
       logros: {
         es: [
           'Pipelines de validación y reglas de negocio para asegurar la calidad del dato en reportes regulatorios exigidos por las autoridades bancarias.',

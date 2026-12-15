@@ -11,8 +11,8 @@ pdf: /docs/TFG_Daniel_Rios_Palencia.pdf
 
 Resultados
 
-- Un generador que amplía las imágenes **×4 en cada dimensión (×16 píxeles)**, con 16 bloques residuales y dos capas de sub-píxel, entrenado contra un discriminador convolucional.
-- Entrenamiento en dos fases, 100 épocas solo con el error cuadrático medio y 2000 épocas adversativas, en unas **11 horas** en un servidor con GPU.
+- Un generador que amplía las imágenes **×4 en cada dimensión (×16 píxeles)**, con 16 bloques residuales y dos capas de sub-píxel, entrenado contra un discriminador de 8 capas convolucionales.
+- Entrenamiento en dos fases, 100 épocas solo con el error cuadrático medio y 2000 épocas adversativas, en unas **11 horas** en un servidor externo.
 - A simple vista las reconstrucciones tienen texturas realistas; con zoom aparecen fallos en las texturas más finas, que se explican por un conjunto de entrenamiento pequeño (800 imágenes, frente a 350 000 en el artículo original).
 
 </div>
@@ -99,7 +99,7 @@ El término VGG compara lo que "ve" una red de clasificación (bordes, texturas,
 
 ## Implementación
 
-El código parte de la implementación de referencia de la SRGAN en **TensorLayerX** sobre TensorFlow, que adapté para este experimento. Las clases que definen las pérdidas son una traducción directa de las fórmulas:
+El experimento está programado en **Python**, con código tomado y adaptado del repositorio [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN). La pérdida del generador es una traducción directa de la fórmula anterior:
 
 <div class="code-file">train.py (pérdida del generador)</div>
 
@@ -120,15 +120,19 @@ class WithLoss_G(Module):
 El entrenamiento sigue el algoritmo de Goodfellow con dos fases:
 
 1. **Preentrenamiento del generador** durante 100 épocas solo con el ECM, para partir de un generador razonable y no de ruido.
-2. **Aprendizaje adversativo** durante 2000 épocas: en cada lote de 8 parches se actualiza el generador minimizando $L_G$ y después el discriminador con la entropía cruzada binaria.
+2. **Aprendizaje adversativo** durante 2000 épocas: en cada lote de 8 pares $(I^{LR},I^{HR})$ se actualiza el generador minimizando $L_G$, y después el discriminador minimizando su pérdida $L_D$ con el mismo método.
 
-Los parches de entrenamiento son recortes aleatorios de $384\times384$ de las imágenes HR, con volteo horizontal, y su versión reducida a $96\times96$. El optimizador es el descenso de gradiente estocástico con momento ($\mu=0.9$),
+El optimizador es el descenso de gradiente estocástico con momento, con una tasa de aprendizaje que baja por escalones:
 
 $$
-v_t=\mu\,v_{t-1}-\eta_t\,g_t,\qquad \theta_{t+1}=\theta_t+v_t,\qquad \eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},
+v_t=\mu\,v_{t-1}-\eta_t\,g_t,\qquad \theta_{t+1}=\theta_t+v_t,
 $$
 
-con una tasa de aprendizaje que se divide por 10 cada $K=1000$ épocas ($t$ cuenta épocas). Con un ordenador personal el entrenamiento era inviable; en un servidor externo con GPU tardó unas once horas.
+$$
+\eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},\qquad \eta_0=0.005,\quad \delta=0.1,\quad K=1000\ \text{pasos},
+$$
+
+es decir, cada mil pasos la tasa de aprendizaje se divide entre diez. Con un ordenador estándar el entrenamiento habría sido inviable; en un servidor externo tardó unas once horas.
 
 ## Resultados
 

@@ -11,8 +11,8 @@ pdf: /docs/TFG_Daniel_Rios_Palencia.pdf
 
 Results
 
-- A generator that upscales images **×4 in each dimension (×16 pixels)**, with 16 residual blocks and two sub-pixel layers, trained against a convolutional discriminator.
-- Two-phase training, 100 epochs with the mean squared error alone and 2000 adversarial epochs, in about **11 hours** on a GPU server.
+- A generator that upscales images **×4 in each dimension (×16 pixels)**, with 16 residual blocks and two sub-pixel layers, trained against an 8-layer convolutional discriminator.
+- Two-phase training, 100 epochs with the mean squared error alone and 2000 adversarial epochs, in about **11 hours** on an external server.
 - At first sight the reconstructions have realistic textures; zooming in reveals flaws in the finest textures, explained by a small training set (800 images, against 350,000 in the original paper).
 
 </div>
@@ -99,7 +99,7 @@ The VGG term compares what a classification network "sees" (edges, textures, sha
 
 ## Implementation
 
-The code starts from the reference SRGAN implementation in **TensorLayerX** on top of TensorFlow, which I adapted for this experiment. The classes that define the losses are a direct translation of the formulas:
+The experiment is written in **Python**, with code taken and adapted from the [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN) repository. The generator loss is a direct translation of the formula above:
 
 <div class="code-file">train.py (generator loss)</div>
 
@@ -120,15 +120,19 @@ class WithLoss_G(Module):
 Training follows Goodfellow's algorithm in two phases:
 
 1. **Generator pretraining** for 100 epochs with the MSE alone, so that the adversarial phase starts from a reasonable generator rather than from noise.
-2. **Adversarial learning** for 2000 epochs: on each batch of 8 patches the generator is updated by minimizing $L_G$, and then the discriminator with the binary cross-entropy.
+2. **Adversarial learning** for 2000 epochs: on each batch of 8 pairs $(I^{LR},I^{HR})$ the generator is updated by minimizing $L_G$, and then the discriminator by minimizing its loss $L_D$ with the same method.
 
-The training patches are random $384\times384$ crops of the HR images, with horizontal flips, and their version downscaled to $96\times96$. The optimizer is stochastic gradient descent with momentum ($\mu=0.9$),
+The optimizer is stochastic gradient descent with momentum, with a step-decay learning rate:
 
 $$
-v_t=\mu\,v_{t-1}-\eta_t\,g_t,\qquad \theta_{t+1}=\theta_t+v_t,\qquad \eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},
+v_t=\mu\,v_{t-1}-\eta_t\,g_t,\qquad \theta_{t+1}=\theta_t+v_t,
 $$
 
-with a learning rate divided by 10 every $K=1000$ epochs ($t$ counts epochs). Training on a personal computer was not feasible; on an external GPU server it took about eleven hours.
+$$
+\eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},\qquad \eta_0=0.005,\quad \delta=0.1,\quad K=1000\ \text{steps},
+$$
+
+that is, every thousand steps the learning rate is divided by ten. Training on a standard computer would not have been feasible; on an external server it took about eleven hours.
 
 ## Results
 
