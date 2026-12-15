@@ -114,7 +114,7 @@ export const perfil = {
       empresa: 'Deloitte',
       puesto: { es: 'Analista de inteligencia artificial', en: 'Artificial Intelligence Analyst' },
       lugar: 'Madrid',
-      fechas: { es: 'dic. 2025 – ago. 2026', en: 'Dec 2025 – Aug 2026' },
+      fechas: { es: 'dic. 2025 – sep. 2026', en: 'Dec 2025 – Sep 2026' },
       logros: {
         es: [
           'Agentes de IA autónomos con LangChain y LangGraph para resolver incidencias complejas y optimizar flujos de trabajo.',
