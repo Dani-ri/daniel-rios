@@ -77,7 +77,7 @@ Since every cell of a cycle equals "constant $\pm\,t$", all the cells of the sam
 
 ## Implementation
 
-In Python. The hidden cells are numbered and $A_{eq}x = b_{eq}$ is built with one row for each row or column of the table that contains a hidden cell. For each cell, the cost vector $e_k$ makes the objective equal exactly $x_k$; both $e_k^\top x$ and $-e_k^\top x$ are minimized:
+In Python. The hidden cells are numbered and $A_{eq}x = b_{eq}$ is built with one row for each row or column of the table that contains a hidden cell. For each cell, the cost vector $e_k$ makes the objective equal exactly $x_k$. Both $e_k^\top x$ and $-e_k^\top x$ are minimized:
 
 <div class="code-file">codigo/modelo_lp.py (excerpt)</div>
 
@@ -112,9 +112,9 @@ The `assert` is not decoration: if any optimum were not an integer, the theory w
 
 <figure class="figura">
 <img src="/img/seguridad-tabla/fig4_parametro.png" alt="Value of each cell of a cycle as a function of the parameter t" loading="lazy">
-<figcaption>Each cell of a cycle is a straight line in t; the cells that reach zero at the endpoints fix the interval of t.</figcaption>
+<figcaption>Each cell of a cycle is a straight line in t. The cells that reach zero at the endpoints fix the interval of t.</figcaption>
 </figure>
 
 ## Conclusions
 
-The suppression pattern is **not safe**: D-VII, D-IX and G-V are bridges and can be recovered with a subtraction. Protecting them would require hiding more cells (secondary suppression) until every hidden cell lies on some cycle, and then auditing the table again with the same 42 linear programs. The 42 linear programs give the answer as a list of numbers; the graph explains at a glance why that is the answer.
+The suppression pattern is **not safe**: D-VII, D-IX and G-V are bridges and can be recovered with a subtraction. Protecting them would require hiding more cells (secondary suppression) until every hidden cell lies on some cycle, and then auditing the table again with the same 42 linear programs. The 42 linear programs give the answer as a list of numbers, while the graph explains at a glance why that is the answer.

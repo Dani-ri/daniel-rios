@@ -12,7 +12,7 @@ Results
 
 - A generator that upscales images **×4 in each dimension (×16 pixels)**, with 16 residual blocks and two sub-pixel layers, trained against an 8-layer convolutional discriminator.
 - Two-phase training, 100 epochs with the mean squared error alone and 2000 adversarial epochs, in about **11 hours** on an external server.
-- At first sight the reconstructions have realistic textures; zooming in reveals flaws in the finest textures, explained by a small training set (800 images, against 350,000 in the original paper).
+- At first sight the reconstructions have realistic textures. Zooming in reveals flaws in the finest textures, explained by a small training set (800 images, against 350,000 in the original paper).
 
 </div>
 
@@ -55,7 +55,7 @@ is dense in $\mathcal C(\mathbb R^n)$, under uniform convergence on compact sets
 
 </div>
 
-It guarantees that networks able to represent both the generator and the discriminator exist; finding them is the job of training.
+It guarantees that networks able to represent both the generator and the discriminator exist. Finding them is the job of training.
 
 ### The GAN game
 
@@ -136,12 +136,12 @@ $$
 
 ## Implementation
 
-There is no repository of my own for the thesis. The experiment's code starts from the public [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN) repository, a **Python** implementation of SRGAN, which I took and adapted to train on DIV2K on an external server. The excerpts in this section come from that repository, where the full code can be found; I have only added comments that link each line to the formulas above.
+There is no repository of my own for the thesis. The experiment's code starts from the public [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN) repository, a **Python** implementation of SRGAN, which I took and adapted to train on DIV2K on an external server. The excerpts in this section come from that repository, where the full code can be found. I have only added comments that link each line to the formulas above.
 
 ### The process, end to end
 
 1. **Data.** The 800 high-resolution DIV2K images. For each batch, patches are taken from the original images ($I^{HR}$), shrunk to a quarter of their size in each dimension to get the input ($I^{LR}$), and both are rescaled to the interval $[-1,1]$.
-2. **Networks.** The generator, the discriminator and the pretrained VGG19 are built; the VGG19 is only used to extract features and is not trained.
+2. **Networks.** The generator, the discriminator and the pretrained VGG19 are built. The VGG19 is only used to extract features and is not trained.
 3. **Pretraining.** The generator learns for 100 epochs with the mean squared error alone.
 4. **Adversarial learning.** For 2000 epochs, each batch gets one step on the generator and one on the discriminator.
 5. **Saving and evaluation.** The weights are saved every ten epochs. For evaluation, an image the network has never seen is shrunk, enlarged with the generator and compared with the original and with bicubic interpolation.
@@ -252,7 +252,7 @@ $$
 \eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},\qquad \eta_0=0.005,\quad \delta=0.1,\quad K=1000\ \text{steps},
 $$
 
-that is, every thousand steps the learning rate is divided by ten. Training on a standard computer would not have been feasible; on an external server it took about eleven hours.
+that is, every thousand steps the learning rate is divided by ten. Training on a standard computer would not have been feasible. On an external server it took about eleven hours.
 
 ## Results
 

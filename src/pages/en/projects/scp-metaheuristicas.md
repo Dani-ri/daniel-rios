@@ -2,8 +2,8 @@
 layout: ../../../layouts/ProjectLayout.astro
 slug: scp-metaheuristicas
 resumen: A follow-up to the greedy heuristics assignment. We implemented three metaheuristics for the set covering problem, tuned their parameters and compared them under the same CPU budget. The tabu search that accepts penalized infeasible solutions finds solutions whose structure resembles the optimum's, and gets within 0.55% of it.
-datos: SCP18 and five other 500 × 10,000 instances; 10 seeds and 150 s of CPU per run
-autoria: two-person project. My part was the tabu search and the VNS; my teammate's, the constructive heuristic, the local search and GRASP
+datos: SCP18 and five other 500 × 10,000 instances, with 10 seeds and 150 s of CPU per run
+autoria: two-person project. I did the tabu search and the VNS. My teammate did the constructive heuristic, the local search and GRASP
 ---
 
 <div class="resultados">
@@ -52,7 +52,7 @@ $$
 \mathcal{N}_2(S)=\bigl\{\rho\bigl(\gamma(S\setminus\{j\};\{j\})\bigr):\ j\in S\bigr\},
 $$
 
-where $\rho$ removes redundant columns and $\gamma$ repairs with the greedy rule. $\mathcal N_1$ adds a column and removes the ones that become unnecessary (swapping several for one); $\mathcal N_2$ removes one and repairs (swapping one for several).
+where $\rho$ removes redundant columns and $\gamma$ repairs with the greedy rule. $\mathcal N_1$ adds a column and removes the ones that become unnecessary (swapping several for one), while $\mathcal N_2$ removes one and repairs (swapping one for several).
 
 ### The starting point
 
@@ -121,7 +121,7 @@ $$
 \Omega_k(S)=\rho\bigl(\gamma(S\setminus D;\,D)\bigr),\qquad D\sim\mathcal{U}\{D\subseteq S:\ |D|=k\},
 $$
 
-that is, remove $k$ random columns, repair without letting them back in, and clean up redundant columns. If the subsequent local search improves the solution, it is accepted and $k$ goes back to 1; otherwise $k+1$ is tried, up to $k_{\max}=5$.
+that is, remove $k$ random columns, repair without letting them back in, and clean up redundant columns. If the subsequent local search improves the solution, it is accepted and $k$ goes back to 1. Otherwise $k+1$ is tried, up to $k_{\max}=5$.
 
 ## Implementation
 
@@ -167,7 +167,7 @@ For a fair comparison, every method stops on **CPU time**, uses the same 10 seed
 
 ## Tuning
 
-Each parameter was tuned in phases, one after another, with 60 s of CPU and the same 10 seeds. The figures show the mean best $z$ at each instant; the dotted line is the starting local search.
+Each parameter was tuned in phases, one after another, with 60 s of CPU and the same 10 seeds. The figures show the mean best $z$ at each instant. The dotted line is the starting local search.
 
 **GRASP.** With the value-based RCL, $\alpha=0.01$ wins (395.15 at 60 s): with $\alpha=0.2$, not even 60 s are enough to reach what $\alpha=0.01$ achieves early on. The reactive version does not beat a fixed $\alpha$ (395.22 against 395.13). Path relinking does help: all nine combinations of $E\in\{2,5,10\}$ and $d_{\min}\in\{4,8,12\}$ improve on GRASP without it, and the best one, $E=2$ and $d_{\min}=12$, reaches 392.67 (0.62% lower).
 
@@ -176,7 +176,7 @@ Each parameter was tuned in phases, one after another, with 60 s of CPU and the 
 <figcaption>GRASP: restricted candidate list by value (left) and by cardinality (right).</figcaption>
 </figure>
 
-**Tabu search F.** Tabu tenures $t\in[30,80]$ and $t\in[50,150]$ tie (393.79 and 393.97, each wins on 5 of the 10 seeds); with $[10,30]$ the search falls back onto the same plateau (396.55) and with $[100,250]$ almost everything is forbidden (397.13). Long-term memory with $\lambda=0.1$ beats no memory on 7 of 10 seeds (393.39 against 393.79); with $\lambda=2$ it is worse on 9 of 10.
+**Tabu search F.** Tabu tenures $t\in[30,80]$ and $t\in[50,150]$ tie (393.79 and 393.97, each wins on 5 of the 10 seeds). With $[10,30]$ the search falls back onto the same plateau (396.55) and with $[100,250]$ almost everything is forbidden (397.13). Long-term memory with $\lambda=0.1$ beats no memory on 7 of 10 seeds (393.39 against 393.79). With $\lambda=2$ it is worse on 9 of 10.
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/tabu_F_calibracion.png" alt="Tuning of tabu search F: tabu tenure and long-term memory" loading="lazy">
@@ -190,7 +190,7 @@ Each parameter was tuned in phases, one after another, with 60 s of CPU and the 
 <figcaption>Tabu P: penalty (P1), tabu tenure (P2) and intensification (P3). The penalty clearly separates two regimes.</figcaption>
 </figure>
 
-**VNS.** $k_{\max}=5$ wins (391.71), around 4% of a 125-column solution: with 3 the perturbation falls back to nearby optima and with 30 it destroys the structure. As the inner local search, VND $\mathcal N_1\to\mathcal N_2$ with best improvement gives 390.97; using only $\mathcal N_1$ runs 35% more iterations, but it does not pay off.
+**VNS.** $k_{\max}=5$ wins (391.71), around 4% of a 125-column solution: with 3 the perturbation falls back to nearby optima and with 30 it destroys the structure. As the inner local search, VND $\mathcal N_1\to\mathcal N_2$ with best improvement gives 390.97. Using only $\mathcal N_1$ runs 35% more iterations, but it does not pay off.
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/vns_calibracion.png" alt="Tuning of VNS: perturbation size and inner local search" loading="lazy">
@@ -215,7 +215,7 @@ For reference, the best greedy algorithm with redundancy elimination gave 407.78
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/comparacion_convergencia.png" alt="Evolution of the mean best z over CPU time" loading="lazy">
-<figcaption>Mean best z over the 10 seeds at each instant. VNS leads during the first second; between 5 and 10 s tabu P overtakes all the others, and it is the one that keeps improving most after 60 s.</figcaption>
+<figcaption>Mean best z over the 10 seeds at each instant. VNS leads during the first second. Between 5 and 10 s tabu P overtakes all the others, and it is the one that keeps improving most after 60 s.</figcaption>
 </figure>
 
 The explanation lies in the **structure** of the solutions. The optimum has 50 columns that cover 16.9 rows each on average. GRASP, VNS and tabu F improve the initial solution but keep its structure: about 130 columns covering between 6 and 7 rows. Tabu P, on all ten seeds, reaches solutions with 56 to 69 columns covering between 12.0 and 14.8 rows, much closer to the optimum.

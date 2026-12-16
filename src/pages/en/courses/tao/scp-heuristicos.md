@@ -11,7 +11,7 @@ Results
 
 - Best solution: **G2v+R**, with $z = 407.7816$ and 177 columns, **7.37%** above the optimum $z^* = 379.7808$.
 - All eight solutions are feasible, and the four with redundancy elimination are minimal.
-- Every algorithm runs in under 6 ms; the row-based greedy ones, in under 0.4 ms.
+- Every algorithm runs in under 6 ms, and the row-based greedy ones in under 0.4 ms.
 
 </div>
 
@@ -70,7 +70,7 @@ A solution is **minimal** if no column can be removed without leaving a row unco
 
 The program is written in C. With a density of 1.5%, storing $A$ as a dense matrix would mean five million integers that are almost all zero, so it is stored in **double sparse format**, by rows and by columns at the same time (`row_ptr`, `row_col_idx`, `col_ptr`, `col_row_idx`). Traversing the columns that cover a row, or the rows of a column, costs exactly its size, and memory use is 31 times smaller.
 
-The key piece is keeping up to date, for each column, how many uncovered rows it would cover, $\lvert S_j\cap M\rvert$. Recomputing it at every iteration would cost $O(\mathrm{nnz})$; instead a counter is stored and, when a row becomes covered, one is subtracted from every column that covers it. Since each row gets covered only once, the total cost of all the updates is $O(\mathrm{nnz})$:
+The key piece is keeping up to date, for each column, how many uncovered rows it would cover, $\lvert S_j\cap M\rvert$. Recomputing it at every iteration would cost $O(\mathrm{nnz})$. Instead a counter is stored and, when a row becomes covered, one is subtracted from every column that covers it. Since each row gets covered only once, the total cost of all the updates is $O(\mathrm{nnz})$:
 
 <div class="code-file">scp_heuristicos.c (with added comments)</div>
 

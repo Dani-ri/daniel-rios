@@ -21,7 +21,7 @@ The number of births is the demographic variable that has changed the most in Sp
 
 The monthly series combines everything the course covers: a **stochastic trend**, a stable **seasonality** (minimum in February, maximum in autumn), **calendar effects** (scheduled births concentrate on working days) and two documented episodes that allow an intervention analysis with hypotheses fixed **before** looking at the data:
 
-- the abolition of the baby bonus on 1 January 2011, which brought births forward to December 2010;
+- the abolition of the baby bonus on 1 January 2011, which brought births forward to December 2010,
 - the March 2020 lockdown, whose effect shows up nine months later.
 
 <figure class="figura ancha">
@@ -49,7 +49,7 @@ Two things need checking before modeling. Dividing each month by the trend revea
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig02_estacionalidad_varianza.png" alt="Seasonal profile of births and relationship between each year's mean and spread" loading="lazy">
-<figcaption>(a) Births in each month divided by the trend. (b) Standard deviation against mean for each year, in logs; hollow points are intervention years.</figcaption>
+<figcaption>(a) Births in each month divided by the trend. (b) Standard deviation against mean for each year, in logs. Hollow points are intervention years.</figcaption>
 </figure>
 
 That suggests a Box-Cox transformation
@@ -58,16 +58,16 @@ $$
 z_t(\lambda)=\begin{cases}\dfrac{y_t^{\lambda}-1}{\lambda\, g^{\lambda}}, & \lambda\neq0,\\[1.2ex] \log y_t, & \lambda=0,\end{cases}
 $$
 
-normalized by the geometric mean $g$ so that the likelihoods are comparable across values of $\lambda$. Without controlling for outliers, the confidence interval for $\lambda$ excludes the logarithm; controlling for them, $\hat\lambda=-0.3$ with interval $[-0.7,\ 0.2]$, which includes $\lambda=0$ and excludes $\lambda=1$. The outliers are large percentage changes that weigh heavily on a logarithmic scale; that is why the transformation should be revisited **after** the intervention analysis. The work uses $\log y_t$, which also makes the effects read as percentages.
+normalized by the geometric mean $g$ so that the likelihoods are comparable across values of $\lambda$. Without controlling for outliers, the confidence interval for $\lambda$ excludes the logarithm. Controlling for them gives $\hat\lambda=-0.3$ with interval $[-0.7,\ 0.2]$, which includes $\lambda=0$ and excludes $\lambda=1$. The outliers are large percentage changes that weigh heavily on a logarithmic scale. That is why the transformation should be revisited **after** the intervention analysis. The work uses $\log y_t$, which also makes the effects read as percentages.
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig03_boxcox.png" alt="Box-Cox log-likelihood profile with and without interventions" loading="lazy">
-<figcaption>Log-likelihood profile in λ. Without interventions the maximum is around 0.7 and the logarithm falls outside the interval; with the calendar and the interventions the maximum moves to −0.3 and the logarithm is inside.</figcaption>
+<figcaption>Log-likelihood profile in λ. Without interventions the maximum is around 0.7 and the logarithm falls outside the interval. With the calendar and the interventions the maximum moves to −0.3 and the logarithm is inside.</figcaption>
 </figure>
 
 ### Differencing and identification
 
-The logarithm has a trend and seasonality. A regular difference, $(1-B)$, removes the trend but leaves the seasonal pattern; a seasonal one, $(1-B^{12})$, gives the year-on-year rate, whose mean is negative because the series falls year after year. Both are needed:
+The logarithm has a trend and seasonality. A regular difference, $(1-B)$, removes the trend but leaves the seasonal pattern. A seasonal one, $(1-B^{12})$, gives the year-on-year rate, whose mean is negative because the series falls year after year. Both are needed:
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig04_transformaciones.png" alt="Logarithm of the series and its regular, seasonal and combined differences" loading="lazy">
@@ -164,7 +164,7 @@ With the interventions included, the residuals no longer show structure or domin
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig07_efectos_intervencion.png" alt="Estimated effects of the baby bonus and the lockdown" loading="lazy">
-<figcaption>Effect of the interventions. The baby bonus is a pure shift (what December gains, January loses); the lockdown is a net loss concentrated in four months.</figcaption>
+<figcaption>Effect of the interventions. The baby bonus is a pure shift (what December gains, January loses). The lockdown is a net loss concentrated in four months.</figcaption>
 </figure>
 
 SBC picks the airline model among the 36 alternatives. AIC prefers a $(2,1,2)(0,1,1)_{12}$ by only 2.45 points, but with non-significant coefficients that almost cancel out, and it forecasts worse out of sample.
@@ -178,7 +178,7 @@ In the rolling-origin evaluation, the chosen model has the lowest mean error (2.
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig09_validacion_2025.png" alt="Forecast of 2025 made with data up to 2024 against the observed values" loading="lazy">
-<figcaption>Forecast of 2025 with data up to December 2024. The model underestimates the rebound (MAPE of 3.4%); the seasonal naive forecast comes closer.</figcaption>
+<figcaption>Forecast of 2025 with data up to December 2024. The model underestimates the rebound (MAPE of 3.4%). The seasonal naive forecast comes closer.</figcaption>
 </figure>
 
 <figure class="figura ancha">

@@ -12,7 +12,7 @@ Resultados
 
 - Un generador que amplía las imágenes **×4 en cada dimensión (×16 píxeles)**, con 16 bloques residuales y dos capas de sub-píxel, entrenado contra un discriminador de 8 capas convolucionales.
 - Entrenamiento en dos fases, 100 épocas solo con el error cuadrático medio y 2000 épocas adversativas, en unas **11 horas** en un servidor externo.
-- A simple vista las reconstrucciones tienen texturas realistas; con zoom aparecen fallos en las texturas más finas, que se explican por un conjunto de entrenamiento pequeño (800 imágenes, frente a 350 000 en el artículo original).
+- A simple vista las reconstrucciones tienen texturas realistas. Con zoom aparecen fallos en las texturas más finas, que se explican por un conjunto de entrenamiento pequeño (800 imágenes, frente a 350 000 en el artículo original).
 
 </div>
 
@@ -55,7 +55,7 @@ es denso en $\mathcal C(\mathbb R^n)$, con la convergencia uniforme sobre compac
 
 </div>
 
-Es la garantía de que existen redes capaces de representar tanto el generador como el discriminador; encontrarlas es el trabajo del entrenamiento.
+Es la garantía de que existen redes capaces de representar tanto el generador como el discriminador. Encontrarlas es el trabajo del entrenamiento.
 
 ### El juego de la GAN
 
@@ -136,7 +136,7 @@ $$
 
 ## Implementación
 
-No hay un repositorio propio del TFG. El código del experimento parte del repositorio público [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN), una implementación en **Python** de la SRGAN, que tomé y adapté para entrenar con DIV2K en un servidor externo. Los fragmentos de esta sección son de ese repositorio, donde se puede consultar el código completo; solo he añadido comentarios en español que enlazan cada línea con las fórmulas de arriba.
+No hay un repositorio propio del TFG. El código del experimento parte del repositorio público [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN), una implementación en **Python** de la SRGAN, que tomé y adapté para entrenar con DIV2K en un servidor externo. Los fragmentos de esta sección son de ese repositorio, donde se puede consultar el código completo. Solo he añadido comentarios en español que enlazan cada línea con las fórmulas de arriba.
 
 ### El proceso, de principio a fin
 
@@ -252,7 +252,7 @@ $$
 \eta_t=\eta_0\,\delta^{\lfloor t/K\rfloor},\qquad \eta_0=0.005,\quad \delta=0.1,\quad K=1000\ \text{pasos},
 $$
 
-es decir, cada mil pasos la tasa de aprendizaje se divide entre diez. Con un ordenador estándar el entrenamiento habría sido inviable; en un servidor externo tardó unas once horas.
+es decir, cada mil pasos la tasa de aprendizaje se divide entre diez. Con un ordenador estándar el entrenamiento habría sido inviable. En un servidor externo tardó unas once horas.
 
 ## Resultados
 

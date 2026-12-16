@@ -13,4 +13,4 @@ La asignatura estudia cómo resolver problemas de optimización que son demasiad
 
 ## Cómo he trabajado
 
-Las prácticas de heurísticas están escritas en **C**, siguiendo los algoritmos de los apuntes y con la matriz guardada en formato disperso; las de programación lineal, en **Python** con SciPy y el resolvedor HiGHS. En todas he intentado comprobar el resultado por un camino independiente: el óptimo exacto con un resolvedor para medir la distancia de las heurísticas, la solución en 40 cifras o en forma cerrada para el centro de Chebyshev, y un flujo máximo para los intervalos de la tabla.
+Las prácticas de heurísticas están escritas en **C**, siguiendo los algoritmos de los apuntes y con la matriz guardada en formato disperso, y las de programación lineal, en **Python** con SciPy y el resolvedor HiGHS. En todas he intentado comprobar el resultado por un camino independiente: el óptimo exacto con un resolvedor para medir la distancia de las heurísticas, la solución en 40 cifras o en forma cerrada para el centro de Chebyshev, y un flujo máximo para los intervalos de la tabla.

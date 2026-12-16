@@ -20,7 +20,7 @@ Resultados
 Dos problemas clásicos sobre grafos con pesos:
 
 - **Caminos mínimos desde un origen.** En una red dirigida con distancias $d_{ij}\ge0$, hallar el camino más corto desde un nodo $s$ hasta todos los demás. En el problema 4a, las carreteras de un solo sentido de un parque, desde la entrada O hasta cinco lugares de interés.
-- **Árbol generador de peso mínimo.** En un grafo no dirigido y conexo, elegir aristas que unan todos los nodos con el menor peso total. En el problema 4b, tender líneas siguiendo las carreteras para conectar las seis estaciones del parque; en el problema 8, comunicar cinco ciudades con un coste proporcional a la longitud tendida.
+- **Árbol generador de peso mínimo.** En un grafo no dirigido y conexo, elegir aristas que unan todos los nodos con el menor peso total. En el problema 4b sirve para tender líneas siguiendo las carreteras y conectar las seis estaciones del parque, y en el problema 8, para comunicar cinco ciudades con un coste proporcional a la longitud tendida.
 
 ## Matemáticas
 
@@ -44,7 +44,7 @@ Hace crecer un árbol desde un nodo inicial. Con $C$ los nodos ya conectados y $
 
 <div class="caja teorema">
 
-**Propiedad del corte.** Para cualquier partición $(C,\bar C)$ de los nodos, la arista más barata que la cruza pertenece a algún árbol generador mínimo. Si un árbol óptimo no la contuviera, al añadirla se formaría un ciclo que cruza el corte por otra arista al menos igual de cara; cambiando una por otra se obtiene un árbol que no es peor. Aplicada en cada paso de Prim, demuestra que el árbol final es óptimo.
+**Propiedad del corte.** Para cualquier partición $(C,\bar C)$ de los nodos, la arista más barata que la cruza pertenece a algún árbol generador mínimo. Si un árbol óptimo no la contuviera, al añadirla se formaría un ciclo que cruza el corte por otra arista al menos igual de cara. Cambiando una por otra se obtiene un árbol que no es peor. Aplicada en cada paso de Prim, demuestra que el árbol final es óptimo.
 
 </div>
 
@@ -52,7 +52,7 @@ Es el mismo algoritmo que dibuja el fondo de esta web: en cada fotograma se calc
 
 ## Implementación
 
-GAMS no tiene listas ni colas de prioridad; trabaja con **conjuntos** y **parámetros** indexados, y las operaciones naturales son sumas, mínimos y bucles sobre conjuntos. Los conjuntos dinámicos `conect(i)` y `noconect(i)` hacen de $C$ y $\bar C$, y el mínimo sobre las aristas que cruzan el corte es una sola expresión `smin`:
+GAMS no tiene listas ni colas de prioridad. Trabaja con **conjuntos** y **parámetros** indexados, y las operaciones naturales son sumas, mínimos y bucles sobre conjuntos. Los conjuntos dinámicos `conect(i)` y `noconect(i)` hacen de $C$ y $\bar C$, y el mínimo sobre las aristas que cruzan el corte es una sola expresión `smin`:
 
 <div class="code-file">prim.gms (bucle principal, sin la traza)</div>
 
@@ -112,7 +112,7 @@ Los programas comprueban sus hipótesis (distancias no negativas en Dijkstra, gr
 | 4 | D | **2/O** | **4/A** | **4/O** | **7/C** | 8/C |
 | 5 | E | **2/O** | **4/A** | **4/O** | **7/C** | **8/C** |
 
-Cada celda es $u_j/\mathrm{pred}(j)$ al final de la iteración; en color, los nodos permanentes. En la iteración 2 hay empate entre B y C y se elige B; elegir C daría las mismas distancias.
+Cada celda es $u_j/\mathrm{pred}(j)$ al final de la iteración. En color, los nodos permanentes. En la iteración 2 hay empate entre B y C y se elige B, aunque elegir C daría las mismas distancias.
 
 <figure class="figura estrecha">
 <img src="/img/grafos-dijkstra-prim/fig_p4a.png" alt="Árbol de caminos mínimos del parque desde la entrada O" loading="lazy">

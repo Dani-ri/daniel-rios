@@ -21,7 +21,7 @@ El número de nacimientos es la variable demográfica que más ha cambiado en Es
 
 La serie mensual combina todo lo que estudia la asignatura: una **tendencia estocástica**, una **estacionalidad** estable (mínimo en febrero, máximo en otoño), **efectos de calendario** (los partos programados se concentran en días laborables) y dos episodios documentados que permiten un análisis de intervención con hipótesis fijadas **antes** de mirar los datos:
 
-- la supresión del cheque-bebé el 1 de enero de 2011, que adelantó partos a diciembre de 2010;
+- la supresión del cheque-bebé el 1 de enero de 2011, que adelantó partos a diciembre de 2010,
 - el confinamiento de marzo de 2020, cuyo efecto aparece nueve meses después.
 
 <figure class="figura ancha">
@@ -49,7 +49,7 @@ Antes de modelizar hay que mirar dos cosas. Dividiendo cada mes por la tendencia
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig02_estacionalidad_varianza.png" alt="Perfil estacional de los nacimientos y relación entre la media y la dispersión de cada año" loading="lazy">
-<figcaption>(a) Nacimientos de cada mes divididos por la tendencia. (b) Desviación típica frente a media de cada año, en logaritmos; los puntos huecos son años con intervención.</figcaption>
+<figcaption>(a) Nacimientos de cada mes divididos por la tendencia. (b) Desviación típica frente a media de cada año, en logaritmos. Los puntos huecos son años con intervención.</figcaption>
 </figure>
 
 Eso sugiere una transformación de Box-Cox
@@ -58,16 +58,16 @@ $$
 z_t(\lambda)=\begin{cases}\dfrac{y_t^{\lambda}-1}{\lambda\, g^{\lambda}}, & \lambda\neq0,\\[1.2ex] \log y_t, & \lambda=0,\end{cases}
 $$
 
-normalizada con la media geométrica $g$ para que las verosimilitudes sean comparables entre valores de $\lambda$. Sin controlar los atípicos, el intervalo de confianza para $\lambda$ excluye el logaritmo; controlándolos, $\hat\lambda=-0.3$ con intervalo $[-0.7,\ 0.2]$, que incluye $\lambda=0$ y excluye $\lambda=1$. Los atípicos son grandes cambios porcentuales que, en escala logarítmica, pesan mucho; por eso conviene revisar la transformación **después** del análisis de intervención. Se trabaja con $\log y_t$, que además hace que los efectos se lean como porcentajes.
+normalizada con la media geométrica $g$ para que las verosimilitudes sean comparables entre valores de $\lambda$. Sin controlar los atípicos, el intervalo de confianza para $\lambda$ excluye el logaritmo. Controlándolos, se obtiene $\hat\lambda=-0.3$ con intervalo $[-0.7,\ 0.2]$, que incluye $\lambda=0$ y excluye $\lambda=1$. Los atípicos son grandes cambios porcentuales que, en escala logarítmica, pesan mucho. Por eso conviene revisar la transformación **después** del análisis de intervención. Se trabaja con $\log y_t$, que además hace que los efectos se lean como porcentajes.
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig03_boxcox.png" alt="Perfil de log-verosimilitud de Box-Cox con y sin intervenciones" loading="lazy">
-<figcaption>Perfil de log-verosimilitud en λ. Sin intervenciones el máximo está en torno a 0.7 y el logaritmo queda fuera del intervalo; con el calendario y las intervenciones el máximo pasa a −0.3 y el logaritmo entra.</figcaption>
+<figcaption>Perfil de log-verosimilitud en λ. Sin intervenciones el máximo está en torno a 0.7 y el logaritmo queda fuera del intervalo. Con el calendario y las intervenciones el máximo pasa a −0.3 y el logaritmo entra.</figcaption>
 </figure>
 
 ### Diferenciar e identificar
 
-El logaritmo tiene tendencia y estacionalidad. Una diferencia regular, $(1-B)$, quita la tendencia pero deja el patrón estacional; una estacional, $(1-B^{12})$, da la tasa interanual, que tiene media negativa porque la serie cae año tras año. Hacen falta las dos:
+El logaritmo tiene tendencia y estacionalidad. Una diferencia regular, $(1-B)$, quita la tendencia pero deja el patrón estacional. Una estacional, $(1-B^{12})$, da la tasa interanual, que tiene media negativa porque la serie cae año tras año. Hacen falta las dos:
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig04_transformaciones.png" alt="Logaritmo de la serie y sus diferencias regular, estacional y combinada" loading="lazy">
@@ -164,7 +164,7 @@ Con las intervenciones dentro, los residuos ya no tienen estructura ni atípicos
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig07_efectos_intervencion.png" alt="Efectos estimados del cheque-bebé y del confinamiento" loading="lazy">
-<figcaption>Efecto de las intervenciones. El cheque-bebé es un desplazamiento puro (lo que sube diciembre lo baja enero); el confinamiento, una pérdida neta concentrada en cuatro meses.</figcaption>
+<figcaption>Efecto de las intervenciones. El cheque-bebé es un desplazamiento puro (lo que sube diciembre lo baja enero), y el confinamiento, una pérdida neta concentrada en cuatro meses.</figcaption>
 </figure>
 
 El SBC elige el modelo de líneas aéreas entre las 36 alternativas. El AIC prefiere un $(2,1,2)(0,1,1)_{12}$ por solo 2.45 puntos, pero con coeficientes no significativos que casi se cancelan, y predice peor fuera de muestra.
@@ -178,7 +178,7 @@ En la evaluación con origen móvil el modelo elegido tiene el menor error medio
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig09_validacion_2025.png" alt="Predicción de 2025 hecha con datos hasta 2024 frente a lo observado" loading="lazy">
-<figcaption>Predicción de 2025 con datos hasta diciembre de 2024. El modelo infraestima el repunte (MAPE del 3.4 %); el ingenuo estacional se acerca más.</figcaption>
+<figcaption>Predicción de 2025 con datos hasta diciembre de 2024. El modelo infraestima el repunte (MAPE del 3.4 %). El ingenuo estacional se acerca más.</figcaption>
 </figure>
 
 <figure class="figura ancha">

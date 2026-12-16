@@ -2,7 +2,7 @@
 layout: ../../../layouts/ProjectLayout.astro
 slug: grokking-transformer
 resumen: I train a small transformer from scratch to add modulo 113 and then open it up to read the algorithm it has learned. I reproduce grokking, a two-stage kind of learning in which the network memorises the data at once and only generalises thousands of epochs later, and I show with the discrete Fourier transform that the network adds by rotating numbers on circles and picking the answer with a sum of cosines. I confirm it with ablations and with progress measures that anticipate generalisation.
-datos: The 12,769 pairs (a, b) with a and b between 0 and 112; 30% for training and 70% for testing. My own code in PyTorch; the experimental design follows Nanda et al. (2023).
+datos: The 12,769 pairs (a, b) with a and b between 0 and 112, 30% for training and 70% for testing. My own code in PyTorch. The experimental design follows Nanda et al. (2023).
 ---
 
 <div class="resultados">
@@ -11,7 +11,7 @@ Results
 
 - **Grokking**: the model gets 100% of the training pairs right at epoch 150, when it only gets 1.6% of the test pairs right, and it does not pass 99% on test until epoch 6,700. Without weight decay it never generalises.
 - **The algorithm**: the network uses only 3 of the 56 possible frequencies ($k = 1, 8, 21$) and its logits are $\sum_k \alpha_k\cos\big(\tfrac{2\pi k}{113}(a+b-c)\big)$, a formula that explains **98.8%** of their variance. That formula alone, without the network, gets **100%** of the pairs right.
-- **Ablations**: with the embedding reduced to 7 of its 113 Fourier directions (the key frequencies) the model still gets **100%** right; without them it falls to **0.9%**.
+- **Ablations**: with the embedding reduced to 7 of its 113 Fourier directions (the key frequencies) the model still gets **100%** right. Without them it falls to **0.9%**.
 
 </div>
 
@@ -24,13 +24,13 @@ In 2022, Power et al. noticed something odd when training small transformers on 
 | Item | Value |
 |---|---|
 | Task | given "a b =", predict $a+b \bmod 113$ |
-| Data | all $113^2 =$ 12,769 pairs; 3,831 (30%) for training and 8,938 for testing |
+| Data | all $113^2 =$ 12,769 pairs, 3,831 (30%) for training and 8,938 for testing |
 | Model | one transformer block without LayerNorm: 4 attention heads, 512 ReLU neurons, 226,688 parameters |
 | Training | full-batch AdamW, learning rate $10^{-3}$, weight decay $\lambda = 1$, 15,000 epochs on a CPU |
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/en/fig01_grokking.png" alt="Train and test accuracy and loss over 15,000 epochs" loading="lazy">
-<figcaption>Grokking. On the training set the network gets everything right at epoch 150; on the test set the loss rises while it memorises and the accuracy does not pass 99% until epoch 6,700.</figcaption>
+<figcaption>Grokking. On the training set the network gets everything right at epoch 150. On the test set the loss rises while it memorises and the accuracy does not pass 99% until epoch 6,700.</figcaption>
 </figure>
 
 ## Mathematics
@@ -51,7 +51,7 @@ $$
 \cos\big(w_k(a+b)\big)=\cos(w_k a)\cos(w_k b)-\sin(w_k a)\sin(w_k b).
 $$
 
-A function of $a+b$ at frequency $k$ is a combination of **products** of functions of $a$ and of $b$ at that same frequency. A linear layer cannot multiply; for that the network needs its non-linearity, the ReLU neurons.
+A function of $a+b$ at frequency $k$ is a combination of **products** of functions of $a$ and of $b$ at that same frequency. A linear layer cannot multiply. For that the network needs its non-linearity, the ReLU neurons.
 
 ### The algorithm: rotate, multiply and read out
 
@@ -81,7 +81,7 @@ $$
 
 A single frequency would be enough to be right, but not to be right with a **margin**, which is what lowers the loss. With one frequency, the right answer beats the next one by only $2\alpha\sin^2(\pi/p)$, 0.15% of the scale $\alpha$. Each cosine is "almost fooled" by different wrong answers (the $t$ with $kt\equiv\pm1,\pm2,\dots$), so when several frequencies are added their mistakes do not coincide and the margin grows: with the network's 3 frequencies and coefficients $\alpha_k$, the margin is 23.5% of $\sum_k\alpha_k$. Since weight decay penalises large weights, the network is better off spreading its output over several frequencies.
 
-It shows in the trained network. With the fitted $\alpha_k$ and only the strongest frequency, the formula still gets every pair right, but with a minimum margin of 0.06 and a loss of 2.02; each frequency added multiplies the margin:
+It shows in the trained network. With the fitted $\alpha_k$ and only the strongest frequency, the formula still gets every pair right, but with a minimum margin of 0.06 and a loss of 2.02. Each frequency added multiplies the margin:
 
 | Frequencies | Accuracy | Minimum margin | Loss |
 |---|---:|---:|---:|
@@ -193,10 +193,10 @@ If the explanation is right, removing the key frequencies should destroy the mod
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/en/fig08_ablations.png" alt="Accuracy and loss of the model after each ablation" loading="lazy">
-<figcaption>Ablations of the final model, evaluated on the 12,769 pairs. In blue, the interventions that keep the key frequencies; in orange, those that remove them.</figcaption>
+<figcaption>Ablations of the final model, evaluated on the 12,769 pairs. In blue, the interventions that keep the key frequencies, and in orange, those that remove them.</figcaption>
 </figure>
 
-With the embedding reduced to the constant and the 3 key frequencies (7 of its 113 directions) the model still gets 100% of the pairs right; without them it gets 0.9%, the same as chance (1 in 113). The output behaves the same way: if the neurons keep only their mean and their $\cos/\sin(w_k(a+b))$ part at the key frequencies, the model stays at 100%, and if that part is removed from the logits it falls to 3.3%. The 101 neurons with no frequency can be switched off without losing accuracy; switching off one frequency group leaves between 71% and 93%, because the frequencies share the work.
+With the embedding reduced to the constant and the 3 key frequencies (7 of its 113 directions) the model still gets 100% of the pairs right. Without them it gets 0.9%, the same as chance (1 in 113). The output behaves the same way: if the neurons keep only their mean and their $\cos/\sin(w_k(a+b))$ part at the key frequencies, the model stays at 100%, and if that part is removed from the logits it falls to 3.3%. The 101 neurons with no frequency can be switched off without losing accuracy. Switching off one frequency group leaves between 71% and 93%, because the frequencies share the work.
 
 ### What happens during grokking
 
@@ -204,7 +204,7 @@ The progress measures split training into three phases:
 
 1. **Memorisation** (up to epoch 1,200): the network gets the whole training set right from epoch 150 and its loss keeps falling, the test loss rises and the excluded loss falls with the training loss. The network learns the data without the circuit.
 2. **Circuit formation** (up to epoch 6,600): the test accuracy barely moves, but the restricted loss falls, the excluded loss rises and the spectrum concentrates. The general algorithm is built next to the memorised table.
-3. **Clean-up** (up to epoch 7,600): weight decay removes the memory, which only added noise on the test set; the test loss falls by several orders of magnitude and the sum of squared weights drops from 3,629 to 876.
+3. **Clean-up** (up to epoch 7,600): weight decay removes the memory, which only added noise on the test set. The test loss falls by several orders of magnitude and the sum of squared weights drops from 3,629 to 876.
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/en/fig09_progress.png" alt="Restricted and excluded losses, concentration of the spectrum and weight norm during training" loading="lazy">
@@ -215,7 +215,7 @@ The jump in test accuracy is therefore the visible end of a gradual process.
 
 ### Weight decay, amount of data and seeds
 
-Without weight decay ($\lambda = 0$) the model memorises just as fast but does not generalise: in 10,000 epochs it does not pass 3.1% on test. With $\lambda = 0.3$ it is still at 11.9% after 15,000 epochs; with $\lambda = 1$ it reaches 99.5% at epoch 6,800 and with $\lambda = 3$, at epoch 1,400. This is what the explanation predicts: weight decay is what makes the memorised solution, which needs larger weights, stop paying off. Data work the other way round: with 20% of the pairs the network does not generalise in 15,000 epochs, with 30% it takes 6,800, and from 40% on the plateau almost disappears (1,150 epochs with 40% and 650 with 70%), because memorising more examples costs more than learning the algorithm.
+Without weight decay ($\lambda = 0$) the model memorises just as fast but does not generalise: in 10,000 epochs it does not pass 3.1% on test. With $\lambda = 0.3$ it is still at 11.9% after 15,000 epochs. With $\lambda = 1$ it reaches 99.5% at epoch 6,800 and with $\lambda = 3$, at epoch 1,400. This is what the explanation predicts: weight decay is what makes the memorised solution, which needs larger weights, stop paying off. Data work the other way round: with 20% of the pairs the network does not generalise in 15,000 epochs, with 30% it takes 6,800, and from 40% on the plateau almost disappears (1,150 epochs with 40% and 650 with 70%), because memorising more examples costs more than learning the algorithm.
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/en/fig02_sweeps.png" alt="Test accuracy with several weight decays and epochs to generalise against the fraction of data" loading="lazy">

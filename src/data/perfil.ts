@@ -163,7 +163,6 @@ export const perfil = {
   idiomas: [
     { idioma: { es: 'Español', en: 'Spanish' }, nivel: { es: 'nativo', en: 'native' } },
     { idioma: { es: 'Inglés', en: 'English' }, nivel: { es: 'C1', en: 'C1' } },
-    { idioma: { es: 'Noruego', en: 'Norwegian' }, nivel: { es: 'aprendiendo', en: 'learning' } },
   ] as { idioma: L; nivel: L }[],
 
   // Llamada final a escribir

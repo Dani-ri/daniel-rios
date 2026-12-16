@@ -1,7 +1,7 @@
 ---
 layout: ../../../layouts/ProjectLayout.astro
 slug: metodo-disparo
-resumen: Un problema de contorno no se puede integrar paso a paso porque falta un dato en el instante inicial. El método del disparo lo convierte en una incógnita y la ajusta hasta acertar en el otro extremo, como un artillero que corrige el ángulo. En el caso lineal bastan dos integraciones; en el no lineal hay que resolver una ecuación con bisección.
+resumen: Un problema de contorno no se puede integrar paso a paso porque falta un dato en el instante inicial. El método del disparo lo convierte en una incógnita y la ajusta hasta acertar en el otro extremo, como un artillero que corrige el ángulo. En el caso lineal bastan dos integraciones. En el no lineal hay que resolver una ecuación con bisección.
 datos: cinco ejercicios con solución exacta conocida
 ---
 

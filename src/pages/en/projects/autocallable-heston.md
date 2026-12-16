@@ -25,12 +25,12 @@ An autocallable note is a bond whose coupons and redemption depend on an equity 
 | Coupon | 1.5% a quarter (6% a year) if the index is above **70%** of its initial level |
 | Memory | a missed coupon is paid on the first date the condition holds again |
 | Early redemption | from the first year on, if the index is above **100%**: pays back the notional plus the coupon and ends |
-| Protection at maturity | above **60%** the investor gets 100% back; below, they take the full fall of the index |
+| Protection at maturity | above **60%** the investor gets 100% back, and below it they take the full fall of the index |
 | Market | 2% interest rate, 3% dividend yield |
 
 <figure class="figura ancha">
 <img src="/img/autocallable-heston/en/fig01_mechanics.png" alt="Three simulated paths of the index with the 100, 70 and 60 percent barriers and the coupons paid or missed on each date" loading="lazy">
-<figcaption>Three simulated paths. Filled circle: coupon paid; open circle: coupon missed; square: end of the note. In the middle one, the coupons missed in the first year are paid at the call date, thanks to the memory.</figcaption>
+<figcaption>Three simulated paths. Filled circle: coupon paid. Open circle: coupon missed. Square: end of the note. In the middle one, the coupons missed in the first year are paid at the call date, thanks to the memory.</figcaption>
 </figure>
 
 Pricing it well is hard for three reasons:
@@ -66,9 +66,9 @@ A = \frac{v_0\,\beta\,(1-e^{-dT})}{\mathcal{D}},\qquad
 H = (\xi-d)T + 2\log\frac{2d}{\mathcal{D}},
 $$
 
-with $\xi = \kappa - \sigma\rho\, iu$, $\beta = u^2+iu$, $d=\sqrt{\xi^2+\sigma^2\beta}$ and $\mathcal{D} = (d+\xi)+(d-\xi)e^{-dT}$. Heston's original formula uses $e^{+dT}$ and, at long maturities, its logarithm crosses the branch cut and gives wrong prices; this version (the *little Heston trap*) does not. I check it by solving the Riccati equations numerically: they agree to $10^{-9}$.
+with $\xi = \kappa - \sigma\rho\, iu$, $\beta = u^2+iu$, $d=\sqrt{\xi^2+\sigma^2\beta}$ and $\mathcal{D} = (d+\xi)+(d-\xi)e^{-dT}$. Heston's original formula uses $e^{+dT}$ and, at long maturities, its logarithm crosses the branch cut and gives wrong prices. This version (the *little Heston trap*) does not. I check it by solving the Riccati equations numerically: they agree to $10^{-9}$.
 
-With $\varphi$, a European option is priced with the **COS method**: the density is expanded in a cosine series on an interval $[a,b]$, whose coefficients are values of $\varphi$, and the price becomes a dot product of length $N$. The error decays exponentially in $N$, and the whole smile of a maturity costs a single evaluation of $\varphi$. Choosing $[a,b]$ needs the first two cumulants of $X_T$; deriving the second one from the covariance of the CIR process I found that the expression usually quoted has $\theta(6e^{-\kappa T}-7)$ where it should have $\theta(4e^{-\kappa T}-5)$, and I check it by differentiating $\log\varphi$ numerically.
+With $\varphi$, a European option is priced with the **COS method**: the density is expanded in a cosine series on an interval $[a,b]$, whose coefficients are values of $\varphi$, and the price becomes a dot product of length $N$. The error decays exponentially in $N$, and the whole smile of a maturity costs a single evaluation of $\varphi$. Choosing $[a,b]$ needs the first two cumulants of $X_T$. Deriving the second one from the covariance of the CIR process I found that the expression usually quoted has $\theta(6e^{-\kappa T}-7)$ where it should have $\theta(4e^{-\kappa T}-5)$, and I check it by differentiating $\log\varphi$ numerically.
 
 ### Calibration with an exact Jacobian
 
@@ -82,7 +82,7 @@ Since the COS price is linear in the values $\varphi(u_k)$, its gradient is the 
 
 ### Monte Carlo: the quadratic-exponential scheme
 
-Euler breaks down when the variance approaches zero. Andersen's QE scheme simulates the variance with a variable whose first two moments match those of the exact transition (a non-central chi-square): if $\psi = s^2/m^2$ is small, $v_{t+\Delta} = a(b+Z)^2$; if it is large, a mass at zero plus an exponential. For the index it uses the exact relation between $\int\sqrt{v}\,dW^2$ and the variance increment, with a correction that makes the discretised forward an exact martingale:
+Euler breaks down when the variance approaches zero. Andersen's QE scheme simulates the variance with a variable whose first two moments match those of the exact transition (a non-central chi-square): if $\psi = s^2/m^2$ is small, $v_{t+\Delta} = a(b+Z)^2$, and if it is large, a mass at zero plus an exponential. For the index it uses the exact relation between $\int\sqrt{v}\,dW^2$ and the variance increment, with a correction that makes the discretised forward an exact martingale:
 
 $$
 K_0^\star = -\log\mathbb{E}\big[e^{A v_{t+\Delta}}\mid v_t\big] - \big(K_1+\tfrac12K_3\big)v_t .
@@ -169,11 +169,11 @@ The fit is good except at one month, where the error reaches 1.8 volatility poin
 | PDE, 160 × 80 grid | **99.446** | 5 s |
 | PDE, 320 × 160 grid | 99.4455 | 55 s |
 
-The control variates divide the variance by 3.2. The PDE converges with order two: doubling the grid divides the error by four. The fair coupon, the one that makes the note worth its notional, is **1.602% a quarter** by PDE and 1.601% by Monte Carlo; since the value is linear in the coupon, it comes out of a single pricing run.
+The control variates divide the variance by 3.2. The PDE converges with order two: doubling the grid divides the error by four. The fair coupon, the one that makes the note worth its notional, is **1.602% a quarter** by PDE and 1.601% by Monte Carlo. Since the value is linear in the coupon, it comes out of a single pricing run.
 
 <figure class="figura ancha">
 <img src="/img/autocallable-heston/en/fig08_redemption.png" alt="Probability that the note ends on each observation date" loading="lazy">
-<figcaption>Probability that the note ends on each date. 76% are called before maturity; 9.6% end with a capital loss.</figcaption>
+<figcaption>Probability that the note ends on each date. 76% are called before maturity and 9.6% end with a capital loss.</figcaption>
 </figure>
 
 The expected life is 1.6 years and 5.5 coupons are paid on average. With probability 9.6% the investor loses capital, and in that case loses 61.5% of the notional on average: the profile of a short put, with small frequent gains and rare large losses.
@@ -212,12 +212,12 @@ I simulate 20,000 paths of the calibrated model. The issuer sells the note at pa
 | Minimum-variance delta | −0.08 | 4.34 |
 | Delta-vega, with a 4-year put | 0.00 | 2.08 |
 
-The mean is zero in every case: the model price is the cost of replicating the note, a check of the whole chain. The delta removes most of the risk but leaves the volatility risk open; the minimum-variance delta cuts the error by 36% by exploiting the correlation, as the formula predicts, and a single put brings it down to a third of the delta hedge's. What remains comes from discrete rebalancing around the digitals.
+The mean is zero in every case: the model price is the cost of replicating the note, a check of the whole chain. The delta removes most of the risk but leaves the volatility risk open. The minimum-variance delta cuts the error by 36% by exploiting the correlation, as the formula predicts, and a single put brings it down to a third of the delta hedge's. What remains comes from discrete rebalancing around the digitals.
 
 ## Conclusions
 
 Three methods with independent error structures (COS to calibrate, Monte Carlo and PDE for the exotic) give the same price, and the hedging simulation closes the loop by showing that this price is the cost of replication. The financial conclusions are clear: the value of an autocallable depends on the skew, so a constant-volatility model is off by several points, and its hedge needs instruments sensitive to volatility.
 
-The natural extensions are a **local-stochastic volatility** model, which fits the surface exactly; **rough volatility**, which reproduces the short-end skew that Heston cannot reach; the issuer's **credit risk**, which raises the fair coupon; and notes on the **worst of several indices**, where the PDE stops being viable and Monte Carlo with regression or deep-learning methods take over.
+Several natural extensions remain. A **local-stochastic volatility** model would fit the surface exactly, and **rough volatility** would reproduce the short-end skew that Heston cannot reach. Including the issuer's **credit risk** would raise the fair coupon. For notes on the **worst of several indices**, the PDE stops being viable and Monte Carlo with regression or deep-learning methods take over.
 
 The technical note (21 pages) contains every derivation: the characteristic function, the cumulants, the analytic gradient, the moments of the QE scheme, the ADI scheme and the minimum-variance delta.

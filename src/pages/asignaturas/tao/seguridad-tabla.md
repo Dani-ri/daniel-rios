@@ -77,7 +77,7 @@ Como cada celda de un ciclo vale "constante $\pm\,t$", todas las de un mismo cic
 
 ## Implementación
 
-En Python. Se numeran las celdas ocultas y se construye $A_{eq}x = b_{eq}$ con una fila por cada fila o columna de la tabla que contiene alguna celda oculta. Para cada celda, el vector de costes $e_k$ hace que la función objetivo valga exactamente $x_k$; se minimiza $e_k^\top x$ y $-e_k^\top x$:
+En Python. Se numeran las celdas ocultas y se construye $A_{eq}x = b_{eq}$ con una fila por cada fila o columna de la tabla que contiene alguna celda oculta. Para cada celda, el vector de costes $e_k$ hace que la función objetivo valga exactamente $x_k$. Se minimiza $e_k^\top x$ y $-e_k^\top x$:
 
 <div class="code-file">codigo/modelo_lp.py (fragmento)</div>
 
@@ -112,9 +112,9 @@ El `assert` no es decorativo: si algún óptimo no fuera entero, la teoría esta
 
 <figure class="figura">
 <img src="/img/seguridad-tabla/fig4_parametro.png" alt="Valor de cada celda de un ciclo en función del parámetro t" loading="lazy">
-<figcaption>Cada celda de un ciclo es una recta en t; las celdas que se anulan en los extremos fijan el intervalo de t.</figcaption>
+<figcaption>Cada celda de un ciclo es una recta en t. Las celdas que se anulan en los extremos fijan el intervalo de t.</figcaption>
 </figure>
 
 ## Conclusiones
 
-El patrón de supresión **no es seguro**: D-VII, D-IX y G-V son puentes y se averiguan con una resta. Para protegerlos habría que ocultar más celdas (supresión secundaria) hasta que toda celda oculta estuviera en algún ciclo, y volver a auditar la tabla con los mismos 42 problemas lineales. Los 42 problemas lineales dan la respuesta como una lista de números; el grafo explica de un vistazo por qué es esa.
+El patrón de supresión **no es seguro**: D-VII, D-IX y G-V son puentes y se averiguan con una resta. Para protegerlos habría que ocultar más celdas (supresión secundaria) hasta que toda celda oculta estuviera en algún ciclo, y volver a auditar la tabla con los mismos 42 problemas lineales. Los 42 problemas lineales dan la respuesta como una lista de números, mientras que el grafo explica de un vistazo por qué es esa.

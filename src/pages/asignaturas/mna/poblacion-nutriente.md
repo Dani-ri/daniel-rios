@@ -11,7 +11,7 @@ Resultados
 
 - Volúmenes finitos *upwind*: conservativo, positivo bajo la condición CFL (máximo medido 0.823 ≤ 1) y de orden 1, comprobado con una solución exacta por características.
 - Elementos finitos P1 con Crank-Nicolson: **orden 2.00** medido con una solución exacta.
-- Sistema completo: la masa de la población se conserva exactamente ($0.32$) y las dos densidades se mantienen no negativas; la población se agrega, migra hacia la fuente de nutriente y acaba concentrándose en su máximo.
+- Sistema completo: la masa de la población se conserva exactamente ($0.32$) y las dos densidades se mantienen no negativas. La población se agrega, migra hacia la fuente de nutriente y acaba concentrándose en su máximo.
 
 </div>
 
@@ -28,7 +28,7 @@ $$
 
 con condiciones de Dirichlet homogéneas y datos iniciales no negativos. $u$ es la densidad de una población que se mueve con velocidad $v_x$, es decir, **hacia donde más aumenta el nutriente** $v$. El nutriente se difunde ($v_{xx}$), se consume ($-\alpha uv$) y se aporta desde fuera ($f$). Es un modelo de quimiotaxis: el tipo de ecuación que describe bacterias siguiendo una sustancia química.
 
-La idea del trabajo es **desacoplar** el sistema. Si $v$ fuese conocida, la primera ecuación sería un transporte lineal con velocidad $a=v_x$; si $u$ fuese conocida, la segunda sería una ecuación parabólica lineal con reacción $c=\alpha u$. Alternando las dos dentro de un mismo bucle temporal, cada paso solo exige resolver un sistema lineal.
+La idea del trabajo es **desacoplar** el sistema. Si $v$ fuese conocida, la primera ecuación sería un transporte lineal con velocidad $a=v_x$. Si $u$ fuese conocida, la segunda sería una ecuación parabólica lineal con reacción $c=\alpha u$. Alternando las dos dentro de un mismo bucle temporal, cada paso solo exige resolver un sistema lineal.
 
 ## Matemáticas
 
@@ -135,7 +135,7 @@ for n = 1:nt3
 end
 ```
 
-Es importante no sobrescribir `u` antes de llamar a `pasoCN`, que necesita $c^n$ y $c^{n+1}$. Una observación sobre el enunciado: el dato inicial $u_0=\max(0,(1-x^2)^2)$ tal como está escrito no se anula en la frontera; la intención es claramente $u_0 = \big(\max(0,1-x^2)\big)^2$, un chichón de soporte $[-1,1]$, y es la interpretación usada.
+Es importante no sobrescribir `u` antes de llamar a `pasoCN`, que necesita $c^n$ y $c^{n+1}$. Una observación sobre el enunciado: el dato inicial $u_0=\max(0,(1-x^2)^2)$ tal como está escrito no se anula en la frontera. La intención es claramente $u_0 = \big(\max(0,1-x^2)\big)^2$, un chichón de soporte $[-1,1]$, y es la interpretación usada.
 
 ## Resultados
 
@@ -151,7 +151,7 @@ con el pico en $x=2-2e^{-g(t)}$ y altura $e^{g(t)}$.
 
 <figure class="figura ancha">
 <img src="/img/poblacion-nutriente/p1_perfiles.png" alt="Perfiles numéricos y exactos de la población y velocidad en las caras" loading="lazy">
-<figcaption>Perfiles de u en t = 0, 0.5, 1, 1.5 y 2 (color: numérico; trazos: exacto) y velocidad discreta en las caras.</figcaption>
+<figcaption>Perfiles de u en t = 0, 0.5, 1, 1.5 y 2 (color: numérico, trazos: exacto) y velocidad discreta en las caras.</figcaption>
 </figure>
 
 | $t$ | Pico numérico | Posición | Pico exacto | Posición exacta |
@@ -162,7 +162,7 @@ con el pico en $x=2-2e^{-g(t)}$ y altura $e^{g(t)}$.
 | 1.5 | 1.647 | 0.82 | 1.690 | 0.817 |
 | 2 | 2.125 | 1.11 | 2.226 | 1.101 |
 
-La posición del pico es exacta; su altura se queda algo corta por la **difusión numérica** del upwind, que es de orden $h_x$. La masa, $16/15$, se conserva hasta la última cifra.
+La posición del pico es exacta, pero su altura se queda algo corta por la **difusión numérica** del upwind, que es de orden $h_x$. La masa, $16/15$, se conserva hasta la última cifra.
 
 ### Validación de elementos finitos
 
@@ -189,7 +189,7 @@ La dinámica tiene tres fases:
 
 1. **Agregación** ($0\le t\lesssim1$). La población empieza en $x=0$, un máximo local del nutriente, y la velocidad apunta hacia el centro desde ambos lados: su máximo pasa de 0.30 a 0.50 en medio segundo sin moverse de sitio. A la vez, la difusión borra en poco tiempo las oscilaciones cortas del nutriente inicial.
 2. **Migración** ($1\lesssim t\le10$). El nutriente se acerca a un perfil casi estacionario fijado por el aporte $f$, que solo es positivo junto a la frontera derecha: crece linealmente desde $x=-2$ hasta su máximo en $x\approx1.27$. Esa pendiente es una velocidad casi uniforme hacia la derecha, y el centro de masas de la población avanza de 0.03 a 0.56 a unas 0.06 unidades por unidad de tiempo.
-3. **Concentración** (experimento extra hasta $t=40$). Al llegar al máximo del nutriente, la velocidad vuelve a ser convergente y la población se acumula cada vez más: su máximo pasa de 2.2 en $t=20$ a 18.7 en $t=40$, con la masa todavía igual a 0.32. El modelo continuo tiende a una delta de Dirac; en el discreto, el pico lo limitan la malla y la difusión numérica.
+3. **Concentración** (experimento extra hasta $t=40$). Al llegar al máximo del nutriente, la velocidad vuelve a ser convergente y la población se acumula cada vez más: su máximo pasa de 2.2 en $t=20$ a 18.7 en $t=40$, con la masa todavía igual a 0.32. El modelo continuo tiende a una delta de Dirac. En el discreto, el pico lo limitan la malla y la difusión numérica.
 
 <figure class="figura ancha">
 <img src="/img/poblacion-nutriente/p3_perfiles.png" alt="Perfiles de la población y del nutriente en varios instantes" loading="lazy">

@@ -20,7 +20,7 @@ Results
 Two classic problems on weighted graphs:
 
 - **Shortest paths from a source.** In a directed network with distances $d_{ij}\ge0$, find the shortest path from a node $s$ to every other node. In problem 4a, the one-way roads of a park, from the entrance O to five points of interest.
-- **Minimum spanning tree.** In a connected undirected graph, choose edges that join every node with the smallest total weight. In problem 4b, laying lines along the roads to connect the park's six stations; in problem 8, connecting five cities at a cost proportional to the length laid.
+- **Minimum spanning tree.** In a connected undirected graph, choose edges that join every node with the smallest total weight. In problem 4b it is used to lay lines along the roads connecting the park's six stations, and in problem 8, to connect five cities at a cost proportional to the length laid.
 
 ## Mathematics
 
@@ -44,7 +44,7 @@ It grows a tree from a starting node. With $C$ the nodes already connected and $
 
 <div class="caja teorema">
 
-**Cut property.** For any partition $(C,\bar C)$ of the nodes, the cheapest edge crossing it belongs to some minimum spanning tree. If an optimal tree did not contain it, adding it would create a cycle that crosses the cut through another edge that is at least as expensive; swapping one for the other gives a tree that is no worse. Applied at every step of Prim's algorithm, it proves that the final tree is optimal.
+**Cut property.** For any partition $(C,\bar C)$ of the nodes, the cheapest edge crossing it belongs to some minimum spanning tree. If an optimal tree did not contain it, adding it would create a cycle that crosses the cut through another edge that is at least as expensive. Swapping one for the other gives a tree that is no worse. Applied at every step of Prim's algorithm, it proves that the final tree is optimal.
 
 </div>
 
@@ -52,9 +52,9 @@ It is the same algorithm that draws the background of this website: every frame 
 
 ## Implementation
 
-GAMS has no lists or priority queues; it works with indexed **sets** and **parameters**, and its natural operations are sums, minima and loops over sets. The dynamic sets `conect(i)` and `noconect(i)` play the roles of $C$ and $\bar C$, and the minimum over the edges crossing the cut is a single `smin` expression:
+GAMS has no lists or priority queues. It works with indexed **sets** and **parameters**, and its natural operations are sums, minima and loops over sets. The dynamic sets `conect(i)` and `noconect(i)` play the roles of $C$ and $\bar C$, and the minimum over the edges crossing the cut is a single `smin` expression:
 
-<div class="code-file">prim.gms (main loop, without the trace; comments translated)</div>
+<div class="code-file">prim.gms (main loop without the trace, comments translated)</div>
 
 ```text
 While(card(noconect) > 0,
@@ -81,7 +81,7 @@ While(card(noconect) > 0,
 
 Each algorithm lives in its own file and contains no problem data. Each exercise is a short file that defines the nodes and distances and includes the algorithm:
 
-<div class="code-file">prim_p4b.gms (without the header; descriptions translated)</div>
+<div class="code-file">prim_p4b.gms (without the header, descriptions translated)</div>
 
 ```text
 $setGlobal inicio O
@@ -112,7 +112,7 @@ The programs check their assumptions (non-negative distances for Dijkstra, a con
 | 4 | D | **2/O** | **4/A** | **4/O** | **7/C** | 8/C |
 | 5 | E | **2/O** | **4/A** | **4/O** | **7/C** | **8/C** |
 
-Each cell is $u_j/\mathrm{pred}(j)$ at the end of the iteration; permanent nodes are highlighted. In iteration 2 there is a tie between B and C and B is chosen; choosing C would give the same distances.
+Each cell is $u_j/\mathrm{pred}(j)$ at the end of the iteration. Permanent nodes are highlighted. In iteration 2 there is a tie between B and C and B is chosen, although choosing C would give the same distances.
 
 <figure class="figura estrecha">
 <img src="/img/grafos-dijkstra-prim/fig_p4a.png" alt="Shortest-path tree of the park from the entrance O" loading="lazy">

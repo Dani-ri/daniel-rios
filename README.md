@@ -12,25 +12,22 @@ El español vive en la raíz (`/`, `/proyectos/...`, `/asignaturas/...`) y el in
 src/
 ├── i18n/ui.ts              textos de la interfaz (menús, botones) y rutas en los dos idiomas
 ├── data/
-│   ├── site.ts             asignaturas, proyectos (y cuáles son principales) y notas
-│   ├── perfil.ts           textos de la portada: presentación, sobre mí, experiencia, formación
-│   └── noruego.ts          apuntes de noruego (gramática y vocabulario)
+│   ├── site.ts             asignaturas y proyectos (y cuáles son principales)
+│   └── perfil.ts           textos de la portada: presentación, sobre mí, experiencia, formación
 ├── layouts/
 │   ├── Base.astro          <head>, cabecera con selector de idioma, fondo animado y pie
 │   ├── ProjectLayout.astro plantilla común de los proyectos
-│   ├── CourseLayout.astro  plantilla de las asignaturas
-│   └── NoteLayout.astro    plantilla de las notas
+│   └── CourseLayout.astro  plantilla de las asignaturas
 ├── components/
 │   ├── Home.astro          portada (la usan / y /en/)
 │   ├── Catalogo.astro      página de proyectos: principales e índice del máster
 │   ├── Principales.astro   filas grandes de los proyectos principales
 │   ├── IndiceMaster.astro  trabajos del máster agrupados por asignatura
-│   ├── Noruego.astro       página de los apuntes de noruego
 │   └── ChalkBoard.astro    fondo: árbol generador mínimo (Prim) de puntos en movimiento
 ├── styles/global.css       estilo común (pizarra, Computer Modern, colores)
 └── pages/
-    ├── index.astro, proyectos/, asignaturas/<curso>/, notas/          español
-    ├── en/index.astro, en/projects/, en/courses/<curso>/, en/notes/   inglés
+    ├── index.astro, proyectos/, asignaturas/<curso>/          español
+    ├── en/index.astro, en/projects/, en/courses/<curso>/      inglés
     └── 404.astro
 public/
 ├── img/<proyecto>/         figuras de cada proyecto
@@ -41,9 +38,9 @@ public/
 
 ## Añadir un proyecto
 
-1. Añade su entrada en `projects` dentro de `src/data/site.ts`, con los textos en `{ es, en }`. Si es un trabajo de asignatura, ponle `course`; si debe salir como proyecto principal, añádele un bloque `principal` (orden, frase, cifras, imagen y descargas).
+1. Añade su entrada en `projects` dentro de `src/data/site.ts`, con los textos en `{ es, en }`. Si es un trabajo de asignatura, ponle `course`, y si debe salir como proyecto principal, añádele un bloque `principal` (orden, frase, cifras, imagen y descargas).
 2. Crea sus dos páginas con el mismo `slug`:
-   - proyecto principal: `src/pages/proyectos/<slug>.md` y `src/pages/en/projects/<slug>.md`;
+   - proyecto principal: `src/pages/proyectos/<slug>.md` y `src/pages/en/projects/<slug>.md`.
    - entrega de asignatura: `src/pages/asignaturas/<curso>/<slug>.md` y `src/pages/en/courses/<curso>/<slug>.md`.
 
    El `layout:` apunta a `src/layouts/ProjectLayout.astro` con tantos `../` como carpetas haya por medio.

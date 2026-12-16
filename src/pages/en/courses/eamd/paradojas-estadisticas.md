@@ -10,7 +10,7 @@ datos: Anscombe's quartet, 200 cases for Simpson's paradox and 501 contaminated 
 Results
 
 - Anscombe: the four datasets share the same mean, variance, correlation (0.816) and line $Y=3+0.5X$, and only in one of them is the line a good summary.
-- Simpson: A wins overall by 45 points, but **B is better in both strata**; the Kitagawa decomposition attributes +53.4 points to the case mix and −8.4 to A's own performance.
+- Simpson: A wins overall by 45 points, but **B is better in both strata**. The Kitagawa decomposition attributes +53.4 points to the case mix and −8.4 to A's own performance.
 - Contaminated data: three probable decimal-point errors drop $R^2$ from **0.72 to 0.06**. Once flagged, not deleted, the regression recovers.
 
 </div>
@@ -49,7 +49,7 @@ with $\bar w_k$ and $\bar p_k$ the averages of A and B in stratum $k$. **Standar
 
 ### Missing values and robust values
 
-A missing value is not harmless if the probability of it being missing depends on the data. If missingness depends on an observed variable (MAR), the complete-case mean is biased and you need to impute with a model; if it depends on the missing value itself (MNAR), not even that is enough. Outliers are detected with a **robust** $z$, $(x-\mathrm{median})/\mathrm{MAD}$, because a single extreme value can double the standard deviation and hide both itself and the others (masking).
+A missing value is not harmless if the probability of it being missing depends on the data. If missingness depends on an observed variable (MAR), the complete-case mean is biased and you need to impute with a model. If it depends on the missing value itself (MNAR), not even that is enough. Outliers are detected with a **robust** $z$, $(x-\mathrm{median})/\mathrm{MAD}$, because a single extreme value can double the standard deviation and hide both itself and the others (masking).
 
 ## Implementation
 
@@ -91,7 +91,7 @@ In dataset II the relationship is curved: with a quadratic term $R^2$ goes from 
 <figcaption>Baker-Kramer diagram: each algorithm's overall rate moves along a line depending on the share of hard cases. B's line is always above, but A gets 10% hard cases and B gets 80%.</figcaption>
 </figure>
 
-A got 90% easy cases and B 80% hard ones. Unadjusted, the odds ratio of A against B is 7.8; adjusted by Mantel-Haenszel it is 0.42, meaning A is worse. With these sample sizes (only 10 hard cases for A and 20 easy ones for B), B's adjusted advantage is not significant ($p=0.40$): the honest conclusion is that A's superiority is an artifact, not that B is clearly better.
+A got 90% easy cases and B 80% hard ones. Unadjusted, the odds ratio of A against B is 7.8. Adjusted by Mantel-Haenszel it is 0.42, meaning A is worse. With these sample sizes (only 10 hard cases for A and 20 easy ones for B), B's adjusted advantage is not significant ($p=0.40$): the honest conclusion is that A's superiority is an artifact, not that B is clearly better.
 
 ### Contaminated data
 
@@ -112,7 +112,7 @@ A got 90% easy cases and B 80% hard ones. Unadjusted, the odds ratio of A agains
 | $X_3$ | 0.34 | **0.70** | 0.56 |
 | $R^2$ | 0.06 | **0.72** | |
 
-One of the errors has a Cook's distance of 5.7; without them, the largest is 0.035. Huber withstands the outlier in $Y$ but not the errors in $X$, which have high leverage. The clean model meets the assumptions (normal residuals, homoscedasticity, variance inflation factors below 1.5) and reveals an interesting suppression effect: the marginal correlation between $X_2$ and $Y$ is almost zero ($-0.10$), but the partial one given $X_1$ is $-0.64$.
+One of the errors has a Cook's distance of 5.7. Without them, the largest is 0.035. Huber withstands the outlier in $Y$ but not the errors in $X$, which have high leverage. The clean model meets the assumptions (normal residuals, homoscedasticity, variance inflation factors below 1.5) and reveals an interesting suppression effect: the marginal correlation between $X_2$ and $Y$ is almost zero ($-0.10$), but the partial one given $X_1$ is $-0.64$.
 
 ## Conclusions
 

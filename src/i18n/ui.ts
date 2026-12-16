@@ -42,7 +42,6 @@ export const rutas = {
   inicio: { es: '/', en: '/en/' },
   proyectos: { es: '/proyectos/', en: '/en/projects/' },
   asignatura: (slug: string): L => ({ es: `/asignaturas/${slug}/`, en: `/en/courses/${slug}/` }),
-  nota: (slug: L): L => ({ es: `/notas/${slug.es}/`, en: `/en/notes/${slug.en}/` }),
   cv: { es: '/cv/Daniel_Rios_cv_es.pdf', en: '/cv/Daniel_Rios_cv_en.pdf' },
 };
 
@@ -98,7 +97,6 @@ export const ui = {
   experiencia: { es: 'Experiencia', en: 'Experience' },
   herramientas: { es: 'Herramientas', en: 'Tools' },
   idiomas: { es: 'Idiomas', en: 'Languages' },
-  fueraDelAula: { es: 'Fuera del aula', en: 'Outside the classroom' },
   contactoTitulo: { es: '¿Hablamos?', en: 'Let’s talk' },
 
   // Catálogo de proyectos
@@ -123,7 +121,6 @@ export const ui = {
   otrosTrabajos: { es: 'Otros trabajos de la asignatura', en: 'Other projects in this course' },
   trabajosDelMaster: { es: 'Trabajos del máster', en: 'Master’s projects' },
   trabajos: { es: 'Trabajos', en: 'Projects' },
-  notas: { es: 'Notas', en: 'Notes' },
   volverProyectos: { es: 'Volver a todos los proyectos', en: 'Back to all projects' },
   figurasEnEspanol: {
     es: '',

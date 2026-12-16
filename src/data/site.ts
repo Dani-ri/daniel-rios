@@ -1,5 +1,5 @@
 // =========================================================================
-// Datos de la web: asignaturas, áreas, proyectos y notas, en español e inglés.
+// Datos de la web: asignaturas y proyectos, en español e inglés.
 //
 // La portada, la página /proyectos, las páginas de asignatura y la
 // navegación de cada proyecto se generan a partir de aquí.
@@ -88,7 +88,7 @@ export interface Principal {
 
 export interface Project {
   slug: string;
-  /** slug de la asignatura del máster; si no tiene (el TFG), se usa `context` */
+  /** slug de la asignatura del máster. Si no tiene (el TFG), se usa `context` */
   course?: string;
   /** de dónde sale el proyecto cuando no es de una asignatura del máster */
   context?: L;
@@ -475,43 +475,6 @@ export const projects: Project[] = [
 ];
 
 // -------------------------------------------------------------------------
-// Notas fuera del aula (src/pages/notas/ y src/pages/en/notes/)
-// -------------------------------------------------------------------------
-
-export interface Note {
-  slug: L; // la URL cambia con el idioma
-  title: L;
-  short: L;
-}
-
-export const notes: Note[] = [
-  {
-    slug: { es: 'noruego', en: 'norwegian' },
-    title: { es: 'Aprendiendo noruego', en: 'Learning Norwegian' },
-    short: {
-      es: 'Mis apuntes de gramática y 96 frases de vocabulario en contexto, traducidas al español y al inglés.',
-      en: 'My grammar notes and 96 vocabulary sentences in context, translated into English and Spanish.',
-    },
-  },
-  {
-    slug: { es: 'procesos-estocasticos', en: 'stochastic-processes' },
-    title: { es: 'Procesos estocásticos', en: 'Stochastic processes' },
-    short: {
-      es: 'Notas sobre el movimiento browniano y las ecuaciones diferenciales estocásticas.',
-      en: 'Notes on Brownian motion and stochastic differential equations.',
-    },
-  },
-  {
-    slug: { es: 'newton-raphson', en: 'newton-raphson' },
-    title: { es: 'Newton-Raphson multivariable', en: 'Multivariate Newton-Raphson' },
-    short: {
-      es: 'Sistemas no lineales con la matriz jacobiana, en Python.',
-      en: 'Nonlinear systems with the Jacobian matrix, in Python.',
-    },
-  },
-];
-
-// -------------------------------------------------------------------------
 // Funciones de ayuda
 // -------------------------------------------------------------------------
 
@@ -557,8 +520,3 @@ export function projectContext(p: Project, lang: Lang): string {
   return p.context?.[lang] ?? '';
 }
 
-export function getNote(slugEs: string): Note {
-  const n = notes.find((n) => n.slug.es === slugEs);
-  if (!n) throw new Error(`Nota desconocida: ${slugEs}`);
-  return n;
-}

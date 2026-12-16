@@ -11,7 +11,7 @@ Resultados
 
 - Coste óptimo $z^* = 30$ cientos de euros (**3 000 €**): 26 de viaje y 4 de costes fijos.
 - Vehículo 1: $1\to3\to6\to5\to1$. Vehículo 3: $1\to4\to2\to1$. El vehículo 2 no se usa.
-- Todas las ventanas de tiempo y capacidades se cumplen; el vehículo 3 espera una hora a que abra el cliente 4.
+- Todas las ventanas de tiempo y capacidades se cumplen. El vehículo 3 espera una hora a que abra el cliente 4.
 
 </div>
 
@@ -37,9 +37,9 @@ Los costes de viaje $c_{ij}$ son simétricos y los tiempos son $t_{ij} = c_{ij}/
 
 $N_0=\{1,\dots,6\}$ son los nodos, $N=\{2,\dots,6\}$ los clientes, $N_p=\{2,5\}$ los de recogida, $N_d=\{3,4,6\}$ los de entrega y $V=\{1,2,3\}$ los vehículos. La variación de carga al visitar $i$ es $l_i=p_i$ si recoge y $l_i=-p_i$ si entrega. Las variables son:
 
-- $x_{ijk}\in\{0,1\}$: el vehículo $k$ va directamente de $i$ a $j$;
-- $L_i^k\ge0$: carga de $k$ justo después de visitar $i$ ($L_1^k$ es la carga de salida);
-- $T_i^k\ge0$: instante en que $k$ empieza a servir a $i$;
+- $x_{ijk}\in\{0,1\}$: el vehículo $k$ va directamente de $i$ a $j$.
+- $L_i^k\ge0$: carga de $k$ justo después de visitar $i$ ($L_1^k$ es la carga de salida).
+- $T_i^k\ge0$: instante en que $k$ empieza a servir a $i$.
 - $u_i$: variables de Miller-Tucker-Zemlin para eliminar subciclos.
 
 ### Modelo
@@ -106,7 +106,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 
 <figure class="figura">
 <svg viewBox="0 0 720 420" role="img" aria-labelledby="vrp-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
-<title id="vrp-titulo">Rutas óptimas: el vehículo 1 recorre 1, 3, 6, 5 y vuelve; el vehículo 3 recorre 1, 4, 2 y vuelve</title>
+<title id="vrp-titulo">Rutas óptimas: el vehículo 1 recorre 1, 3, 6, 5 y vuelve, y el vehículo 3 recorre 1, 4, 2 y vuelve</title>
 <defs>
 <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ec5e8"/></marker>
 <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2d06b"/></marker>
@@ -176,4 +176,4 @@ El vehículo 1 sale lleno (5 hl, justo su capacidad), vacía su carga en los cli
 
 ## Conclusiones
 
-El modelo combina las piezas típicas de un problema de rutas real (capacidad, ventanas, flota heterogénea, costes fijos) y todas se linealizan con constantes bien elegidas. Con cinco clientes el resolvedor encuentra y certifica el óptimo enseguida; en instancias grandes, la debilidad de las restricciones MTZ y de las constantes $M$ haría necesario reforzar la formulación o pasar a métodos heurísticos como los de [Técnicas Avanzadas de Optimización](/asignaturas/tao).
+El modelo combina las piezas típicas de un problema de rutas real (capacidad, ventanas, flota heterogénea, costes fijos) y todas se linealizan con constantes bien elegidas. Con cinco clientes el resolvedor encuentra y certifica el óptimo enseguida. En instancias grandes, la debilidad de las restricciones MTZ y de las constantes $M$ haría necesario reforzar la formulación o pasar a métodos heurísticos como los de [Técnicas Avanzadas de Optimización](/asignaturas/tao).

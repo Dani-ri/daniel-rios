@@ -10,9 +10,16 @@ export default defineConfig({
 
   // Direcciones antiguas que ahora viven en otro sitio (los enlaces viejos siguen funcionando).
   redirects: {
-    '/courses/stochastic-processes': '/notas/procesos-estocasticos/',
-    '/norwegian/norwegian': '/notas/noruego/',
-    '/proyectos/newton-raphson': '/notas/newton-raphson/',
+    // Notas que ya no están en la web (diciembre de 2026): llevan a la portada
+    '/courses/stochastic-processes': '/',
+    '/norwegian/norwegian': '/',
+    '/proyectos/newton-raphson': '/',
+    '/notas/noruego': '/',
+    '/notas/procesos-estocasticos': '/',
+    '/notas/newton-raphson': '/',
+    '/en/notes/norwegian': '/en/',
+    '/en/notes/stochastic-processes': '/en/',
+    '/en/notes/newton-raphson': '/en/',
     '/tfg': '/proyectos/tfg-srgan/',
     '/en/thesis': '/en/projects/tfg-srgan/',
     '/en/cv': '/cv/Daniel_Rios_cv_en.pdf',

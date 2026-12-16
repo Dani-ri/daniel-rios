@@ -13,4 +13,4 @@ The course studies how to solve optimization problems that are too large, or too
 
 ## How I worked
 
-The heuristics assignments are written in **C**, following the algorithms from the lecture notes and with the matrix stored in sparse format; the linear programming ones, in **Python** with SciPy and the HiGHS solver. In all of them I tried to check the result by an independent route: the exact optimum from a solver to measure how far the heuristics are, the 40-digit or closed-form solution for the Chebyshev center, and a maximum flow for the table intervals.
+The heuristics assignments are written in **C**, following the algorithms from the lecture notes and with the matrix stored in sparse format, and the linear programming ones in **Python** with SciPy and the HiGHS solver. In all of them I tried to check the result by an independent route: the exact optimum from a solver to measure how far the heuristics are, the 40-digit or closed-form solution for the Chebyshev center, and a maximum flow for the table intervals.

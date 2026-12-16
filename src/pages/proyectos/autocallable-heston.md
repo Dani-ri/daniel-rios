@@ -25,12 +25,12 @@ Una nota autocancelable es un bono cuyos cupones y cuyo reembolso dependen de un
 | Cupón | 1.5 % trimestral (6 % anual) si el índice está por encima del **70 %** de su nivel inicial |
 | Memoria | un cupón perdido se cobra en la primera fecha en que se vuelve a cumplir la condición |
 | Amortización anticipada | a partir del primer año, si el índice está por encima del **100 %**: devuelve el nominal más el cupón y termina |
-| Protección a vencimiento | si el índice está por encima del **60 %** se devuelve el 100 %; por debajo, el inversor pierde toda la caída del índice |
+| Protección a vencimiento | si el índice está por encima del **60 %** se devuelve el 100 %, y por debajo, el inversor pierde toda la caída del índice |
 | Mercado | tipo de interés del 2 %, rentabilidad por dividendo del 3 % |
 
 <figure class="figura ancha">
 <img src="/img/autocallable-heston/es/fig01_mechanics.png" alt="Tres trayectorias simuladas del índice con las barreras del 100, 70 y 60 por ciento y los cupones cobrados o perdidos en cada fecha" loading="lazy">
-<figcaption>Tres trayectorias simuladas. Círculo relleno: cupón cobrado; círculo vacío: cupón perdido; cuadrado: fin de la nota. En la del centro, los cupones perdidos el primer año se cobran al amortizar, gracias a la memoria.</figcaption>
+<figcaption>Tres trayectorias simuladas. Círculo relleno: cupón cobrado. Círculo vacío: cupón perdido. Cuadrado: fin de la nota. En la del centro, los cupones perdidos el primer año se cobran al amortizar, gracias a la memoria.</figcaption>
 </figure>
 
 Valorarla bien es difícil por tres motivos:
@@ -66,9 +66,9 @@ A = \frac{v_0\,\beta\,(1-e^{-dT})}{\mathcal{D}},\qquad
 H = (\xi-d)T + 2\log\frac{2d}{\mathcal{D}},
 $$
 
-con $\xi = \kappa - \sigma\rho\, iu$, $\beta = u^2+iu$, $d=\sqrt{\xi^2+\sigma^2\beta}$ y $\mathcal{D} = (d+\xi)+(d-\xi)e^{-dT}$. La fórmula original de Heston usa $e^{+dT}$ y, a plazos largos, su logaritmo cruza el corte de rama y da precios erróneos; esta versión (la *little Heston trap*) no. Lo compruebo resolviendo numéricamente las ecuaciones de Riccati: coinciden a $10^{-9}$.
+con $\xi = \kappa - \sigma\rho\, iu$, $\beta = u^2+iu$, $d=\sqrt{\xi^2+\sigma^2\beta}$ y $\mathcal{D} = (d+\xi)+(d-\xi)e^{-dT}$. La fórmula original de Heston usa $e^{+dT}$ y, a plazos largos, su logaritmo cruza el corte de rama y da precios erróneos. Esta versión (la *little Heston trap*) no. Lo compruebo resolviendo numéricamente las ecuaciones de Riccati: coinciden a $10^{-9}$.
 
-Con $\varphi$, una opción europea se valora con el **método COS**: se desarrolla la densidad en serie de cosenos en un intervalo $[a,b]$, cuyos coeficientes son valores de $\varphi$, y el precio queda como un producto escalar de longitud $N$. El error cae exponencialmente con $N$, y toda la sonrisa de un vencimiento cuesta una sola evaluación de $\varphi$. Para elegir $[a,b]$ hacen falta los dos primeros cumulantes de $X_T$; al deducir el segundo a partir de la covarianza del proceso CIR encontré que la expresión que se suele citar tiene $\theta(6e^{-\kappa T}-7)$ donde debería haber $\theta(4e^{-\kappa T}-5)$, y lo compruebo derivando numéricamente $\log\varphi$.
+Con $\varphi$, una opción europea se valora con el **método COS**: se desarrolla la densidad en serie de cosenos en un intervalo $[a,b]$, cuyos coeficientes son valores de $\varphi$, y el precio queda como un producto escalar de longitud $N$. El error cae exponencialmente con $N$, y toda la sonrisa de un vencimiento cuesta una sola evaluación de $\varphi$. Para elegir $[a,b]$ hacen falta los dos primeros cumulantes de $X_T$. Al deducir el segundo a partir de la covarianza del proceso CIR encontré que la expresión que se suele citar tiene $\theta(6e^{-\kappa T}-7)$ donde debería haber $\theta(4e^{-\kappa T}-5)$, y lo compruebo derivando numéricamente $\log\varphi$.
 
 ### Calibración con jacobiano exacto
 
@@ -82,7 +82,7 @@ Como el precio COS es lineal en los valores $\varphi(u_k)$, su gradiente es la m
 
 ### Monte Carlo: el esquema cuadrático-exponencial
 
-Euler falla cuando la varianza se acerca a cero. El esquema QE de Andersen simula la varianza con una variable cuyos dos primeros momentos coinciden con los de la transición exacta (una chi-cuadrado no central): si $\psi = s^2/m^2$ es pequeño, $v_{t+\Delta} = a(b+Z)^2$; si es grande, una masa en cero más una exponencial. Para el índice se usa la relación exacta entre $\int\sqrt{v}\,dW^2$ y el incremento de la varianza, con una corrección que hace que el forward discretizado sea una martingala exacta:
+Euler falla cuando la varianza se acerca a cero. El esquema QE de Andersen simula la varianza con una variable cuyos dos primeros momentos coinciden con los de la transición exacta (una chi-cuadrado no central): si $\psi = s^2/m^2$ es pequeño, $v_{t+\Delta} = a(b+Z)^2$, y si es grande, una masa en cero más una exponencial. Para el índice se usa la relación exacta entre $\int\sqrt{v}\,dW^2$ y el incremento de la varianza, con una corrección que hace que el forward discretizado sea una martingala exacta:
 
 $$
 K_0^\star = -\log\mathbb{E}\big[e^{A v_{t+\Delta}}\mid v_t\big] - \big(K_1+\tfrac12K_3\big)v_t .
@@ -169,11 +169,11 @@ El ajuste es bueno salvo a un mes, donde el error llega a 1.8 puntos de volatili
 | EDP, malla 160 × 80 | **99.446** | 5 s |
 | EDP, malla 320 × 160 | 99.4455 | 55 s |
 
-Las variables de control dividen la varianza por 3.2. La EDP converge con orden dos: doblar la malla divide el error por cuatro. El cupón justo, el que hace que la nota valga el nominal, es del **1.602 % trimestral** por EDP y del 1.601 % por Monte Carlo; como el valor es lineal en el cupón, sale de una sola valoración.
+Las variables de control dividen la varianza por 3.2. La EDP converge con orden dos: doblar la malla divide el error por cuatro. El cupón justo, el que hace que la nota valga el nominal, es del **1.602 % trimestral** por EDP y del 1.601 % por Monte Carlo. Como el valor es lineal en el cupón, sale de una sola valoración.
 
 <figure class="figura ancha">
 <img src="/img/autocallable-heston/es/fig08_redemption.png" alt="Probabilidad de que la nota termine en cada fecha de observación" loading="lazy">
-<figcaption>Probabilidad de que la nota termine en cada fecha. El 76 % se amortiza antes de vencimiento; el 9.6 % termina con pérdida de capital.</figcaption>
+<figcaption>Probabilidad de que la nota termine en cada fecha. El 76 % se amortiza antes de vencimiento y el 9.6 % termina con pérdida de capital.</figcaption>
 </figure>
 
 La vida media es de 1.6 años y se cobran 5.5 cupones de media. Con probabilidad del 9.6 % el inversor pierde capital, y en ese caso pierde de media el 61.5 % del nominal: el perfil de una put vendida, con ganancias pequeñas y frecuentes y pérdidas raras y grandes.
@@ -212,12 +212,12 @@ Simulo 20 000 trayectorias del modelo calibrado. El emisor vende la nota a la pa
 | Delta de mínima varianza | −0.08 | 4.34 |
 | Delta-vega, con una put a 4 años | 0.00 | 2.08 |
 
-La media es cero en todos los casos: el precio del modelo es el coste de replicar la nota, una comprobación de toda la cadena. La delta elimina la mayor parte del riesgo pero deja abierto el de volatilidad; la delta de mínima varianza reduce el error un 36 % aprovechando la correlación, como predice la fórmula, y una sola put lo reduce a un tercio del de la delta. Lo que queda se debe al reequilibrado discreto alrededor de las digitales.
+La media es cero en todos los casos: el precio del modelo es el coste de replicar la nota, una comprobación de toda la cadena. La delta elimina la mayor parte del riesgo pero deja abierto el de volatilidad. La delta de mínima varianza reduce el error un 36 % aprovechando la correlación, como predice la fórmula, y una sola put lo reduce a un tercio del de la delta. Lo que queda se debe al reequilibrado discreto alrededor de las digitales.
 
 ## Conclusiones
 
 Tres métodos con estructuras de error independientes (COS para calibrar, Monte Carlo y EDP para el exótico) dan el mismo precio, y la simulación de la cobertura cierra el círculo mostrando que ese precio es el coste de replicar. Las conclusiones financieras son claras: el valor de una autocancelable depende de la pendiente de la sonrisa, así que un modelo con volatilidad constante se equivoca en varios puntos, y su cobertura necesita instrumentos sensibles a la volatilidad.
 
-Las extensiones naturales son un modelo de **volatilidad local-estocástica**, que ajusta la superficie de forma exacta; la **volatilidad rugosa**, que reproduce la pendiente en plazos cortos que Heston no alcanza; el **riesgo de crédito del emisor**, que sube el cupón justo; y las notas sobre el **peor de varios índices**, donde la EDP deja de ser viable y entran Monte Carlo con regresión o métodos de aprendizaje profundo.
+Quedan varias extensiones naturales. Un modelo de **volatilidad local-estocástica** ajustaría la superficie de forma exacta, y la **volatilidad rugosa** reproduciría la pendiente en plazos cortos que Heston no alcanza. Incluir el **riesgo de crédito del emisor** subiría el cupón justo. En las notas sobre el **peor de varios índices**, la EDP deja de ser viable y entran Monte Carlo con regresión o métodos de aprendizaje profundo.
 
 El documento técnico (21 páginas, en inglés) contiene todas las deducciones: la función característica, los cumulantes, el gradiente analítico, los momentos del esquema QE, el esquema ADI y la delta de mínima varianza.

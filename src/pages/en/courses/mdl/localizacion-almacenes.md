@@ -9,7 +9,7 @@ datos: 3 candidate warehouses, 2 customers, total demand of 8,000 units per mont
 
 Results
 
-- Build **warehouses 1 and 3**; warehouse 2 does not pay off.
+- Build **warehouses 1 and 3**. Warehouse 2 does not pay off.
 - Minimum cost $z^* = 15{,}000 + 15{,}500 = $ **30,500 m.u. per month** (fixed costs plus transport).
 - Excel Solver and GAMS (with SCIP) give the same solution, with a zero optimality gap.
 
@@ -51,7 +51,7 @@ It is a mixed-integer problem with 6 continuous variables, 3 binary ones and 5 c
 
 ## Implementation
 
-**In Excel Solver**, the data, variables, constraints and objective sit in separate blocks of the sheet; costs are computed with `SUMPRODUCT` and the $y_i$ are declared binary. It is solved with *Simplex LP*, and two details matter: turning off the option that ignores integer constraints, and setting the integer optimality tolerance to 0%.
+**In Excel Solver**, the data, variables, constraints and objective sit in separate blocks of the sheet. Costs are computed with `SUMPRODUCT` and the $y_i$ are declared binary. It is solved with *Simplex LP*, and two details matter: turning off the option that ignores integer constraints, and setting the integer optimality tolerance to 0%.
 
 **In GAMS** the model is written almost exactly as on paper:
 
@@ -98,7 +98,7 @@ The solver (SCIP) proves optimality at the root node.
 
 <figure class="figura">
 <svg viewBox="0 0 640 300" role="img" aria-labelledby="alm-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
-<title id="alm-titulo">Optimal shipments: warehouse 1 sends 3000 units to customer 1 and 1000 to customer 2; warehouse 3 sends 4000 to customer 2; warehouse 2 is not built</title>
+<title id="alm-titulo">Optimal shipments: warehouse 1 sends 3000 units to customer 1 and 1000 to customer 2, warehouse 3 sends 4000 to customer 2 and warehouse 2 is not built</title>
 <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#8a968e">
 <text x="40" y="28">warehouses</text>
 <text x="470" y="28">customers</text>

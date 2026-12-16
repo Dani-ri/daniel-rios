@@ -1,10 +1,10 @@
 ---
 // Portada, en los dos idiomas. La usan src/pages/index.astro (es) y src/pages/en/index.astro (en).
-// Los textos personales están en src/data/perfil.ts; los proyectos, en src/data/site.ts.
+// Los textos personales están en src/data/perfil.ts y los proyectos, en src/data/site.ts.
 import Base from '../layouts/Base.astro';
 import Principales from './Principales.astro';
 import IndiceMaster from './IndiceMaster.astro';
-import { site, notes } from '../data/site';
+import { site } from '../data/site';
 import { perfil } from '../data/perfil';
 import { ui, rutas, type Lang } from '../i18n/ui';
 
@@ -159,23 +159,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
       </header>
 
       <IndiceMaster lang={lang} />
-    </div>
-  </section>
-
-  <!-- ============================ FUERA DEL AULA ============================ -->
-  <section id="fuera-del-aula" class="bloque">
-    <div class="wrap fuera">
-      <h2>{ui.fueraDelAula[lang]}</h2>
-      <ul>
-        {
-          notes.map((n) => (
-            <li>
-              <a href={rutas.nota(n.slug)[lang]}>{n.title[lang]}</a>
-              <span>{n.short[lang]}</span>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
 
@@ -499,30 +482,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   }
 
   /* ---------- Índice por asignatura ---------- */
-  /* ---------- Fuera del aula ---------- */
-  .fuera ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: 1.5rem 3rem;
-  }
-  .fuera li {
-    display: grid;
-    gap: 0.3rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
-  }
-  .fuera li a {
-    font-family: var(--serif);
-    font-size: 1.25rem;
-  }
-  .fuera li span {
-    color: var(--chalk-3);
-    font-size: 0.95rem;
-  }
-
   /* ---------- Contacto ---------- */
   #contacto {
     padding-bottom: 4rem;

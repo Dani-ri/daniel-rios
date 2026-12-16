@@ -64,7 +64,7 @@ $$
 x_2 + r = 9,\qquad 13x_1 + 2x_2 + \sqrt{173}\,r = 200,\qquad -x_1 - 4x_2 + \sqrt{17}\,r = 0 .
 $$
 
-De la primera, $x_2 = 9-r$; de la tercera, $x_1 = (4+\sqrt{17})\,r - 36$; y llevándolas a la segunda, $(50+13\sqrt{17}+\sqrt{173})\,r = 650$. El cuarto lado queda a distancia $5.770 > r^*$, y no es casualidad: un cuadrilátero solo admite un círculo tangente a sus cuatro lados si las sumas de lados opuestos coinciden, y aquí $23.97\neq 24.49$.
+De la primera, $x_2 = 9-r$, y de la tercera, $x_1 = (4+\sqrt{17})\,r - 36$. Llevándolas a la segunda, $(50+13\sqrt{17}+\sqrt{173})\,r = 650$. El cuarto lado queda a distancia $5.770 > r^*$, y no es casualidad: un cuadrilátero solo admite un círculo tangente a sus cuatro lados si las sumas de lados opuestos coinciden, y aquí $23.97\neq 24.49$.
 
 ### Por qué es el óptimo: el certificado dual
 
@@ -95,7 +95,7 @@ La lectura geométrica es bonita. Con pesos $w_i = \lVert a_i\rVert\lambda_i^*$ 
 
 ## Implementación
 
-Está hecha en Python con `numpy`, `scipy` (resolvedor HiGHS), `matplotlib` y `sympy` para la solución exacta. El núcleo es una sola llamada al resolvedor con las variables $z=(x_1,x_2,r)$; como `linprog` minimiza, se minimiza $-r$:
+Está hecha en Python con `numpy`, `scipy` (resolvedor HiGHS), `matplotlib` y `sympy` para la solución exacta. El núcleo es una sola llamada al resolvedor con las variables $z=(x_1,x_2,r)$. Como `linprog` minimiza, se minimiza $-r$:
 
 <div class="code-file">el núcleo del cálculo, en Python</div>
 
@@ -121,12 +121,12 @@ Y comparar los tres con una solución de referencia: 40 cifras exactas en el cas
 
 <figure class="figura">
 <img src="/img/centro-chebyshev/caso1_poligono_y_distancia.png" alt="Decágono con su mayor círculo inscrito y mapa de distancia al borde" loading="lazy">
-<figcaption>Caso 1. (a) El decágono, sus rectas y el mayor círculo inscrito; en azul los lados tangentes. (b) La distancia al borde, que es el tejado visto desde arriba: sus curvas de nivel son copias encogidas del polígono y su máximo está en el centro.</figcaption>
+<figcaption>Caso 1. (a) El decágono, sus rectas y el mayor círculo inscrito, con los lados tangentes en azul. (b) La distancia al borde, que es el tejado visto desde arriba: sus curvas de nivel son copias encogidas del polígono y su máximo está en el centro.</figcaption>
 </figure>
 
 <figure class="figura">
 <img src="/img/centro-chebyshev/caso2_poligono_y_distancia.png" alt="Cuadrilátero con su mayor círculo inscrito" loading="lazy">
-<figcaption>Caso 2. El círculo toca tres de los cuatro lados; el cuarto queda a distancia 5.770.</figcaption>
+<figcaption>Caso 2. El círculo toca tres de los cuatro lados. El cuarto queda a distancia 5.770.</figcaption>
 </figure>
 
 | Método | Caso 1 | Caso 2 |

@@ -64,7 +64,7 @@ $$
 x_2 + r = 9,\qquad 13x_1 + 2x_2 + \sqrt{173}\,r = 200,\qquad -x_1 - 4x_2 + \sqrt{17}\,r = 0 .
 $$
 
-From the first, $x_2 = 9-r$; from the third, $x_1 = (4+\sqrt{17})\,r - 36$; and substituting both into the second, $(50+13\sqrt{17}+\sqrt{173})\,r = 650$. The fourth side is at distance $5.770 > r^*$, and this is no coincidence: a quadrilateral only admits a circle tangent to all four sides if the sums of opposite sides are equal, and here $23.97\neq 24.49$.
+From the first, $x_2 = 9-r$, and from the third, $x_1 = (4+\sqrt{17})\,r - 36$. Substituting both into the second, $(50+13\sqrt{17}+\sqrt{173})\,r = 650$. The fourth side is at distance $5.770 > r^*$, and this is no coincidence: a quadrilateral only admits a circle tangent to all four sides if the sums of opposite sides are equal, and here $23.97\neq 24.49$.
 
 ### Why it is optimal: the dual certificate
 
@@ -95,7 +95,7 @@ The geometric reading is a nice one. With weights $w_i = \lVert a_i\rVert\lambda
 
 ## Implementation
 
-It is written in Python with `numpy`, `scipy` (HiGHS solver), `matplotlib`, and `sympy` for the exact solution. The core is a single solver call with variables $z=(x_1,x_2,r)$; since `linprog` minimizes, it minimizes $-r$:
+It is written in Python with `numpy`, `scipy` (HiGHS solver), `matplotlib`, and `sympy` for the exact solution. The core is a single solver call with variables $z=(x_1,x_2,r)$. Since `linprog` minimizes, it minimizes $-r$:
 
 <div class="code-file">the core of the computation, in Python</div>
 
@@ -121,12 +121,12 @@ All three are then compared with a reference solution: 40 exact digits in case 1
 
 <figure class="figura">
 <img src="/img/centro-chebyshev/caso1_poligono_y_distancia.png" alt="Decagon with its largest inscribed circle and a map of the distance to the boundary" loading="lazy">
-<figcaption>Case 1. (a) The decagon, its lines and the largest inscribed circle; tangent sides in blue. (b) The distance to the boundary, which is the roof seen from above: its level curves are shrunken copies of the polygon and its maximum is at the center.</figcaption>
+<figcaption>Case 1. (a) The decagon, its lines and the largest inscribed circle, with the tangent sides in blue. (b) The distance to the boundary, which is the roof seen from above: its level curves are shrunken copies of the polygon and its maximum is at the center.</figcaption>
 </figure>
 
 <figure class="figura">
 <img src="/img/centro-chebyshev/caso2_poligono_y_distancia.png" alt="Quadrilateral with its largest inscribed circle" loading="lazy">
-<figcaption>Case 2. The circle touches three of the four sides; the fourth is at distance 5.770.</figcaption>
+<figcaption>Case 2. The circle touches three of the four sides. The fourth is at distance 5.770.</figcaption>
 </figure>
 
 | Method | Case 1 | Case 2 |

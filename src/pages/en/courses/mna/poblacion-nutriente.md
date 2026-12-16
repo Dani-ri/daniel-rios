@@ -11,7 +11,7 @@ Results
 
 - *Upwind* finite volumes: conservative, positive under the CFL condition (maximum measured 0.823 ≤ 1) and first order, checked against an exact solution obtained by characteristics.
 - P1 finite elements with Crank-Nicolson: **order 2.00** measured against an exact solution.
-- Full system: the population's mass is conserved exactly ($0.32$) and both densities stay non-negative; the population aggregates, migrates toward the nutrient source and ends up concentrating at its maximum.
+- Full system: the population's mass is conserved exactly ($0.32$) and both densities stay non-negative. The population aggregates, migrates toward the nutrient source and ends up concentrating at its maximum.
 
 </div>
 
@@ -28,7 +28,7 @@ $$
 
 with homogeneous Dirichlet conditions and non-negative initial data. $u$ is the density of a population that moves with velocity $v_x$, that is, **toward where the nutrient $v$ increases fastest**. The nutrient diffuses ($v_{xx}$), is consumed ($-\alpha uv$) and is supplied from outside ($f$). It is a chemotaxis model: the kind of equation that describes bacteria following a chemical substance.
 
-The idea of the project is to **decouple** the system. If $v$ were known, the first equation would be a linear transport equation with velocity $a=v_x$; if $u$ were known, the second would be a linear parabolic equation with reaction $c=\alpha u$. Alternating the two inside a single time loop, each step only requires solving one linear system.
+The idea of the project is to **decouple** the system. If $v$ were known, the first equation would be a linear transport equation with velocity $a=v_x$. If $u$ were known, the second would be a linear parabolic equation with reaction $c=\alpha u$. Alternating the two inside a single time loop, each step only requires solving one linear system.
 
 ## Mathematics
 
@@ -135,7 +135,7 @@ for n = 1:nt3
 end
 ```
 
-It is important not to overwrite `u` before calling `pasoCN`, which needs both $c^n$ and $c^{n+1}$. A remark on the assignment: the initial datum $u_0=\max(0,(1-x^2)^2)$ as written does not vanish at the boundary; the intention is clearly $u_0 = \big(\max(0,1-x^2)\big)^2$, a bump supported on $[-1,1]$, and that is the interpretation used.
+It is important not to overwrite `u` before calling `pasoCN`, which needs both $c^n$ and $c^{n+1}$. A remark on the assignment: the initial datum $u_0=\max(0,(1-x^2)^2)$ as written does not vanish at the boundary. The intention is clearly $u_0 = \big(\max(0,1-x^2)\big)^2$, a bump supported on $[-1,1]$, and that is the interpretation used.
 
 ## Results
 
@@ -151,7 +151,7 @@ with its peak at $x=2-2e^{-g(t)}$ and height $e^{g(t)}$.
 
 <figure class="figura ancha">
 <img src="/img/poblacion-nutriente/p1_perfiles.png" alt="Numerical and exact population profiles and the velocity at the faces" loading="lazy">
-<figcaption>Profiles of u at t = 0, 0.5, 1, 1.5 and 2 (color: numerical; dashed: exact) and the discrete velocity at the faces.</figcaption>
+<figcaption>Profiles of u at t = 0, 0.5, 1, 1.5 and 2 (color: numerical, dashed: exact) and the discrete velocity at the faces.</figcaption>
 </figure>
 
 | $t$ | Numerical peak | Position | Exact peak | Exact position |
@@ -162,7 +162,7 @@ with its peak at $x=2-2e^{-g(t)}$ and height $e^{g(t)}$.
 | 1.5 | 1.647 | 0.82 | 1.690 | 0.817 |
 | 2 | 2.125 | 1.11 | 2.226 | 1.101 |
 
-The position of the peak is exact; its height falls slightly short because of the upwind scheme's **numerical diffusion**, which is of order $h_x$. The mass, $16/15$, is conserved to the last digit.
+The position of the peak is exact, but its height falls slightly short because of the upwind scheme's **numerical diffusion**, which is of order $h_x$. The mass, $16/15$, is conserved to the last digit.
 
 ### Validating the finite elements
 
@@ -189,7 +189,7 @@ The dynamics has three phases:
 
 1. **Aggregation** ($0\le t\lesssim1$). The population starts at $x=0$, a local maximum of the nutrient, and the velocity points toward the center from both sides: its maximum goes from 0.30 to 0.50 in half a second without moving. At the same time, diffusion quickly wipes out the short oscillations of the initial nutrient.
 2. **Migration** ($1\lesssim t\le10$). The nutrient approaches an almost stationary profile set by the supply $f$, which is only positive near the right boundary: it grows linearly from $x=-2$ up to its maximum at $x\approx1.27$. That slope is an almost uniform velocity to the right, and the population's center of mass moves from 0.03 to 0.56 at about 0.06 units per unit of time.
-3. **Concentration** (extra experiment up to $t=40$). Once it reaches the nutrient's maximum, the velocity becomes convergent again and the population piles up more and more: its maximum goes from 2.2 at $t=20$ to 18.7 at $t=40$, with the mass still equal to 0.32. The continuous model tends to a Dirac delta; in the discrete one, the peak is limited by the mesh and the numerical diffusion.
+3. **Concentration** (extra experiment up to $t=40$). Once it reaches the nutrient's maximum, the velocity becomes convergent again and the population piles up more and more: its maximum goes from 2.2 at $t=20$ to 18.7 at $t=40$, with the mass still equal to 0.32. The continuous model tends to a Dirac delta. In the discrete one, the peak is limited by the mesh and the numerical diffusion.
 
 <figure class="figura ancha">
 <img src="/img/poblacion-nutriente/p3_perfiles.png" alt="Profiles of the population and the nutrient at several times" loading="lazy">

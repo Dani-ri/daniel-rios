@@ -2,7 +2,7 @@
 layout: ../../layouts/ProjectLayout.astro
 slug: grokking-transformer
 resumen: Entreno desde cero un transformer pequeño para que sume módulo 113 y después lo abro para leer el algoritmo que ha aprendido. Reproduzco el grokking, un aprendizaje en dos tiempos en el que la red memoriza los datos enseguida y solo generaliza miles de épocas después, y demuestro con la transformada de Fourier discreta que la red suma girando números sobre círculos y eligiendo la respuesta con una suma de cosenos. Lo compruebo con ablaciones y con medidas de progreso que anticipan la generalización.
-datos: Los 12 769 pares (a, b) con a y b entre 0 y 112; el 30 % para entrenar y el 70 % para test. Código propio en PyTorch; el diseño del experimento sigue a Nanda et al. (2023).
+datos: Los 12 769 pares (a, b) con a y b entre 0 y 112, el 30 % para entrenar y el 70 % para test. Código propio en PyTorch. El diseño del experimento sigue a Nanda et al. (2023).
 ---
 
 <div class="resultados">
@@ -11,7 +11,7 @@ Resultados
 
 - **Grokking**: el modelo acierta el 100 % de los pares de entrenamiento en la época 150, cuando en test solo acierta el 1.6 %, y no supera el 99 % en test hasta la época 6 700. Sin decaimiento de pesos no generaliza nunca.
 - **El algoritmo**: la red usa solo 3 de las 56 frecuencias posibles ($k = 1, 8, 21$) y sus logits son $\sum_k \alpha_k\cos\big(\tfrac{2\pi k}{113}(a+b-c)\big)$, una fórmula que explica el **98.8 %** de su varianza. Esa fórmula sola, sin la red, acierta el **100 %** de los pares.
-- **Ablaciones**: con el embedding reducido a 7 de sus 113 direcciones de Fourier (las frecuencias clave) el modelo sigue acertando el **100 %**; sin ellas cae al **0.9 %**.
+- **Ablaciones**: con el embedding reducido a 7 de sus 113 direcciones de Fourier (las frecuencias clave) el modelo sigue acertando el **100 %**. Sin ellas cae al **0.9 %**.
 
 </div>
 
@@ -24,13 +24,13 @@ En 2022, Power et al. observaron algo extraño al entrenar transformers pequeño
 | Elemento | Valor |
 |---|---|
 | Tarea | dado «a b =», predecir $a+b \bmod 113$ |
-| Datos | los $113^2 =$ 12 769 pares; 3 831 (30 %) para entrenar y 8 938 para test |
+| Datos | los $113^2 =$ 12 769 pares, 3 831 (30 %) para entrenar y 8 938 para test |
 | Modelo | un bloque transformer sin LayerNorm: 4 cabezas de atención, 512 neuronas ReLU, 226 688 parámetros |
 | Entrenamiento | AdamW con todo el lote, tasa $10^{-3}$, decaimiento de pesos $\lambda = 1$, 15 000 épocas en CPU |
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/es/fig01_grokking.png" alt="Precisión y pérdida en entrenamiento y en test a lo largo de 15 000 épocas" loading="lazy">
-<figcaption>Grokking. En entrenamiento la red acierta todo en la época 150; en test, la pérdida sube mientras memoriza y la precisión no pasa del 99 % hasta la época 6 700.</figcaption>
+<figcaption>Grokking. En entrenamiento la red acierta todo en la época 150. En test, la pérdida sube mientras memoriza y la precisión no pasa del 99 % hasta la época 6 700.</figcaption>
 </figure>
 
 ## Matemáticas
@@ -51,7 +51,7 @@ $$
 \cos\big(w_k(a+b)\big)=\cos(w_k a)\cos(w_k b)-\sin(w_k a)\sin(w_k b).
 $$
 
-Una función de $a+b$ con frecuencia $k$ es una combinación de **productos** de funciones de $a$ y de $b$ de esa misma frecuencia. Una capa lineal no puede multiplicar; la red necesita para ello su no linealidad, las neuronas ReLU.
+Una función de $a+b$ con frecuencia $k$ es una combinación de **productos** de funciones de $a$ y de $b$ de esa misma frecuencia. Una capa lineal no puede multiplicar. La red necesita para ello su no linealidad, las neuronas ReLU.
 
 ### El algoritmo: girar, multiplicar y leer
 
@@ -81,7 +81,7 @@ $$
 
 Una sola frecuencia bastaría para acertar, pero no para acertar con **margen**, que es lo que reduce la pérdida. Con una frecuencia, la respuesta correcta solo supera a la siguiente en $2\alpha\sin^2(\pi/p)$, un 0.15 % de la escala $\alpha$. Cada coseno «casi se confunde» con respuestas erróneas distintas (las $t$ con $kt\equiv\pm1,\pm2,\dots$), así que al sumar varias frecuencias los errores no coinciden y el margen crece: con las 3 frecuencias y los $\alpha_k$ de la red, el margen es el 23.5 % de $\sum_k\alpha_k$. Como el decaimiento de pesos penaliza los pesos grandes, a la red le compensa repartir la salida entre varias frecuencias.
 
-Se ve en la red entrenada. Con los $\alpha_k$ ajustados y solo la frecuencia más fuerte, la fórmula sigue acertando todos los pares, pero con un margen mínimo de 0.06 y una pérdida de 2.02; cada frecuencia que se añade multiplica el margen:
+Se ve en la red entrenada. Con los $\alpha_k$ ajustados y solo la frecuencia más fuerte, la fórmula sigue acertando todos los pares, pero con un margen mínimo de 0.06 y una pérdida de 2.02. Cada frecuencia que se añade multiplica el margen:
 
 | Frecuencias | Acierto | Margen mínimo | Pérdida |
 |---|---:|---:|---:|
@@ -193,10 +193,10 @@ Si la explicación es correcta, quitar las frecuencias clave debe destruir el mo
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/es/fig08_ablations.png" alt="Precisión y pérdida del modelo tras cada ablación" loading="lazy">
-<figcaption>Ablaciones del modelo final, evaluadas en los 12 769 pares. En azul, las intervenciones que conservan las frecuencias clave; en naranja, las que las quitan.</figcaption>
+<figcaption>Ablaciones del modelo final, evaluadas en los 12 769 pares. En azul, las intervenciones que conservan las frecuencias clave, y en naranja, las que las quitan.</figcaption>
 </figure>
 
-Con el embedding reducido a la constante y a las 3 frecuencias clave (7 de sus 113 direcciones) el modelo sigue acertando el 100 % de los pares; sin ellas acierta el 0.9 %, lo mismo que al azar (1 de cada 113). A la salida pasa igual: si en las neuronas solo se deja su media y su parte $\cos/\sin(w_k(a+b))$ en las frecuencias clave, el modelo sigue en el 100 %, y si esa parte se quita de los logits cae al 3.3 %. Las 101 neuronas que no tienen frecuencia se pueden anular sin perder acierto; anular un grupo de frecuencia deja entre el 71 % y el 93 %, porque las frecuencias se reparten el trabajo.
+Con el embedding reducido a la constante y a las 3 frecuencias clave (7 de sus 113 direcciones) el modelo sigue acertando el 100 % de los pares. Sin ellas acierta el 0.9 %, lo mismo que al azar (1 de cada 113). A la salida pasa igual: si en las neuronas solo se deja su media y su parte $\cos/\sin(w_k(a+b))$ en las frecuencias clave, el modelo sigue en el 100 %, y si esa parte se quita de los logits cae al 3.3 %. Las 101 neuronas que no tienen frecuencia se pueden anular sin perder acierto. Anular un grupo de frecuencia deja entre el 71 % y el 93 %, porque las frecuencias se reparten el trabajo.
 
 ### Qué pasa durante el grokking
 
@@ -204,7 +204,7 @@ Las medidas de progreso dividen el entrenamiento en tres fases:
 
 1. **Memorización** (hasta la época 1 200): la red acierta todo el entrenamiento desde la época 150 y su pérdida sigue bajando, la de test sube y la pérdida excluida baja con la de entrenamiento. La red se aprende los datos sin el circuito.
 2. **Formación del circuito** (hasta la 6 600): la precisión en test apenas se mueve, pero la pérdida restringida baja, la excluida sube y el espectro se concentra. El algoritmo general se construye al lado de la tabla memorizada.
-3. **Limpieza** (hasta la 7 600): el decaimiento de pesos elimina la memoria, que solo metía ruido en test; la pérdida en test cae varios órdenes de magnitud y la suma de los pesos al cuadrado baja de 3 629 a 876.
+3. **Limpieza** (hasta la 7 600): el decaimiento de pesos elimina la memoria, que solo metía ruido en test. La pérdida en test cae varios órdenes de magnitud y la suma de los pesos al cuadrado baja de 3 629 a 876.
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/es/fig09_progress.png" alt="Pérdidas restringida y excluida, concentración del espectro y norma de los pesos durante el entrenamiento" loading="lazy">
@@ -215,7 +215,7 @@ El salto de la precisión en test es, por tanto, el final visible de un proceso 
 
 ### Decaimiento de pesos, cantidad de datos y semillas
 
-Sin decaimiento de pesos ($\lambda = 0$) el modelo memoriza igual de rápido pero no generaliza: en 10 000 épocas no pasa del 3.1 % en test. Con $\lambda = 0.3$ sigue en el 11.9 % a las 15 000 épocas; con $\lambda = 1$ llega al 99.5 % en la época 6 800 y con $\lambda = 3$, en la 1 400. Es lo que predice la explicación: el decaimiento de pesos hace que la solución memorizada, que necesita pesos más grandes, deje de compensar. Los datos actúan al revés: con el 20 % de los pares la red no generaliza en 15 000 épocas, con el 30 % tarda 6 800 y a partir del 40 % la meseta casi desaparece (1 150 épocas con el 40 % y 650 con el 70 %), porque memorizar más ejemplos sale más caro que aprender el algoritmo.
+Sin decaimiento de pesos ($\lambda = 0$) el modelo memoriza igual de rápido pero no generaliza: en 10 000 épocas no pasa del 3.1 % en test. Con $\lambda = 0.3$ sigue en el 11.9 % a las 15 000 épocas. Con $\lambda = 1$ llega al 99.5 % en la época 6 800 y con $\lambda = 3$, en la 1 400. Es lo que predice la explicación: el decaimiento de pesos hace que la solución memorizada, que necesita pesos más grandes, deje de compensar. Los datos actúan al revés: con el 20 % de los pares la red no generaliza en 15 000 épocas, con el 30 % tarda 6 800 y a partir del 40 % la meseta casi desaparece (1 150 épocas con el 40 % y 650 con el 70 %), porque memorizar más ejemplos sale más caro que aprender el algoritmo.
 
 <figure class="figura ancha">
 <img src="/img/grokking-transformer/es/fig02_sweeps.png" alt="Precisión en test con distintos decaimientos de pesos y épocas hasta generalizar según la fracción de datos" loading="lazy">

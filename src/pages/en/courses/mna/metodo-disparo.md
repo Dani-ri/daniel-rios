@@ -1,7 +1,7 @@
 ---
 layout: ../../../../layouts/ProjectLayout.astro
 slug: metodo-disparo
-resumen: A boundary value problem cannot be integrated step by step because one piece of data is missing at the initial time. The shooting method turns it into an unknown and adjusts it until it hits the target at the other end, like a gunner correcting the angle. In the linear case two integrations are enough; in the nonlinear one, an equation has to be solved by bisection.
+resumen: A boundary value problem cannot be integrated step by step because one piece of data is missing at the initial time. The shooting method turns it into an unknown and adjusts it until it hits the target at the other end, like a gunner correcting the angle. In the linear case two integrations are enough. In the nonlinear one, an equation has to be solved by bisection.
 datos: five exercises with a known exact solution
 ---
 

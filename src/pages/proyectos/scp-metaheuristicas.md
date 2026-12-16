@@ -2,8 +2,8 @@
 layout: ../../layouts/ProjectLayout.astro
 slug: scp-metaheuristicas
 resumen: Continuación de la práctica de heurísticos. Implementamos tres metaheurísticas para el problema de cubrimiento, calibramos sus parámetros y las comparamos con el mismo presupuesto de CPU. La búsqueda tabú que admite soluciones infactibles penalizadas encuentra soluciones con una estructura parecida a la del óptimo y se queda a un 0.55 % de él.
-datos: SCP18 y otras cinco instancias de 500 × 10 000; 10 semillas y 150 s de CPU por ejecución
-autoria: trabajo de dos personas. Mi parte, la búsqueda tabú y la VNS; la de mi compañera, el constructivo, la búsqueda local y el GRASP
+datos: SCP18 y otras cinco instancias de 500 × 10 000, con 10 semillas y 150 s de CPU por ejecución
+autoria: trabajo de dos personas. Yo hice la búsqueda tabú y la VNS. Mi compañera hizo el constructivo, la búsqueda local y el GRASP
 ---
 
 <div class="resultados">
@@ -52,7 +52,7 @@ $$
 \mathcal{N}_2(S)=\bigl\{\rho\bigl(\gamma(S\setminus\{j\};\{j\})\bigr):\ j\in S\bigr\},
 $$
 
-donde $\rho$ elimina redundantes y $\gamma$ repara con el criterio voraz. $\mathcal N_1$ añade una columna y quita las que sobran (cambia varias por una); $\mathcal N_2$ quita una y repara (cambia una por varias).
+donde $\rho$ elimina redundantes y $\gamma$ repara con el criterio voraz. $\mathcal N_1$ añade una columna y quita las que sobran (cambia varias por una), mientras que $\mathcal N_2$ quita una y repara (cambia una por varias).
 
 ### El punto de partida
 
@@ -121,7 +121,7 @@ $$
 \Omega_k(S)=\rho\bigl(\gamma(S\setminus D;\,D)\bigr),\qquad D\sim\mathcal{U}\{D\subseteq S:\ |D|=k\},
 $$
 
-es decir, quitar $k$ columnas al azar, reparar sin dejarlas volver y limpiar redundantes. Si la búsqueda local posterior mejora la solución, se acepta y se vuelve a $k=1$; si no, se prueba con $k+1$ hasta $k_{\max}=5$.
+es decir, quitar $k$ columnas al azar, reparar sin dejarlas volver y limpiar redundantes. Si la búsqueda local posterior mejora la solución, se acepta y se vuelve a $k=1$. Si no, se prueba con $k+1$ hasta $k_{\max}=5$.
 
 ## Implementación
 
@@ -167,7 +167,7 @@ Para comparar con justicia, todos los métodos paran por **tiempo de CPU**, usan
 
 ## Calibración
 
-Cada parámetro se calibró por fases, uno detrás de otro, con 60 s de CPU y las mismas 10 semillas. Las figuras muestran la mejor $z$ media en cada instante; la línea de puntos es la búsqueda local de partida.
+Cada parámetro se calibró por fases, uno detrás de otro, con 60 s de CPU y las mismas 10 semillas. Las figuras muestran la mejor $z$ media en cada instante. La línea de puntos es la búsqueda local de partida.
 
 **GRASP.** Con la RCL por valor gana $\alpha=0.01$ (395.15 a los 60 s): con $\alpha=0.2$ ni en 60 s llega a lo que $\alpha=0.01$ consigue al principio. El reactivo no mejora al $\alpha$ fijo (395.22 frente a 395.13). El path relinking sí: las nueve combinaciones de $E\in\{2,5,10\}$ y $d_{\min}\in\{4,8,12\}$ mejoran al GRASP sin él, y la mejor, $E=2$ y $d_{\min}=12$, llega a 392.67 (un 0.62 % menos).
 
@@ -176,7 +176,7 @@ Cada parámetro se calibró por fases, uno detrás de otro, con 60 s de CPU y la
 <figcaption>GRASP: lista restringida por valor (izquierda) y por cardinalidad (derecha).</figcaption>
 </figure>
 
-**Búsqueda tabú F.** La duración tabú $t\in[30,80]$ y $t\in[50,150]$ empatan (393.79 y 393.97, cada una gana en 5 de las 10 semillas); con $[10,30]$ vuelve a la misma meseta (396.55) y con $[100,250]$ casi todo queda prohibido (397.13). La memoria a largo plazo con $\lambda=0.1$ mejora a no tenerla en 7 de 10 semillas (393.39 frente a 393.79); con $\lambda=2$ empeora en 9 de 10.
+**Búsqueda tabú F.** La duración tabú $t\in[30,80]$ y $t\in[50,150]$ empatan (393.79 y 393.97, cada una gana en 5 de las 10 semillas). Con $[10,30]$ vuelve a la misma meseta (396.55) y con $[100,250]$ casi todo queda prohibido (397.13). La memoria a largo plazo con $\lambda=0.1$ mejora a no tenerla en 7 de 10 semillas (393.39 frente a 393.79). Con $\lambda=2$ empeora en 9 de 10.
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/tabu_F_calibracion.png" alt="Calibración de la búsqueda tabú F: duración tabú y memoria a largo plazo" loading="lazy">
@@ -190,7 +190,7 @@ Cada parámetro se calibró por fases, uno detrás de otro, con 60 s de CPU y la
 <figcaption>Tabú P: penalización (P1), duración tabú (P2) e intensificación (P3). La penalización separa claramente dos regímenes.</figcaption>
 </figure>
 
-**VNS.** Gana $k_{\max}=5$ (391.71), en torno a un 4 % de una solución de 125 columnas: con 3 la perturbación vuelve a óptimos cercanos y con 30 destruye la estructura. Como búsqueda local interna, el VND $\mathcal N_1\to\mathcal N_2$ con mejor mejora da 390.97; usar solo $\mathcal N_1$ hace un 35 % más de iteraciones, pero no compensa.
+**VNS.** Gana $k_{\max}=5$ (391.71), en torno a un 4 % de una solución de 125 columnas: con 3 la perturbación vuelve a óptimos cercanos y con 30 destruye la estructura. Como búsqueda local interna, el VND $\mathcal N_1\to\mathcal N_2$ con mejor mejora da 390.97. Usar solo $\mathcal N_1$ hace un 35 % más de iteraciones, pero no compensa.
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/vns_calibracion.png" alt="Calibración de la VNS: tamaño de la perturbación y búsqueda local interna" loading="lazy">
@@ -215,7 +215,7 @@ Como referencia, el mejor voraz con eliminación de redundantes daba 407.7816 y 
 
 <figure class="figura">
 <img src="/img/scp-metaheuristicas/comparacion_convergencia.png" alt="Evolución de la mejor z media a lo largo del tiempo de CPU" loading="lazy">
-<figcaption>Mejor z media de las 10 semillas en cada instante. La VNS va por delante el primer segundo; entre los 5 y los 10 s la tabú P adelanta a todas y es la que más mejora después de los 60 s.</figcaption>
+<figcaption>Mejor z media de las 10 semillas en cada instante. La VNS va por delante el primer segundo. Entre los 5 y los 10 s la tabú P adelanta a todas y es la que más mejora después de los 60 s.</figcaption>
 </figure>
 
 La explicación está en la **estructura** de las soluciones. El óptimo tiene 50 columnas que cubren de media 16.9 filas cada una. GRASP, VNS y tabú F mejoran la solución inicial pero conservan su estructura: unas 130 columnas que cubren entre 6 y 7 filas. La tabú P, en las diez semillas, llega a soluciones de 56 a 69 columnas que cubren entre 12.0 y 14.8 filas, mucho más cerca del óptimo.

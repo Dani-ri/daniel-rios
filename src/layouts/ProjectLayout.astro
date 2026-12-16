@@ -26,7 +26,7 @@ const project = getProject(frontmatter.slug);
 const course = project.course ? getCourse(project.course) : undefined;
 const color = projectColor(project);
 const pr = project.principal;
-// Un proyecto principal navega entre los principales; una entrega, entre las de su asignatura.
+// Un proyecto principal navega entre los principales, y una entrega, entre las de su asignatura.
 const hermanos = pr ? principales() : course ? projectsOf(course.slug) : [];
 const i = hermanos.findIndex((p) => p.slug === project.slug);
 const anterior = i > 0 ? hermanos[i - 1] : undefined;

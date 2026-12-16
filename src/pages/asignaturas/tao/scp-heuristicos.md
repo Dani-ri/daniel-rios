@@ -11,7 +11,7 @@ Resultados
 
 - Mejor solución: **G2v+R**, con $z = 407.7816$ y 177 columnas, a un **7.37 %** del óptimo $z^* = 379.7808$.
 - Las ocho soluciones son factibles y las cuatro con eliminación de redundantes son minimales.
-- Todos los algoritmos tardan menos de 6 ms; los voraces por filas, menos de 0.4 ms.
+- Todos los algoritmos tardan menos de 6 ms, y los voraces por filas, menos de 0.4 ms.
 
 </div>
 
@@ -70,7 +70,7 @@ Una solución es **minimal** si no se puede quitar ninguna columna sin dejar una
 
 El programa está escrito en C. Con una densidad del 1.5 %, guardar $A$ como matriz densa supondría cinco millones de enteros casi todos nulos, así que se guarda en **formato disperso doble**, por filas y por columnas a la vez (`row_ptr`, `row_col_idx`, `col_ptr`, `col_row_idx`). Recorrer las columnas que cubren una fila o las filas de una columna cuesta exactamente su tamaño, y la memoria es 31 veces menor.
 
-La pieza clave es mantener actualizado, para cada columna, cuántas filas sin cubrir cubriría, $\lvert S_j\cap M\rvert$. Recalcularlo en cada iteración costaría $O(\mathrm{nnz})$; en su lugar se guarda un contador y, cuando una fila pasa a estar cubierta, se resta uno a todas las columnas que la cubren. Como cada fila se cubre una sola vez, el coste total de todas las actualizaciones es $O(\mathrm{nnz})$:
+La pieza clave es mantener actualizado, para cada columna, cuántas filas sin cubrir cubriría, $\lvert S_j\cap M\rvert$. Recalcularlo en cada iteración costaría $O(\mathrm{nnz})$. En su lugar se guarda un contador y, cuando una fila pasa a estar cubierta, se resta uno a todas las columnas que la cubren. Como cada fila se cubre una sola vez, el coste total de todas las actualizaciones es $O(\mathrm{nnz})$:
 
 <div class="code-file">scp_heuristicos.c (con comentarios añadidos)</div>
 

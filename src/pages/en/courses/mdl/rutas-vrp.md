@@ -11,7 +11,7 @@ Results
 
 - Optimal cost $z^* = 30$ hundred euros (**€3,000**): 26 for travel and 4 for fixed costs.
 - Vehicle 1: $1\to3\to6\to5\to1$. Vehicle 3: $1\to4\to2\to1$. Vehicle 2 is not used.
-- Every time window and capacity is respected; vehicle 3 waits one hour for customer 4 to open.
+- Every time window and capacity is respected. Vehicle 3 waits one hour for customer 4 to open.
 
 </div>
 
@@ -37,9 +37,9 @@ Travel costs $c_{ij}$ are symmetric and travel times are $t_{ij} = c_{ij}/2$ hou
 
 $N_0=\{1,\dots,6\}$ are the nodes, $N=\{2,\dots,6\}$ the customers, $N_p=\{2,5\}$ the pickup customers, $N_d=\{3,4,6\}$ the delivery customers and $V=\{1,2,3\}$ the vehicles. The change in load when visiting $i$ is $l_i=p_i$ for a pickup and $l_i=-p_i$ for a delivery. The variables are:
 
-- $x_{ijk}\in\{0,1\}$: vehicle $k$ goes directly from $i$ to $j$;
-- $L_i^k\ge0$: load of $k$ right after visiting $i$ ($L_1^k$ is the departure load);
-- $T_i^k\ge0$: time at which $k$ starts serving $i$;
+- $x_{ijk}\in\{0,1\}$: vehicle $k$ goes directly from $i$ to $j$.
+- $L_i^k\ge0$: load of $k$ right after visiting $i$ ($L_1^k$ is the departure load).
+- $T_i^k\ge0$: time at which $k$ starts serving $i$.
 - $u_i$: Miller-Tucker-Zemlin variables for subtour elimination.
 
 ### Model
@@ -106,7 +106,7 @@ With `optCR = 0` the solver does not stop until it has proven optimality. After 
 
 <figure class="figura">
 <svg viewBox="0 0 720 420" role="img" aria-labelledby="vrp-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
-<title id="vrp-titulo">Optimal routes: vehicle 1 visits 1, 3, 6, 5 and returns; vehicle 3 visits 1, 4, 2 and returns</title>
+<title id="vrp-titulo">Optimal routes: vehicle 1 visits 1, 3, 6, 5 and returns, and vehicle 3 visits 1, 4, 2 and returns</title>
 <defs>
 <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ec5e8"/></marker>
 <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2d06b"/></marker>
@@ -176,4 +176,4 @@ Vehicle 1 leaves full (5 hl, exactly its capacity) and empties its load at custo
 
 ## Conclusions
 
-The model combines the typical pieces of a real routing problem (capacity, time windows, a heterogeneous fleet, fixed costs), and all of them are linearized with well-chosen constants. With five customers the solver finds and certifies the optimum right away; on large instances, the weakness of the MTZ constraints and of the $M$ constants would call for a stronger formulation or for heuristic methods like those of [Advanced Optimization Techniques](/en/courses/tao).
+The model combines the typical pieces of a real routing problem (capacity, time windows, a heterogeneous fleet, fixed costs), and all of them are linearized with well-chosen constants. With five customers the solver finds and certifies the optimum right away. On large instances, the weakness of the MTZ constraints and of the $M$ constants would call for a stronger formulation or for heuristic methods like those of [Advanced Optimization Techniques](/en/courses/tao).

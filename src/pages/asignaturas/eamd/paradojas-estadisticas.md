@@ -10,7 +10,7 @@ datos: cuarteto de Anscombe, 200 casos para la paradoja de Simpson y 501 registr
 Resultados
 
 - Anscombe: los cuatro conjuntos tienen la misma media, varianza, correlación (0.816) y recta $Y=3+0.5X$, y solo en uno la recta es un buen resumen.
-- Simpson: A gana en global por 45 puntos, pero **B es mejor en los dos estratos**; la descomposición de Kitagawa atribuye +53.4 puntos a la mezcla de casos y −8.4 al rendimiento propio de A.
+- Simpson: A gana en global por 45 puntos, pero **B es mejor en los dos estratos**. La descomposición de Kitagawa atribuye +53.4 puntos a la mezcla de casos y −8.4 al rendimiento propio de A.
 - Datos contaminados: tres probables errores de coma decimal hacen caer el $R^2$ de **0.72 a 0.06**. Marcados y no borrados, la regresión se recupera.
 
 </div>
@@ -49,7 +49,7 @@ con $\bar w_k$ y $\bar p_k$ las medias de A y B en el estrato $k$. La **estandar
 
 ### Ausencias y valores robustos
 
-Que falte un dato no es inocuo si la probabilidad de que falte depende de los datos. Si la ausencia depende de una variable observada (MAR), la media de los casos completos está sesgada y hay que imputar con un modelo; si depende del propio valor ausente (MNAR), ni eso basta. Para detectar atípicos se usa un $z$ **robusto**, $(x-\mathrm{mediana})/\mathrm{MAD}$, porque un solo valor extremo puede duplicar la desviación típica y esconderse a sí mismo y a los demás (enmascaramiento).
+Que falte un dato no es inocuo si la probabilidad de que falte depende de los datos. Si la ausencia depende de una variable observada (MAR), la media de los casos completos está sesgada y hay que imputar con un modelo. Si depende del propio valor ausente (MNAR), ni eso basta. Para detectar atípicos se usa un $z$ **robusto**, $(x-\mathrm{mediana})/\mathrm{MAD}$, porque un solo valor extremo puede duplicar la desviación típica y esconderse a sí mismo y a los demás (enmascaramiento).
 
 ## Implementación
 
@@ -91,7 +91,7 @@ En el conjunto II la relación es curva: con un término cuadrático el $R^2$ pa
 <figcaption>Diagrama de Baker-Kramer: la tasa global de cada algoritmo se mueve sobre una recta según la proporción de casos difíciles. La recta de B está siempre por encima, pero A recibe un 10 % de casos difíciles y B un 80 %.</figcaption>
 </figure>
 
-A recibió un 90 % de casos fáciles y B un 80 % de difíciles. Sin ajustar, la razón de odds de A frente a B es 7.8; ajustada por Mantel-Haenszel es 0.42, es decir, A es peor. Con estos tamaños (solo 10 casos difíciles de A y 20 fáciles de B), la ventaja ajustada de B no es significativa ($p=0.40$): la conclusión honesta es que la superioridad de A es un artefacto, no que B sea claramente mejor.
+A recibió un 90 % de casos fáciles y B un 80 % de difíciles. Sin ajustar, la razón de odds de A frente a B es 7.8. Ajustada por Mantel-Haenszel es 0.42, es decir, A es peor. Con estos tamaños (solo 10 casos difíciles de A y 20 fáciles de B), la ventaja ajustada de B no es significativa ($p=0.40$): la conclusión honesta es que la superioridad de A es un artefacto, no que B sea claramente mejor.
 
 ### Datos contaminados
 
@@ -112,7 +112,7 @@ A recibió un 90 % de casos fáciles y B un 80 % de difíciles. Sin ajustar, l
 | $X_3$ | 0.34 | **0.70** | 0.56 |
 | $R^2$ | 0.06 | **0.72** | |
 
-Uno de los errores tiene una distancia de Cook de 5.7; sin ellos, la mayor es 0.035. Huber resiste el atípico en $Y$ pero no los errores en $X$, que tienen mucho apalancamiento. El modelo limpio cumple los supuestos (residuos normales, homocedasticidad, factores de inflación de la varianza menores que 1.5) y deja un efecto de supresión interesante: la correlación marginal entre $X_2$ e $Y$ es casi nula ($-0.10$), pero la parcial dado $X_1$ es $-0.64$.
+Uno de los errores tiene una distancia de Cook de 5.7. Sin ellos, la mayor es 0.035. Huber resiste el atípico en $Y$ pero no los errores en $X$, que tienen mucho apalancamiento. El modelo limpio cumple los supuestos (residuos normales, homocedasticidad, factores de inflación de la varianza menores que 1.5) y deja un efecto de supresión interesante: la correlación marginal entre $X_2$ e $Y$ es casi nula ($-0.10$), pero la parcial dado $X_1$ es $-0.64$.
 
 ## Conclusiones
 

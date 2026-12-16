@@ -9,7 +9,7 @@ datos: 3 almacenes posibles, 2 clientes, demanda total de 8 000 unidades al mes
 
 Resultados
 
-- Construir los **almacenes 1 y 3**; el 2 no compensa.
+- Construir los **almacenes 1 y 3**. El 2 no compensa.
 - Coste mínimo $z^* = 15\,000 + 15\,500 = $ **30 500 u.m. al mes** (costes fijos más transporte).
 - Solver de Excel y GAMS (con SCIP) dan la misma solución, con brecha de optimalidad nula.
 
@@ -51,7 +51,7 @@ Es un problema entero mixto con 6 variables continuas, 3 binarias y 5 restriccio
 
 ## Implementación
 
-**En Solver de Excel**, los datos, las variables, las restricciones y el objetivo están en bloques separados de la hoja; los costes se calculan con `SUMAPRODUCTO` y las $y_i$ se declaran binarias. Se resuelve con *Simplex LP*, y hay dos detalles importantes: desactivar la opción de ignorar las restricciones enteras y poner la tolerancia de optimalidad entera al 0 %.
+**En Solver de Excel**, los datos, las variables, las restricciones y el objetivo están en bloques separados de la hoja. Los costes se calculan con `SUMAPRODUCTO` y las $y_i$ se declaran binarias. Se resuelve con *Simplex LP*, y hay dos detalles importantes: desactivar la opción de ignorar las restricciones enteras y poner la tolerancia de optimalidad entera al 0 %.
 
 **En GAMS** el modelo se escribe casi como en el papel:
 
@@ -98,7 +98,7 @@ El resolvedor (SCIP) demuestra la optimalidad en el nodo raíz.
 
 <figure class="figura">
 <svg viewBox="0 0 640 300" role="img" aria-labelledby="alm-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
-<title id="alm-titulo">Envíos óptimos: el almacén 1 envía 3000 unidades al cliente 1 y 1000 al cliente 2; el almacén 3 envía 4000 al cliente 2; el almacén 2 no se construye</title>
+<title id="alm-titulo">Envíos óptimos: el almacén 1 envía 3000 unidades al cliente 1 y 1000 al cliente 2, el almacén 3 envía 4000 al cliente 2 y el almacén 2 no se construye</title>
 <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#8a968e">
 <text x="40" y="28">almacenes</text>
 <text x="470" y="28">clientes</text>
