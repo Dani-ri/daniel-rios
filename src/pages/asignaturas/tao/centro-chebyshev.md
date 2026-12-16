@@ -9,7 +9,7 @@ datos: dos polígonos del enunciado, uno con diez lados y otro dado por sus cuat
 
 Resultados
 
-- Caso 1 (decágono): centro $x_c = (0.1264613692537131,\ -0.0537308952838071)$, radio $r^* = 1.8296980961251919$. El círculo toca los lados 3, 7 y 10.
+- Caso 1 (decágono): centro $x_c = (0.1264613692537131,$ $-0.0537308952838071)$, radio $r^* = 1.8296980961251919$. El círculo toca los lados 3, 7 y 10.
 - Caso 2 (cuadrilátero): $r^* = \dfrac{650}{50+13\sqrt{17}+\sqrt{173}} = 5.5672935244016531$, en forma exacta.
 - Tres métodos independientes coinciden con la solución de referencia con un error menor que $2\cdot10^{-15}$.
 

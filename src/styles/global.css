@@ -276,7 +276,8 @@ img {
 }
 .site-footer ul {
   display: flex;
-  gap: 1.4rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -289,6 +290,7 @@ img {
 .prose {
   max-width: var(--measure);
   counter-reset: seccion;
+  overflow-wrap: break-word;
 }
 .prose > * + * {
   margin-top: 0;
@@ -364,6 +366,41 @@ img {
 .katex-display > .katex {
   font-size: 1.12em;
 }
+/* Fórmula partida en varias líneas porque no cabe (src/scripts/encajar.ts) */
+.katex-display.partida > .katex {
+  white-space: normal;
+}
+.katex-display.partida > .katex > .katex-html {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 1.1em;
+  row-gap: 0.45em;
+}
+.katex-display.partida .sep {
+  display: none;
+}
+.katex-display.partida .grupo {
+  white-space: nowrap;
+  min-width: 0;
+}
+.katex-display.partida .grupo.abre {
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.9;
+}
+.katex-display.partida .grupo.abre > .sub,
+.katex-display.partida .sub.abre > .trozo {
+  display: inline-block;
+  white-space: nowrap;
+}
+.katex-display.partida .grupo.abre > .sub.abre,
+.katex-display.partida .sub.abre > .trozo.abre {
+  display: inline;
+  white-space: normal;
+}
 
 /* Código */
 code {
@@ -391,6 +428,8 @@ pre {
 }
 .code-file {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--chalk-3);
@@ -586,6 +625,21 @@ pre {
   body {
     font-size: 1rem;
   }
+  /* Tablas y código más compactos para que quepan en el móvil */
+  .prose table {
+    font-size: 0.8rem;
+  }
+  .prose thead th {
+    white-space: normal;
+    padding-right: 0.5rem;
+  }
+  .prose td {
+    padding-right: 0.5rem;
+  }
+  pre {
+    font-size: 0.76rem;
+    padding: 0.9rem 1rem;
+  }
   .prose h2 {
     font-size: 1.55rem;
   }
@@ -594,6 +648,12 @@ pre {
   }
   .topbar nav .opcional {
     display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .wrap {
+    padding: 0 1.1rem;
   }
 }
 

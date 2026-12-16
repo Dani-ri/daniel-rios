@@ -50,18 +50,14 @@ $$
 
 subject to
 
-$$
-\begin{aligned}
-&\textstyle\sum_{k}\sum_{j\ne i}x_{ijk}=1 && \forall i\in N &&\text{each customer, once}\\
-&\textstyle\sum_{j\in N}x_{1jk}\le1 && \forall k &&\text{each vehicle leaves at most once}\\
-&\textstyle\sum_{i}x_{ijk}=\sum_{i}x_{jik} && \forall j,k &&\text{flow conservation}\\
-&\textstyle L_1^k=\sum_{i\in N_d}p_i\sum_{j}x_{ijk} && \forall k &&\text{leaves with all its deliveries}\\
-&|L_i^k+l_j-L_j^k|\le q_k(1-x_{ijk}) && \forall k,\ j\in N &&\text{load evolution}\\
-&T_i^k+t_{ij}-T_j^k\le M_{ij}(1-x_{ijk}) && \forall k,\ j\in N &&\text{times}\\
-&u_i-u_j+(n+1)\textstyle\sum_k x_{ijk}\le n && \forall i\ne j\in N &&\text{no subtours}\\
-&\alpha_i\le T_i^k\le\beta_i,\quad 0\le L_i^k\le q_k && &&\text{windows and capacity}
-\end{aligned}
-$$
+- each customer, once: $\sum_{k}\sum_{j\ne i}x_{ijk}=1$ for all $i\in N$,
+- each vehicle leaves at most once: $\sum_{j\in N}x_{1jk}\le1$ for all $k$,
+- flow conservation: $\sum_{i}x_{ijk}=\sum_{i}x_{jik}$ for all $j$ and $k$,
+- leaves with all its deliveries: $L_1^k=\sum_{i\in N_d}p_i\sum_{j}x_{ijk}$ for all $k$,
+- load evolution: $|L_i^k+l_j-L_j^k|\le q_k(1-x_{ijk})$ for all $k$ and $j\in N$,
+- times: $T_i^k+t_{ij}-T_j^k\le M_{ij}(1-x_{ijk})$ for all $k$ and $j\in N$,
+- no subtours: $u_i-u_j+(n+1)\sum_k x_{ijk}\le n$ for all $i\ne j\in N$,
+- windows and capacity: $\alpha_i\le T_i^k\le\beta_i$ and $0\le L_i^k\le q_k$.
 
 <div class="caja teorema">
 

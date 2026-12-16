@@ -103,13 +103,13 @@ which I solve with second-order finite differences on non-uniform grids (more po
 $$
 V(t_i^-,s,v,m) =
 \begin{cases}
-N\big(1 + c(1+m)\big), & s\ge S_0 \ \text{(called, from year one)},\\
+N\big(1 + c(1+m)\big), & s\ge S_0 \ \text{(called)},\\
 cN(1+m) + V(t_i^+,s,v,0), & 0.7S_0\le s< S_0 \ \text{(coupon paid)},\\
 V(t_i^+,s,v,m+1), & s<0.7S_0 \ \text{(coupon missed)}.
 \end{cases}
 $$
 
-The discontinuities are smoothed by averaging the condition over each grid cell and taking two implicit-Euler half steps after each date (Rannacher smoothing).
+The first case only applies from the first year on. The discontinuities are smoothed by averaging the condition over each grid cell and taking two implicit-Euler half steps after each date (Rannacher smoothing).
 
 ### Hedging: the minimum-variance delta
 

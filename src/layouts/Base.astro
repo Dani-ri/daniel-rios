@@ -123,6 +123,11 @@ const altAbs = absoluta(alt);
     </footer>
 
     <script>
+      import { vigilar } from '../scripts/encajar';
+
+      // Las fórmulas y tablas grandes se parten o se reducen para que quepan en el móvil.
+      vigilar();
+
       // Al cambiar de idioma se recuerda la elección para las próximas visitas.
       document.querySelectorAll<HTMLAnchorElement>('a[data-idioma]').forEach((a) => {
         a.addEventListener('click', () => {

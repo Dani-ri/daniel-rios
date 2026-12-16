@@ -9,7 +9,7 @@ datos: two polygons from the assignment, one with ten sides and one given by its
 
 Results
 
-- Case 1 (decagon): center $x_c = (0.1264613692537131,\ -0.0537308952838071)$, radius $r^* = 1.8296980961251919$. The circle touches sides 3, 7 and 10.
+- Case 1 (decagon): center $x_c = (0.1264613692537131,$ $-0.0537308952838071)$, radius $r^* = 1.8296980961251919$. The circle touches sides 3, 7 and 10.
 - Case 2 (quadrilateral): $r^* = \dfrac{650}{50+13\sqrt{17}+\sqrt{173}} = 5.5672935244016531$, in closed form.
 - Three independent methods match the reference solution with an error below $2\cdot10^{-15}$.
 

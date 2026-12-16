@@ -103,13 +103,13 @@ que resuelvo con diferencias finitas de segundo orden en mallas no uniformes (m�
 $$
 V(t_i^-,s,v,m) =
 \begin{cases}
-N\big(1 + c(1+m)\big), & s\ge S_0 \ \text{(amortiza, desde el primer año)},\\
+N\big(1 + c(1+m)\big), & s\ge S_0 \ \text{(amortiza)},\\
 cN(1+m) + V(t_i^+,s,v,0), & 0.7S_0\le s< S_0 \ \text{(cobra)},\\
 V(t_i^+,s,v,m+1), & s<0.7S_0 \ \text{(pierde el cupón)}.
 \end{cases}
 $$
 
-Las discontinuidades se suavizan promediando la condición en cada celda de la malla y dando dos medios pasos de Euler implícito tras cada fecha (suavizado de Rannacher).
+El primer caso solo se aplica a partir del primer año. Las discontinuidades se suavizan promediando la condición en cada celda de la malla y dando dos medios pasos de Euler implícito tras cada fecha (suavizado de Rannacher).
 
 ### Cobertura: la delta de mínima varianza
 

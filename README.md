@@ -24,6 +24,7 @@ src/
 │   ├── Principales.astro   filas grandes de los proyectos principales
 │   ├── IndiceMaster.astro  trabajos del máster agrupados por asignatura
 │   └── ChalkBoard.astro    fondo: árbol generador mínimo (Prim) de puntos en movimiento
+├── scripts/encajar.ts      en el móvil, parte o reduce las fórmulas y tablas que no caben
 ├── styles/global.css       estilo común (pizarra, Computer Modern, colores)
 └── pages/
     ├── index.astro, proyectos/, asignaturas/<curso>/          español

@@ -104,8 +104,9 @@ because a handful of months, 3 to 6 standard deviations away, contaminate every 
 
 $$
 \begin{aligned}
-\log y_t={}&\beta_1\mathrm{LAB}_t+\beta_2\mathrm{BIS}_t+\omega_1\mathrm{AO}^{2010:12}_t+\omega_2\mathrm{AO}^{2011:1}_t
-+\omega_3\mathrm{AO}^{2020:11}_t+\omega_4E_t+\omega_5\mathrm{AO}^{2021:2}_t+N_t,\\
+\log y_t={}&\beta_1\mathrm{LAB}_t+\beta_2\mathrm{BIS}_t+\omega_1\mathrm{AO}^{2010:12}_t\\
+&+\omega_2\mathrm{AO}^{2011:1}_t+\omega_3\mathrm{AO}^{2020:11}_t+\omega_4E_t\\
+&+\omega_5\mathrm{AO}^{2021:2}_t+N_t,\\
 \nabla\nabla_{12}N_t={}&(1-\theta_1B)(1-\Theta_1B^{12})\,a_t .
 \end{aligned}
 $$

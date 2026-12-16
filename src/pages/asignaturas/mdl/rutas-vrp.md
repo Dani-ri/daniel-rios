@@ -50,18 +50,14 @@ $$
 
 sujeto a
 
-$$
-\begin{aligned}
-&\textstyle\sum_{k}\sum_{j\ne i}x_{ijk}=1 && \forall i\in N &&\text{cada cliente, una vez}\\
-&\textstyle\sum_{j\in N}x_{1jk}\le1 && \forall k &&\text{cada vehículo sale como mucho una vez}\\
-&\textstyle\sum_{i}x_{ijk}=\sum_{i}x_{jik} && \forall j,k &&\text{conservación del flujo}\\
-&\textstyle L_1^k=\sum_{i\in N_d}p_i\sum_{j}x_{ijk} && \forall k &&\text{sale con todas sus entregas}\\
-&|L_i^k+l_j-L_j^k|\le q_k(1-x_{ijk}) && \forall k,\ j\in N &&\text{evolución de la carga}\\
-&T_i^k+t_{ij}-T_j^k\le M_{ij}(1-x_{ijk}) && \forall k,\ j\in N &&\text{tiempos}\\
-&u_i-u_j+(n+1)\textstyle\sum_k x_{ijk}\le n && \forall i\ne j\in N &&\text{sin subciclos}\\
-&\alpha_i\le T_i^k\le\beta_i,\quad 0\le L_i^k\le q_k && &&\text{ventanas y capacidad}
-\end{aligned}
-$$
+- cada cliente, una vez: $\sum_{k}\sum_{j\ne i}x_{ijk}=1$ para todo $i\in N$,
+- cada vehículo sale como mucho una vez: $\sum_{j\in N}x_{1jk}\le1$ para todo $k$,
+- conservación del flujo: $\sum_{i}x_{ijk}=\sum_{i}x_{jik}$ para todo $j$ y $k$,
+- sale con todas sus entregas: $L_1^k=\sum_{i\in N_d}p_i\sum_{j}x_{ijk}$ para todo $k$,
+- evolución de la carga: $|L_i^k+l_j-L_j^k|\le q_k(1-x_{ijk})$ para todo $k$ y $j\in N$,
+- tiempos: $T_i^k+t_{ij}-T_j^k\le M_{ij}(1-x_{ijk})$ para todo $k$ y $j\in N$,
+- sin subciclos: $u_i-u_j+(n+1)\sum_k x_{ijk}\le n$ para todo $i\ne j\in N$,
+- ventanas y capacidad: $\alpha_i\le T_i^k\le\beta_i$ y $0\le L_i^k\le q_k$.
 
 <div class="caja teorema">
 
