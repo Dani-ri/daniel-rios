@@ -18,13 +18,22 @@ Results on SCP18, 10 seeds and 150 s of CPU
 
 ## The problem
 
-It is the same **set covering problem** as in [assignment 1](/en/projects/scp-heuristicos): choose minimum-cost columns that cover all 500 rows,
+It is the same **set covering problem** as in [assignment 1](/en/courses/tao/scp-heuristicos/): choose minimum-cost columns that cover all 500 rows,
 
 $$
 \min \sum_{j=1}^{n} c_j x_j \quad\text{s.t.}\quad \sum_{j=1}^{n} a_{ij}x_j \geq 1,\ \ i=1,\dots,m, \qquad x_j\in\{0,1\}.
 $$
 
 There, the best greedy algorithm landed 7.37% above the optimum, and the greedy solutions had many small columns while the optimum has 50 large ones. Metaheuristics try to escape that kind of solution by balancing **intensification** (digging deeper around good solutions) and **diversification** (exploring other regions).
+
+The reference instance, **SCP18**, has 500 rows and 10,000 columns: a density of 1.5% (75,221 ones), between 120 and 188 columns covering each row, about 7.5 rows per column and real costs between 0.018 and 20.72. Its exact optimum, computed with the HiGHS integer solver, is **379.7808, with 50 columns**. The problem is NP-hard: with 10,000 binary variables there is no guarantee of solving it in reasonable time, and that is where metaheuristics come in.
+
+The project had four phases:
+
+1. **Starting point**: a greedy constructive algorithm and a local search, which are the basis of every method.
+2. **Metaheuristics**: GRASP, tabu search (in two variants) and variable neighborhood search (VNS).
+3. **Tuning** of each one's parameters, with 60 s of CPU and 10 seeds per configuration.
+4. **Final comparison** with 150 s of CPU and 10 seeds, on SCP18 and on five other instances of the same size.
 
 ## Mathematics
 
@@ -44,6 +53,30 @@ $$
 $$
 
 where $\rho$ removes redundant columns and $\gamma$ repairs with the greedy rule. $\mathcal N_1$ adds a column and removes the ones that become unnecessary (swapping several for one); $\mathcal N_2$ removes one and repairs (swapping one for several).
+
+### The starting point
+
+The constructive heuristic **G2v+R** adds at each step the column with the largest $v_k=\omega_k/c_k$ (new rows covered per unit of cost) and removes the redundant ones at the end. Starting from its solution, the local search explores the neighborhoods until none improves, with first improvement (FI) or best improvement (BI), and the VND chains them:
+
+| Variant | $z$ | Columns |
+|---|---:|---:|
+| G2v+R, no local search | 407.7816 | 177 |
+| $\mathcal N_1$, BI | 398.7410 | 148 |
+| $\mathcal N_2$, BI | 403.2884 | 169 |
+| VND $\mathcal N_2\to\mathcal N_1$, FI | 400.1734 | 143 |
+| **VND $\mathcal N_2\to\mathcal N_1$, BI** | **397.5325** | **140** |
+
+In 0.027 s of CPU the local search lowers the cost by 2.51% and removes 37 columns, leaving the solution 4.67% above the optimum. Every metaheuristic starts from here, and the question is how much further the cost can go down.
+
+### GRASP
+
+GRASP (my teammate's part) repeats two phases until time runs out: a **randomized** greedy construction and the local search. Instead of always adding the best column, it picks at random from a restricted candidate list (RCL), defined by value or by cardinality:
+
+$$
+\mathrm{RCL}_\alpha=\{\,j:\ v_j\ \ge\ v_{\max}-\alpha\,(v_{\max}-v_{\min})\,\},\qquad \mathrm{RCL}_p=\{\text{the }p\text{ columns with the largest }v_j\}.
+$$
+
+With $\alpha=0$ it would be the pure greedy algorithm and with $\alpha=1$, a random choice. Two extensions were tested. **Reactive GRASP** picks $\alpha$ from a set $A$ with probabilities updated every 50 iterations, $p_i=q_i/\sum_k q_k$ with $q_i=z^*/A_i$, where $A_i$ is the mean cost obtained with $\alpha_i$. **Path relinking** keeps an elite set of up to $E$ solutions at least $d_{\min}$ columns apart, with the distance $d(S,T)=|S\,\triangle\,T|$, and at each iteration walks the path from the new solution to an elite one, in case some intermediate solution beats both.
 
 ### Tabu search
 
@@ -132,6 +165,38 @@ For a fair comparison, every method stops on **CPU time**, uses the same 10 seed
 | Penalty $\theta$ | | 50 ($P\approx40$) | |
 | Local search | | VND every 1000 iterations | VND $\mathcal N_1\to\mathcal N_2$, best improvement |
 
+## Tuning
+
+Each parameter was tuned in phases, one after another, with 60 s of CPU and the same 10 seeds. The figures show the mean best $z$ at each instant; the dotted line is the starting local search.
+
+**GRASP.** With the value-based RCL, $\alpha=0.01$ wins (395.15 at 60 s): with $\alpha=0.2$, not even 60 s are enough to reach what $\alpha=0.01$ achieves early on. The reactive version does not beat a fixed $\alpha$ (395.22 against 395.13). Path relinking does help: all nine combinations of $E\in\{2,5,10\}$ and $d_{\min}\in\{4,8,12\}$ improve on GRASP without it, and the best one, $E=2$ and $d_{\min}=12$, reaches 392.67 (0.62% lower).
+
+<figure class="figura">
+<img src="/img/scp-metaheuristicas/grasp_calibracion_rcl.png" alt="Tuning of the GRASP restricted candidate list, by value and by cardinality" loading="lazy">
+<figcaption>GRASP: restricted candidate list by value (left) and by cardinality (right).</figcaption>
+</figure>
+
+**Tabu search F.** Tabu tenures $t\in[30,80]$ and $t\in[50,150]$ tie (393.79 and 393.97, each wins on 5 of the 10 seeds); with $[10,30]$ the search falls back onto the same plateau (396.55) and with $[100,250]$ almost everything is forbidden (397.13). Long-term memory with $\lambda=0.1$ beats no memory on 7 of 10 seeds (393.39 against 393.79); with $\lambda=2$ it is worse on 9 of 10.
+
+<figure class="figura">
+<img src="/img/scp-metaheuristicas/tabu_F_calibracion.png" alt="Tuning of tabu search F: tabu tenure and long-term memory" loading="lazy">
+<figcaption>Tabu F: tabu tenure (F1) and long-term memory (F2).</figcaption>
+</figure>
+
+**Tabu search P.** Here the decisive parameter is the penalty: with $\theta=50$ the mean reaches 384.81 and with $\theta=20$, 385.76, while with $\theta=3$, 5 or 8 it never goes below 395.9. This is the experimental confirmation of the argument in the mathematics section: only with a high penalty does the rule prioritize covering many rows. Tenure $[30,80]$ beats every alternative on all 10 seeds. For intensification, memory with $\lambda=0.5$ gives 384.78 and a window $W=5000$, 384.92, with about 4.8 million iterations in 60 s. To be honest, the advantage of $\lambda=0.5$ over the base configuration is of the same order as the variation of the base configuration itself when rerun (from 384.81 to 385.55).
+
+<figure class="figura">
+<img src="/img/scp-metaheuristicas/tabu_P_calibracion.png" alt="Tuning of tabu search P: penalty, tabu tenure and intensification" loading="lazy">
+<figcaption>Tabu P: penalty (P1), tabu tenure (P2) and intensification (P3). The penalty clearly separates two regimes.</figcaption>
+</figure>
+
+**VNS.** $k_{\max}=5$ wins (391.71), around 4% of a 125-column solution: with 3 the perturbation falls back to nearby optima and with 30 it destroys the structure. As the inner local search, VND $\mathcal N_1\to\mathcal N_2$ with best improvement gives 390.97; using only $\mathcal N_1$ runs 35% more iterations, but it does not pay off.
+
+<figure class="figura">
+<img src="/img/scp-metaheuristicas/vns_calibracion.png" alt="Tuning of VNS: perturbation size and inner local search" loading="lazy">
+<figcaption>VNS: maximum perturbation size (V1) and inner local search (V2).</figcaption>
+</figure>
+
 ## Results
 
 | Method | Best $z$ | Mean $z$ | Std. dev. | Mean gap | Columns |
@@ -160,7 +225,12 @@ The explanation lies in the **structure** of the solutions. The optimum has 50 c
 <figcaption>Cost against the average number of rows covered per column. Tabu P is the only method that moves toward the structure of the optimum.</figcaption>
 </figure>
 
-On five other instances of the same type, the ranking holds on every one:
+On five other instances of the same type the ranking holds on every one, and so does the structural explanation: over the 50 runs on the new instances, tabu P uses between 54 and 90 columns covering 9.2 to 16.4 rows on average, while the other three use columns covering 5.9 to 7.3 rows. Its gap to the optimum follows its structure: it is smallest on SCP05 (13.6 rows per column) and largest on SCP23 (10.8).
+
+<figure class="figura">
+<img src="/img/scp-metaheuristicas/otros_datos_distancia.png" alt="Gap to the optimum of each method on the six instances" loading="lazy">
+<figcaption>Gap to the optimum on the six instances, with 150 s of CPU and 10 seeds on each.</figcaption>
+</figure>
 
 | Instance | Optimum | Tabu F | Tabu P | VNS | GRASP | Local search |
 |---|---:|---:|---:|---:|---:|---:|

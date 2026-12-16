@@ -4,7 +4,6 @@ slug: tfg-srgan
 resumen: En el trabajo de fin de grado estudié las matemáticas que hay detrás de las redes neuronales y de las redes generativas antagónicas (GANs), y las usé para entrenar una SRGAN, una red que recibe una foto pequeña y devuelve otra con cuatro veces más resolución en cada dirección. Son dieciséis veces más píxeles, y el objetivo es que el resultado parezca una fotografía real y no una ampliación borrosa.
 datos: DIV2K, 800 imágenes de entrenamiento en alta resolución
 tutores: Hristo Inouzhe Valdés y José Luis Torrecilla Noguerales
-pdf: /docs/TFG_Daniel_Rios_Palencia.pdf
 ---
 
 <div class="resultados">
@@ -31,7 +30,14 @@ El problema es que el ECM premia **promediar** todas las soluciones posibles, y 
 
 ## Matemáticas
 
-La memoria construye la teoría desde el principio: qué significa aprender, cómo es una red neuronal, cómo se entrena y por qué una GAN debería funcionar.
+La memoria construye la teoría desde el principio: qué significa aprender, cómo es una red neuronal, cómo se entrena y por qué una GAN debería funcionar. Tiene tres capítulos y tres apéndices:
+
+| Parte | Contenido |
+|---|---|
+| Capítulo 1, redes neuronales | aprendizaje supervisado como minimización del riesgo empírico, perceptrón multicapa, funciones de activación, descenso de gradiente estocástico, teorema de aproximación universal y redes convolucionales |
+| Capítulo 2, GANs | el juego minimax, el algoritmo de entrenamiento, el discriminador óptimo y su unicidad, las divergencias de Kullback-Leibler y Jensen-Shannon y el teorema del óptimo global |
+| Capítulo 3, experimento | arquitectura de la SRGAN, funciones de pérdida, entrenamiento y resultados |
+| Apéndices | el algoritmo de retropropagación, las demostraciones de las proposiciones del capítulo 2 y más resultados |
 
 ### Por qué una red neuronal puede aprender casi cualquier cosa
 
@@ -79,6 +85,27 @@ y como la divergencia de Jensen-Shannon es no negativa y solo se anula cuando la
 
 </div>
 
+### Cómo se entrena una GAN
+
+La distribución $P$ de los datos no se conoce, así que las esperanzas de $V(D,G)$ se aproximan con medias sobre minilotes. Con eso, el entrenamiento alterna pasos de los dos jugadores:
+
+<div class="caja">
+
+**Algoritmo 1 (Goodfellow et al., 2014).** En cada iteración del entrenamiento:
+
+1. Durante $k$ pasos, tomar $m$ muestras de ruido $z^{(i)}\sim\gamma$ y $m$ datos reales $x^{(i)}$, y actualizar el discriminador **ascendiendo** su gradiente estocástico
+   $$
+   \nabla_{\theta_D}\frac1m\sum_{i=1}^m\Big[\log D\big(x^{(i)}\big)+\log\Big(1-D\big(G(z^{(i)})\big)\Big)\Big].
+   $$
+2. Tomar otras $m$ muestras de ruido y actualizar el generador **descendiendo**
+   $$
+   \nabla_{\theta_G}\frac1m\sum_{i=1}^m\log\Big(1-D\big(G(z^{(i)})\big)\Big).
+   $$
+
+</div>
+
+Es decir: se entrena el discriminador con el generador fijo y después se mueve el generador contra ese discriminador. Hay un detalle práctico importante. Al principio el discriminador rechaza con facilidad las muestras generadas y el término $\log(1-D(G(z)))$ se **satura**: su gradiente es casi nulo y el generador no aprende. Por eso, en la práctica, el generador maximiza $\mathbb E_{Z\sim\gamma}[\log D(G(Z))]$ en lugar de minimizar $\mathbb E_{Z\sim\gamma}[\log(1-D(G(Z)))]$. No cambia los resultados teóricos, pero da gradientes útiles desde el primer momento, y es la forma que tiene la pérdida adversativa de la SRGAN.
+
 ### La SRGAN
 
 En superresolución el generador no recibe ruido sino la imagen LR, y devuelve $I^{SR}=G(I^{LR})$ con dimensiones $rW\times rH\times C$.
@@ -95,13 +122,69 @@ $$
 L_G=\underbrace{L_{\mathrm{ECM}}(I^{SR},I^{HR})}_{\text{contenido}}+2\cdot10^{-6}\,\underbrace{L_{\phi_{k,l}}(I^{SR},I^{HR})}_{\text{características VGG}}+10^{-3}\,\underbrace{\Big(-\tfrac1N\textstyle\sum_i\log D\big(G(I^{LR}_i)\big)\Big)}_{\text{adversativa}} .
 $$
 
-El término VGG compara lo que "ve" una red de clasificación (bordes, texturas, formas) en lugar de los píxeles, y el adversativo empuja las imágenes hacia la variedad de las fotos reales.
+El término VGG compara lo que "ve" una red de clasificación (bordes, texturas, formas) en lugar de los píxeles, y el adversativo empuja las imágenes hacia la variedad de las fotos reales. Si $\phi_{k,l}$ es el mapa de características de la capa $l$ del bloque $k$ de la VGG19, con $c_{k,l}$ canales de tamaño $W_{k,l}\times H_{k,l}$,
+
+$$
+L_{\phi_{k,l}}(I^{SR},I^{HR})=\frac{1}{c_{k,l}\,N\,W_{k,l}H_{k,l}}\sum_{i=1}^{N}\sum_{j=1}^{c_{k,l}}\sum_{y=1}^{H_{k,l}}\sum_{x=1}^{W_{k,l}}\Big(\phi_{k,l}(I^{SR}_i)^{(j)}_{x,y}-\phi_{k,l}(I^{HR}_i)^{(j)}_{x,y}\Big)^2 .
+$$
+
+El discriminador, en cambio, se entrena con la entropía cruzada binaria de siempre: reconocer como reales las fotos en alta resolución y como falsas las generadas,
+
+$$
+L_D=-\mathbb E_{I^{HR}}\big[\log D(I^{HR})\big]-\mathbb E_{I^{LR}}\Big[\log\Big(1-D\big(G(I^{LR})\big)\Big)\Big].
+$$
 
 ## Implementación
 
-El experimento está programado en **Python**, con código tomado y adaptado del repositorio [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN). La pérdida del generador es una traducción directa de la fórmula anterior:
+No hay un repositorio propio del TFG. El código del experimento parte del repositorio público [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN), una implementación en **Python** de la SRGAN, que tomé y adapté para entrenar con DIV2K en un servidor externo. Los fragmentos de esta sección son de ese repositorio, donde se puede consultar el código completo; solo he añadido comentarios en español que enlazan cada línea con las fórmulas de arriba.
 
-<div class="code-file">train.py (pérdida del generador)</div>
+### El proceso, de principio a fin
+
+1. **Datos.** Las 800 imágenes de DIV2K en alta resolución. En cada lote se toman parches de las imágenes originales ($I^{HR}$), se reducen a la cuarta parte en cada dimensión para obtener la entrada ($I^{LR}$) y los dos se reescalan al intervalo $[-1,1]$.
+2. **Redes.** Se construyen el generador, el discriminador y la VGG19 preentrenada, que solo se usa para extraer características y no se entrena.
+3. **Preentrenamiento.** El generador aprende durante 100 épocas solo con el error cuadrático medio.
+4. **Aprendizaje adversativo.** Durante 2000 épocas, en cada lote se da un paso sobre el generador y otro sobre el discriminador.
+5. **Guardado y evaluación.** Cada diez épocas se guardan los pesos. Para evaluar, se reduce una imagen que la red no ha visto, se amplía con el generador y se compara con el original y con la interpolación bicúbica.
+
+### El generador en código
+
+El paso hacia delante del generador es la arquitectura de la tabla anterior, línea a línea:
+
+<div class="code-file">tensorlayer/SRGAN · srgan.py (generador)</div>
+
+```python
+class ResidualBlock(Module):
+    def forward(self, x):          # x = F_in
+        z = self.conv1(x)          # convolución 3x3 con 64 filtros
+        z = self.bn1(z)            # normalización por lotes y activación: H_1
+        z = self.conv2(z)
+        z = self.bn2(z)            # H_2
+        x = x + z                  # conexión de salto: F_out = F_in + H_2
+        return x
+
+class SRGAN_g(Module):
+    def forward(self, x):          # x = I^LR
+        x = self.conv1(x)
+        temp = x
+        x = self.residual_block(x) # los 16 bloques residuales, uno tras otro
+        x = self.conv2(x)
+        x = self.bn1(x)
+        x = x + temp               # salto largo por encima de todos los bloques
+        x = self.conv3(x)          # 256 = 64 * 2^2 canales
+        x = self.subpiexlconv1(x)  # sub-píxel: resolución x2
+        x = self.conv4(x)
+        x = self.subpiexlconv2(x)  # sub-píxel: x2 otra vez, x4 en total
+        x = self.conv5(x)          # 3 canales (RGB) con tanh, valores en [-1, 1]
+        return x                   # I^SR = G(I^LR)
+```
+
+La capa **sub-píxel** es la que aumenta la resolución. En lugar de interpolar, una convolución produce $r^2$ veces más canales de los necesarios y la capa los reordena en una imagen $r$ veces mayor en cada dimensión, $H\times W\times r^2C\ \longrightarrow\ rH\times rW\times C$. Con $r=2$ y 64 canales, la convolución previa tiene que dar $64\cdot 2^2=256$. Así la red aprende a rellenar los píxeles nuevos, y casi todo el cálculo se hace a la resolución pequeña, que es más barato.
+
+### Las pérdidas en código
+
+La pérdida del generador es una traducción directa de $L_G$:
+
+<div class="code-file">tensorlayer/SRGAN · train.py (pérdida del generador)</div>
 
 ```python
 class WithLoss_G(Module):
@@ -117,10 +200,47 @@ class WithLoss_G(Module):
         return mse_loss + vgg_loss + g_gan_loss
 ```
 
-El entrenamiento sigue el algoritmo de Goodfellow con dos fases:
+El término adversativo compara la salida del discriminador con la etiqueta "real" (`ones_like`): es la forma no saturante $-\log D(G(I^{LR}))$. El $(x+1)/2$ devuelve las imágenes de $[-1,1]$ a $[0,1]$, que es la escala que espera la VGG19. La del discriminador es $L_D$, con las fotos reales etiquetadas como 1 y las generadas como 0:
 
-1. **Preentrenamiento del generador** durante 100 épocas solo con el ECM, para partir de un generador razonable y no de ruido.
-2. **Aprendizaje adversativo** durante 2000 épocas: en cada lote de 8 pares $(I^{LR},I^{HR})$ se actualiza el generador minimizando $L_G$, y después el discriminador minimizando su pérdida $L_D$ con el mismo método.
+<div class="code-file">tensorlayer/SRGAN · train.py (pérdida del discriminador)</div>
+
+```python
+class WithLoss_D(Module):
+    def forward(self, lr, hr):
+        fake_patchs = self.G_net(lr)
+        logits_fake = self.D_net(fake_patchs)
+        logits_real = self.D_net(hr)
+        d_loss1 = self.loss_fn(logits_real, tlx.ones_like(logits_real))   # -log D(I^HR)
+        d_loss1 = tlx.ops.reduce_mean(d_loss1)
+        d_loss2 = self.loss_fn(logits_fake, tlx.zeros_like(logits_fake))  # -log(1 - D(G(I^LR)))
+        d_loss2 = tlx.ops.reduce_mean(d_loss2)
+        return d_loss1 + d_loss2                                          # L_D
+```
+
+### El bucle de entrenamiento
+
+Cada `trainfor…` envuelve una pérdida y su optimizador: calcula el gradiente respecto a los pesos de una sola red y da un paso de descenso. Las dos fases quedan así:
+
+<div class="code-file">tensorlayer/SRGAN · train.py (bucle de entrenamiento, sin los mensajes de registro)</div>
+
+```python
+# Fase 1: preentrenamiento del generador, solo con el ECM
+for epoch in range(n_epoch_init):                    # 100 épocas
+    for step, (lr_patch, hr_patch) in enumerate(train_ds):
+        loss = trainforinit(lr_patch, hr_patch)       # un paso sobre theta_G
+
+# Fase 2: aprendizaje adversativo
+for epoch in range(n_epoch):                         # 2000 épocas
+    for step, (lr_patch, hr_patch) in enumerate(train_ds):
+        loss_g = trainforG(lr_patch, hr_patch)        # theta_G: minimiza L_G
+        loss_d = trainforD(lr_patch, hr_patch)        # theta_D: minimiza L_D
+    lr_v.step()                                      # al acabar la época se actualiza la tasa de aprendizaje
+    if (epoch != 0) and (epoch % 10 == 0):           # cada 10 épocas se guardan los pesos
+        G.save_weights(os.path.join(checkpoint_dir, 'g.npz'), format='npz_dict')
+        D.save_weights(os.path.join(checkpoint_dir, 'd.npz'), format='npz_dict')
+```
+
+Es el algoritmo 1 con $k=1$, con una diferencia de orden: aquí se actualiza primero el generador y después el discriminador, en cada lote de 8 pares $(I^{LR},I^{HR})$.
 
 El optimizador es el descenso de gradiente estocástico con momento, con una tasa de aprendizaje que baja por escalones:
 

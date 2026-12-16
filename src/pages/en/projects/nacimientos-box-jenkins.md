@@ -29,11 +29,30 @@ The monthly series combines everything the course covers: a **stochastic trend**
 <figcaption>Monthly births in Spain, 2009-2025.</figcaption>
 </figure>
 
+### The method, step by step
+
+The Box-Jenkins methodology builds the model in cycles and does not take a step until the previous one is justified. The project follows that order:
+
+1. **Transform** the series so that the variance does not depend on the level (Box-Cox).
+2. **Difference** it until it is stationary and **choose candidate orders** from its autocorrelations.
+3. **Estimate** by exact maximum likelihood.
+4. **Diagnose** the residuals: if they are not white noise, the model has not yet captured all the structure.
+5. **Intervene**: add the calendar and the known episodes as regressors, and go back to step 1 with them included.
+6. **Select** among a grid of 36 models with information criteria.
+7. **Validate** out of sample with a rolling origin and only then **forecast**.
+
 ## Mathematics
 
 ### Stabilizing the variance
 
-The spread grows with the level, which suggests a Box-Cox transformation
+Two things need checking before modeling. Dividing each month by the trend reveals a very stable seasonal profile: February sits 10% below it and July to October, between 4% and 7% above. And comparing each year's standard deviation with its mean, on a log scale, the fitted line has a positive slope (0.39 with all years and 0.64 without the intervention years): the spread grows with the level.
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig02_estacionalidad_varianza.png" alt="Seasonal profile of births and relationship between each year's mean and spread" loading="lazy">
+<figcaption>(a) Births in each month divided by the trend. (b) Standard deviation against mean for each year, in logs; hollow points are intervention years.</figcaption>
+</figure>
+
+That suggests a Box-Cox transformation
 
 $$
 z_t(\lambda)=\begin{cases}\dfrac{y_t^{\lambda}-1}{\lambda\, g^{\lambda}}, & \lambda\neq0,\\[1.2ex] \log y_t, & \lambda=0,\end{cases}
@@ -41,9 +60,28 @@ $$
 
 normalized by the geometric mean $g$ so that the likelihoods are comparable across values of $\lambda$. Without controlling for outliers, the confidence interval for $\lambda$ excludes the logarithm; controlling for them, $\hat\lambda=-0.3$ with interval $[-0.7,\ 0.2]$, which includes $\lambda=0$ and excludes $\lambda=1$. The outliers are large percentage changes that weigh heavily on a logarithmic scale; that is why the transformation should be revisited **after** the intervention analysis. The work uses $\log y_t$, which also makes the effects read as percentages.
 
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig03_boxcox.png" alt="Box-Cox log-likelihood profile with and without interventions" loading="lazy">
+<figcaption>Log-likelihood profile in λ. Without interventions the maximum is around 0.7 and the logarithm falls outside the interval; with the calendar and the interventions the maximum moves to −0.3 and the logarithm is inside.</figcaption>
+</figure>
+
 ### Differencing and identification
 
-With one regular and one seasonal difference, $w_t=\nabla\nabla_{12}\log y_t$, the autocorrelation function has a single clear spike at lag 12 and the partial autocorrelation decays at 12, 24, 36: the signature of a seasonal MA(1). The regular part suggests a low-order MA. The natural candidate is the **airline model**:
+The logarithm has a trend and seasonality. A regular difference, $(1-B)$, removes the trend but leaves the seasonal pattern; a seasonal one, $(1-B^{12})$, gives the year-on-year rate, whose mean is negative because the series falls year after year. Both are needed:
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig04_transformaciones.png" alt="Logarithm of the series and its regular, seasonal and combined differences" loading="lazy">
+<figcaption>(a) Log of the series, (b) with a regular difference, (c) with a seasonal difference and (d) with both. Grey bands mark the intervention periods.</figcaption>
+</figure>
+
+With one regular and one seasonal difference, $w_t=\nabla\nabla_{12}\log y_t$, the autocorrelation function has a single clear spike at lag 12 and the partial autocorrelation decays at 12, 24, 36: the signature of a seasonal MA(1). The regular part suggests a low-order MA.
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig05_fas_fap.png" alt="Simple and partial autocorrelations of the differenced series" loading="lazy">
+<figcaption>Autocorrelation (ACF, “fas” in the figure) and partial autocorrelation (PACF, “fap”) of the doubly differenced series. The grey area is the 95% band.</figcaption>
+</figure>
+
+The natural candidate is the **airline model**:
 
 $$
 \nabla\nabla_{12}\log y_t=(1-\theta_1B)(1-\Theta_1B^{12})\,a_t,\qquad a_t\sim\mathrm{WN}(0,\sigma^2).
@@ -55,7 +93,12 @@ $$
 Q(m)=n(n+2)\sum_{k=1}^{m}\frac{\hat r_k^2}{n-k}\ \sim\ \chi^2_{m-(p+q+P+Q)} ,
 $$
 
-because a handful of months, 3 to 6 standard deviations away, contaminate every autocorrelation. Instead of raising the ARMA orders to chase them, external information is brought in.
+because a handful of months, 3 to 6 standard deviations away, contaminate every autocorrelation. The largest residuals fall exactly on the dates fixed in advance: December 2010 and January 2011, and November 2020 to March 2021. Instead of raising the ARMA orders to chase them, that external information is brought in.
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig06_residuos_airline.png" alt="Residuals of the airline model without interventions, with the outlying months marked" loading="lazy">
+<figcaption>Residuals of the airline model without interventions. AO are additive outliers (a single month) and LS, level shifts.</figcaption>
+</figure>
 
 ### Regression with SARIMA errors
 
@@ -112,6 +155,13 @@ On top of that, one macro estimates the full grid of models $(p,1,q)(P,1,Q)_{12}
 
 Final model re-estimated on 2009-2025: residual standard deviation of 1.71%, Ljung-Box with $p=0.080$ at 12 lags and $p=0.512$ at 24.
 
+With the interventions included, the residuals no longer show structure or dominant outliers, their autocorrelations stay inside the bands and their distribution is approximately normal. The only weak spot is an autocorrelation of $-0.20$ at lag 7, with no clear explanation, which pushes the Ljung-Box test below 0.05 only between 8 and 11 lags.
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig08_diagnostico_final.png" alt="Residual diagnostics of the final model: series, autocorrelations, Ljung-Box and normality" loading="lazy">
+<figcaption>Diagnostics of the model estimated on 2009-2024: standardized residuals, ACF, PACF, Ljung-Box p-values and normality.</figcaption>
+</figure>
+
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig07_efectos_intervencion.png" alt="Estimated effects of the baby bonus and the lockdown" loading="lazy">
 <figcaption>Effect of the interventions. The baby bonus is a pure shift (what December gains, January loses); the lockdown is a net loss concentrated in four months.</figcaption>
@@ -125,6 +175,11 @@ SBC picks the airline model among the 36 alternatives. AIC prefers a $(2,1,2)(0,
 </figure>
 
 In the rolling-origin evaluation, the chosen model has the lowest mean error (2.21%), ahead of the same model without a regular difference (2.56%), without the logarithm (3.04%), without interventions (3.48%) and the seasonal naive forecast (4.02%). The exception is 2025: births rose by 1.2% for the first time in a decade, the model extrapolated the recent decline, and the seasonal naive forecast, which assumes zero growth, did better.
+
+<figure class="figura ancha">
+<img src="/img/nacimientos-box-jenkins/fig09_validacion_2025.png" alt="Forecast of 2025 made with data up to 2024 against the observed values" loading="lazy">
+<figcaption>Forecast of 2025 with data up to December 2024. The model underestimates the rebound (MAPE of 3.4%); the seasonal naive forecast comes closer.</figcaption>
+</figure>
 
 <figure class="figura ancha">
 <img src="/img/nacimientos-box-jenkins/fig11_prediccion_2026_2027.png" alt="Forecast of births for 2026 and 2027 with intervals" loading="lazy">

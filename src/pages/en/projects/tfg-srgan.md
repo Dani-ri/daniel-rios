@@ -4,7 +4,6 @@ slug: tfg-srgan
 resumen: In my bachelor's thesis I studied the mathematics behind neural networks and generative adversarial networks (GANs), and used it to train an SRGAN, a network that takes a small photo and returns one with four times the resolution in each direction. That is sixteen times as many pixels, and the goal is for the result to look like a real photograph rather than a blurry enlargement.
 datos: DIV2K, 800 high-resolution training images
 tutores: Hristo Inouzhe Valdés and José Luis Torrecilla Noguerales
-pdf: /docs/TFG_Daniel_Rios_Palencia.pdf
 ---
 
 <div class="resultados">
@@ -31,7 +30,14 @@ The problem is that the MSE rewards **averaging** all possible solutions, and th
 
 ## Mathematics
 
-The thesis builds the theory from scratch: what learning means, what a neural network is, how it is trained and why a GAN should work.
+The thesis builds the theory from scratch: what learning means, what a neural network is, how it is trained and why a GAN should work. It has three chapters and three appendices:
+
+| Part | Content |
+|---|---|
+| Chapter 1, neural networks | supervised learning as empirical risk minimization, the multilayer perceptron, activation functions, stochastic gradient descent, the universal approximation theorem and convolutional networks |
+| Chapter 2, GANs | the minimax game, the training algorithm, the optimal discriminator and its uniqueness, the Kullback-Leibler and Jensen-Shannon divergences and the global optimum theorem |
+| Chapter 3, experiment | the SRGAN architecture, loss functions, training and results |
+| Appendices | the backpropagation algorithm, the proofs of the propositions in chapter 2 and further results |
 
 ### Why a neural network can learn almost anything
 
@@ -79,6 +85,27 @@ and since the Jensen-Shannon divergence is non-negative and vanishes only when t
 
 </div>
 
+### How a GAN is trained
+
+The data distribution $P$ is unknown, so the expectations in $V(D,G)$ are approximated by averages over mini-batches. Training then alternates steps of the two players:
+
+<div class="caja">
+
+**Algorithm 1 (Goodfellow et al., 2014).** At each training iteration:
+
+1. For $k$ steps, draw $m$ noise samples $z^{(i)}\sim\gamma$ and $m$ real data points $x^{(i)}$, and update the discriminator by **ascending** its stochastic gradient
+   $$
+   \nabla_{\theta_D}\frac1m\sum_{i=1}^m\Big[\log D\big(x^{(i)}\big)+\log\Big(1-D\big(G(z^{(i)})\big)\Big)\Big].
+   $$
+2. Draw another $m$ noise samples and update the generator by **descending**
+   $$
+   \nabla_{\theta_G}\frac1m\sum_{i=1}^m\log\Big(1-D\big(G(z^{(i)})\big)\Big).
+   $$
+
+</div>
+
+In other words, the discriminator is trained with the generator held fixed, and then the generator moves against that discriminator. There is one important practical detail. Early on, the discriminator easily rejects the generated samples and the term $\log(1-D(G(z)))$ **saturates**: its gradient is almost zero and the generator does not learn. That is why, in practice, the generator maximizes $\mathbb E_{Z\sim\gamma}[\log D(G(Z))]$ instead of minimizing $\mathbb E_{Z\sim\gamma}[\log(1-D(G(Z)))]$. It does not change the theoretical results, but it gives useful gradients from the start, and it is the form of the SRGAN's adversarial loss.
+
 ### The SRGAN
 
 In super-resolution the generator does not receive noise but the LR image, and it returns $I^{SR}=G(I^{LR})$ with dimensions $rW\times rH\times C$.
@@ -95,13 +122,69 @@ $$
 L_G=\underbrace{L_{\mathrm{MSE}}(I^{SR},I^{HR})}_{\text{content}}+2\cdot10^{-6}\,\underbrace{L_{\phi_{k,l}}(I^{SR},I^{HR})}_{\text{VGG features}}+10^{-3}\,\underbrace{\Big(-\tfrac1N\textstyle\sum_i\log D\big(G(I^{LR}_i)\big)\Big)}_{\text{adversarial}} .
 $$
 
-The VGG term compares what a classification network "sees" (edges, textures, shapes) instead of pixels, and the adversarial term pushes the images toward the manifold of real photos.
+The VGG term compares what a classification network "sees" (edges, textures, shapes) instead of pixels, and the adversarial term pushes the images toward the manifold of real photos. If $\phi_{k,l}$ is the feature map of layer $l$ in block $k$ of the VGG19, with $c_{k,l}$ channels of size $W_{k,l}\times H_{k,l}$,
+
+$$
+L_{\phi_{k,l}}(I^{SR},I^{HR})=\frac{1}{c_{k,l}\,N\,W_{k,l}H_{k,l}}\sum_{i=1}^{N}\sum_{j=1}^{c_{k,l}}\sum_{y=1}^{H_{k,l}}\sum_{x=1}^{W_{k,l}}\Big(\phi_{k,l}(I^{SR}_i)^{(j)}_{x,y}-\phi_{k,l}(I^{HR}_i)^{(j)}_{x,y}\Big)^2 .
+$$
+
+The discriminator, on the other hand, is trained with the usual binary cross-entropy: recognize the high-resolution photos as real and the generated ones as fake,
+
+$$
+L_D=-\mathbb E_{I^{HR}}\big[\log D(I^{HR})\big]-\mathbb E_{I^{LR}}\Big[\log\Big(1-D\big(G(I^{LR})\big)\Big)\Big].
+$$
 
 ## Implementation
 
-The experiment is written in **Python**, with code taken and adapted from the [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN) repository. The generator loss is a direct translation of the formula above:
+There is no repository of my own for the thesis. The experiment's code starts from the public [tensorlayer/SRGAN](https://github.com/tensorlayer/SRGAN) repository, a **Python** implementation of SRGAN, which I took and adapted to train on DIV2K on an external server. The excerpts in this section come from that repository, where the full code can be found; I have only added comments that link each line to the formulas above.
 
-<div class="code-file">train.py (generator loss)</div>
+### The process, end to end
+
+1. **Data.** The 800 high-resolution DIV2K images. For each batch, patches are taken from the original images ($I^{HR}$), shrunk to a quarter of their size in each dimension to get the input ($I^{LR}$), and both are rescaled to the interval $[-1,1]$.
+2. **Networks.** The generator, the discriminator and the pretrained VGG19 are built; the VGG19 is only used to extract features and is not trained.
+3. **Pretraining.** The generator learns for 100 epochs with the mean squared error alone.
+4. **Adversarial learning.** For 2000 epochs, each batch gets one step on the generator and one on the discriminator.
+5. **Saving and evaluation.** The weights are saved every ten epochs. For evaluation, an image the network has never seen is shrunk, enlarged with the generator and compared with the original and with bicubic interpolation.
+
+### The generator in code
+
+The generator's forward pass is the architecture in the table above, line by line:
+
+<div class="code-file">tensorlayer/SRGAN · srgan.py (generator)</div>
+
+```python
+class ResidualBlock(Module):
+    def forward(self, x):          # x = F_in
+        z = self.conv1(x)          # 3x3 convolution with 64 filters
+        z = self.bn1(z)            # batch normalization and activation: H_1
+        z = self.conv2(z)
+        z = self.bn2(z)            # H_2
+        x = x + z                  # skip connection: F_out = F_in + H_2
+        return x
+
+class SRGAN_g(Module):
+    def forward(self, x):          # x = I^LR
+        x = self.conv1(x)
+        temp = x
+        x = self.residual_block(x) # the 16 residual blocks, one after another
+        x = self.conv2(x)
+        x = self.bn1(x)
+        x = x + temp               # long skip over all the blocks
+        x = self.conv3(x)          # 256 = 64 * 2^2 channels
+        x = self.subpiexlconv1(x)  # sub-pixel: resolution x2
+        x = self.conv4(x)
+        x = self.subpiexlconv2(x)  # sub-pixel: x2 again, x4 in total
+        x = self.conv5(x)          # 3 channels (RGB) with tanh, values in [-1, 1]
+        return x                   # I^SR = G(I^LR)
+```
+
+The **sub-pixel** layer is the one that increases the resolution. Instead of interpolating, a convolution produces $r^2$ times more channels than needed and the layer rearranges them into an image $r$ times larger in each dimension, $H\times W\times r^2C\ \longrightarrow\ rH\times rW\times C$. With $r=2$ and 64 channels, the preceding convolution must output $64\cdot 2^2=256$. This way the network learns how to fill in the new pixels, and almost all the computation happens at the small resolution, which is cheaper.
+
+### The losses in code
+
+The generator loss is a direct translation of $L_G$:
+
+<div class="code-file">tensorlayer/SRGAN · train.py (generator loss)</div>
 
 ```python
 class WithLoss_G(Module):
@@ -117,10 +200,47 @@ class WithLoss_G(Module):
         return mse_loss + vgg_loss + g_gan_loss
 ```
 
-Training follows Goodfellow's algorithm in two phases:
+The adversarial term compares the discriminator's output with the "real" label (`ones_like`): it is the non-saturating form $-\log D(G(I^{LR}))$. The $(x+1)/2$ maps the images from $[-1,1]$ back to $[0,1]$, the scale the VGG19 expects. The discriminator loss is $L_D$, with real photos labeled 1 and generated ones 0:
 
-1. **Generator pretraining** for 100 epochs with the MSE alone, so that the adversarial phase starts from a reasonable generator rather than from noise.
-2. **Adversarial learning** for 2000 epochs: on each batch of 8 pairs $(I^{LR},I^{HR})$ the generator is updated by minimizing $L_G$, and then the discriminator by minimizing its loss $L_D$ with the same method.
+<div class="code-file">tensorlayer/SRGAN · train.py (discriminator loss)</div>
+
+```python
+class WithLoss_D(Module):
+    def forward(self, lr, hr):
+        fake_patchs = self.G_net(lr)
+        logits_fake = self.D_net(fake_patchs)
+        logits_real = self.D_net(hr)
+        d_loss1 = self.loss_fn(logits_real, tlx.ones_like(logits_real))   # -log D(I^HR)
+        d_loss1 = tlx.ops.reduce_mean(d_loss1)
+        d_loss2 = self.loss_fn(logits_fake, tlx.zeros_like(logits_fake))  # -log(1 - D(G(I^LR)))
+        d_loss2 = tlx.ops.reduce_mean(d_loss2)
+        return d_loss1 + d_loss2                                          # L_D
+```
+
+### The training loop
+
+Each `trainfor…` wraps a loss and its optimizer: it computes the gradient with respect to the weights of a single network and takes one descent step. The two phases look like this:
+
+<div class="code-file">tensorlayer/SRGAN · train.py (training loop, without the logging)</div>
+
+```python
+# Phase 1: generator pretraining, MSE only
+for epoch in range(n_epoch_init):                    # 100 epochs
+    for step, (lr_patch, hr_patch) in enumerate(train_ds):
+        loss = trainforinit(lr_patch, hr_patch)       # one step on theta_G
+
+# Phase 2: adversarial learning
+for epoch in range(n_epoch):                         # 2000 epochs
+    for step, (lr_patch, hr_patch) in enumerate(train_ds):
+        loss_g = trainforG(lr_patch, hr_patch)        # theta_G: minimizes L_G
+        loss_d = trainforD(lr_patch, hr_patch)        # theta_D: minimizes L_D
+    lr_v.step()                                      # end of epoch: update the learning rate
+    if (epoch != 0) and (epoch % 10 == 0):           # save the weights every 10 epochs
+        G.save_weights(os.path.join(checkpoint_dir, 'g.npz'), format='npz_dict')
+        D.save_weights(os.path.join(checkpoint_dir, 'd.npz'), format='npz_dict')
+```
+
+This is Algorithm 1 with $k=1$, with one difference in order: here the generator is updated first and then the discriminator, on each batch of 8 pairs $(I^{LR},I^{HR})$.
 
 The optimizer is stochastic gradient descent with momentum, with a step-decay learning rate:
 

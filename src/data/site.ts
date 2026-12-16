@@ -1,13 +1,15 @@
 // =========================================================================
 // Datos de la web: asignaturas, áreas, proyectos y notas, en español e inglés.
 //
-// La portada, el catálogo de /proyectos, las páginas de asignatura y la
+// La portada, la página /proyectos, las páginas de asignatura y la
 // navegación de cada proyecto se generan a partir de aquí.
 //
-// Para añadir un proyecto:
-//   1. crea src/pages/proyectos/<slug>.md      (versión en español)
-//   2. crea src/pages/en/projects/<slug>.md    (versión en inglés, mismo slug)
-//   3. añade su entrada en `projects`, más abajo.
+// Hay dos tipos de proyecto:
+//   - Principales (tienen `principal`): salen grandes en la portada y viven en
+//       src/pages/proyectos/<slug>.md  y  src/pages/en/projects/<slug>.md
+//   - Entregas de una asignatura (sin `principal`): viven dentro de su asignatura,
+//       src/pages/asignaturas/<asignatura>/<slug>.md  y  src/pages/en/courses/<asignatura>/<slug>.md
+// La dirección de cada uno la calcula projectUrl(), más abajo.
 // Todo texto visible va como { es: '...', en: '...' }.
 // =========================================================================
 
@@ -18,24 +20,6 @@ export const site = {
   email: 'driospalencia@gmail.com',
   github: 'https://github.com/Dani-ri',
 };
-
-// -------------------------------------------------------------------------
-// Áreas: sirven para filtrar el catálogo de proyectos.
-// -------------------------------------------------------------------------
-
-export interface Area {
-  slug: string;
-  name: L;
-  color: string;
-}
-
-export const areas: Area[] = [
-  { slug: 'optimizacion', name: { es: 'Optimización', en: 'Optimization' }, color: '#f2d06b' },
-  { slug: 'logistica', name: { es: 'Logística y grafos', en: 'Logistics and graphs' }, color: '#8ec5e8' },
-  { slug: 'numerico', name: { es: 'Métodos numéricos', en: 'Numerical methods' }, color: '#f1a7a0' },
-  { slug: 'estadistica', name: { es: 'Estadística y datos', en: 'Statistics and data' }, color: '#a7dbb1' },
-  { slug: 'ia', name: { es: 'Inteligencia artificial', en: 'Artificial intelligence' }, color: '#c9b6f2' },
-];
 
 // -------------------------------------------------------------------------
 // Asignaturas del máster. Cada una tiene su página en
@@ -92,6 +76,16 @@ export const courses: Course[] = [
 // Proyectos
 // -------------------------------------------------------------------------
 
+export interface Principal {
+  orden: number; // posición entre los principales (1 = el primero)
+  pitch: L; // dos o tres frases que venden el proyecto en la portada
+  cifras: { value: L; label: L }[]; // tres o cuatro números clave
+  imagen: string | L; // imagen de la portada, en public/ (una para los dos idiomas o una por idioma)
+  imagenAlt: L;
+  imagenFoto?: boolean; // true si es una foto (sin fondo de papel)
+  descargas?: { label: L; href: string }[]; // PDF de la memoria, presentación...
+}
+
 export interface Project {
   slug: string;
   /** slug de la asignatura del máster; si no tiene (el TFG), se usa `context` */
@@ -100,8 +94,8 @@ export interface Project {
   context?: L;
   /** color propio cuando no hay asignatura */
   color?: string;
-  areas: string[]; // slugs de `areas`
-  featured?: boolean; // aparece en "Proyectos destacados" de la portada
+  /** si lo tiene, es un proyecto principal: sale grande en la portada y en /proyectos */
+  principal?: Principal;
   kind: L; // "Práctica 1", "Trabajo final"...
   date?: string; // 'AAAA-MM'
   title: L;
@@ -114,13 +108,33 @@ export const projects: Project[] = [
   // ---------------- Trabajo de fin de grado ----------------
   {
     slug: 'tfg-srgan',
+    principal: {
+      orden: 1,
+      pitch: {
+        es: 'Mi trabajo de fin de grado, de la teoría a una red que funciona. Demuestro por qué el juego entre el generador y el discriminador de una GAN tiene como óptimo exactamente la distribución de los datos, y entreno una SRGAN que recibe una foto pequeña y devuelve otra con cuatro veces más resolución por lado y texturas realistas.',
+        en: 'My bachelor’s thesis, from theory to a working network. I prove why the game between the generator and the discriminator of a GAN has the data distribution as its exact optimum, and I train an SRGAN that takes a small photo and returns one with four times the resolution per side and realistic textures.',
+      },
+      cifras: [
+        { value: { es: '×16', en: '×16' }, label: { es: 'píxeles por imagen', en: 'pixels per image' } },
+        { value: { es: '800', en: '800' }, label: { es: 'imágenes de entrenamiento (DIV2K)', en: 'training images (DIV2K)' } },
+        { value: { es: '2 100', en: '2,100' }, label: { es: 'épocas de entrenamiento', en: 'training epochs' } },
+        { value: { es: '≈11 h', en: '≈11 h' }, label: { es: 'en un servidor externo', en: 'on an external server' } },
+      ],
+      imagen: '/img/tfg-srgan/escaparate_sr.jpg',
+      imagenAlt: {
+        es: 'Foto ampliada ×4 por la SRGAN: un coche antiguo delante de un escaparate',
+        en: 'Photo upscaled ×4 by the SRGAN: a vintage car in front of a shop window',
+      },
+      imagenFoto: true,
+      descargas: [
+        { label: { es: 'Memoria (PDF)', en: 'Thesis (PDF, in Spanish)' }, href: '/docs/TFG_Daniel_Rios_Palencia.pdf' },
+      ],
+    },
     context: {
       es: 'Trabajo de fin de grado, Universidad Autónoma de Madrid',
       en: 'Bachelor’s thesis, Universidad Autónoma de Madrid',
     },
     color: '#c9b6f2',
-    areas: ['ia'],
-    featured: true,
     kind: { es: 'Grado en Matemáticas, curso 2024-2025', en: 'BSc in Mathematics, 2024-2025' },
     title: {
       es: 'GANs para superresolución fotorrealista',
@@ -137,11 +151,111 @@ export const projects: Project[] = [
     },
   },
 
+  // ---------------- Proyecto personal: finanzas cuantitativas ----------------
+  {
+    slug: 'autocallable-heston',
+    principal: {
+      orden: 4,
+      pitch: {
+        es: 'Valoro una nota autocancelable Phoenix a tres años, el producto estructurado más vendido en Europa, bajo el modelo de volatilidad estocástica de Heston. Calibro el modelo con un gradiente analítico y valoro la nota con Monte Carlo y con una ecuación en derivadas parciales, que coinciden dentro de un céntimo. Muestro que Black-Scholes se equivoca en 2.1 puntos y simulo la cobertura del banco emisor.',
+        en: 'I price a three-year Phoenix autocallable note, the most widely sold structured product in Europe, under the Heston stochastic-volatility model. I calibrate the model with an analytic gradient and price the note with Monte Carlo and with a partial differential equation, which agree to within one cent. I show that Black-Scholes is off by 2.1 points and simulate the issuing bank’s hedge.',
+      },
+      cifras: [
+        { value: { es: '1.60 %', en: '1.60%' }, label: { es: 'cupón justo trimestral', en: 'fair quarterly coupon' } },
+        { value: { es: '±0.01', en: '±0.01' }, label: { es: 'Monte Carlo frente a EDP, sobre 100', en: 'Monte Carlo vs PDE, per 100' } },
+        { value: { es: '2.1', en: '2.1' }, label: { es: 'puntos de error de Black-Scholes', en: 'points of Black-Scholes error' } },
+        { value: { es: '−69 %', en: '−69%' }, label: { es: 'error de cobertura con delta-vega frente a delta', en: 'hedging error with delta-vega vs delta' } },
+      ],
+      imagen: { es: '/img/autocallable-heston/es/fig09_greeks.png', en: '/img/autocallable-heston/en/fig09_greeks.png' },
+      imagenAlt: {
+        es: 'Valor, delta, gamma y sensibilidad a la varianza de la nota en función del índice',
+        en: 'Value, delta, gamma and variance sensitivity of the note as functions of the index',
+      },
+      descargas: [
+        {
+          label: { es: 'Documento técnico (PDF, en inglés)', en: 'Technical note (PDF)' },
+          href: '/docs/Daniel_Rios_autocallable_heston.pdf',
+        },
+        { label: { es: 'Código en GitHub', en: 'Code on GitHub' }, href: 'https://github.com/Dani-ri/heston-autocallable' },
+      ],
+    },
+    context: {
+      es: 'Proyecto personal de finanzas cuantitativas',
+      en: 'Personal quantitative-finance project',
+    },
+    color: '#8fd3c8',
+    kind: { es: 'Valoración de derivados', en: 'Derivatives pricing' },
+    date: '2026-12',
+    title: {
+      es: 'Una nota autocancelable bajo el modelo de Heston',
+      en: 'An autocallable note under the Heston model',
+    },
+    short: {
+      es: 'Calibración con gradiente analítico, Monte Carlo y una EDP en dos dimensiones que coinciden al céntimo, griegas, riesgo de modelo y cobertura de una Phoenix con memoria.',
+      en: 'Calibration with an analytic gradient, Monte Carlo and a 2D PDE that agree to the cent, Greeks, model risk and hedging of a Phoenix note with memory.',
+    },
+    result: { value: { es: '±0.01', en: '±0.01' }, label: { es: 'Monte Carlo frente a EDP', en: 'Monte Carlo vs PDE' } },
+    tools: {
+      es: ['Python', 'NumPy', 'SciPy', 'pytest', 'LaTeX'],
+      en: ['Python', 'NumPy', 'SciPy', 'pytest', 'LaTeX'],
+    },
+  },
+
+  // ---------------- Proyecto personal: inteligencia artificial ----------------
+  {
+    slug: 'grokking-transformer',
+    principal: {
+      orden: 5,
+      pitch: {
+        es: 'Entreno desde cero un transformer que aprende a sumar módulo 113 y después lo abro para leer el algoritmo que ha encontrado. La red memoriza los datos en 150 épocas y no generaliza hasta la 6 700 (grokking). Con la transformada de Fourier discreta demuestro que suma girando los números sobre círculos y elige la respuesta con una suma de tres cosenos, y lo confirmo con ablaciones y con medidas de progreso que anticipan la generalización.',
+        en: 'I train a transformer from scratch to add modulo 113 and then open it up to read the algorithm it found. The network memorises the data in 150 epochs and does not generalise until epoch 6,700 (grokking). With the discrete Fourier transform I show that it adds by rotating the numbers on circles and picks the answer with a sum of three cosines, and I confirm it with ablations and with progress measures that anticipate generalisation.',
+      },
+      cifras: [
+        { value: { es: '3 de 56', en: '3 of 56' }, label: { es: 'frecuencias de Fourier que usa la red', en: 'Fourier frequencies the network uses' } },
+        { value: { es: '98.8 %', en: '98.8%' }, label: { es: 'de la varianza de los logits explicada por 3 cosenos', en: 'of the logit variance explained by 3 cosines' } },
+        { value: { es: '6 700', en: '6,700' }, label: { es: 'épocas hasta generalizar (memoriza en 150)', en: 'epochs to generalise (memorised by 150)' } },
+        { value: { es: '7 de 113', en: '7 of 113' }, label: { es: 'direcciones del embedding que bastan para acertar el 100 %', en: 'embedding directions that suffice for 100% accuracy' } },
+      ],
+      imagen: '/img/grokking-transformer/portada.png',
+      imagenAlt: {
+        es: 'Los 113 números en el círculo de una frecuencia de Fourier y la activación de una neurona sobre todos los pares (a, b)',
+        en: 'The 113 numbers on the circle of one Fourier frequency and the activation of one neuron over all pairs (a, b)',
+      },
+      descargas: [
+        {
+          label: { es: 'Nota técnica (PDF, en inglés)', en: 'Technical note (PDF)' },
+          href: '/docs/Daniel_Rios_grokking_transformer.pdf',
+        },
+        // Cuando exista el repositorio, añade aquí:
+        // { label: { es: 'Código en GitHub', en: 'Code on GitHub' }, href: 'https://github.com/Dani-ri/grokking-modular-addition' },
+      ],
+    },
+    context: {
+      es: 'Proyecto personal de inteligencia artificial',
+      en: 'Personal artificial-intelligence project',
+    },
+    color: '#f5b97a',
+    kind: { es: 'Interpretabilidad mecanicista', en: 'Mechanistic interpretability' },
+    date: '2026-12',
+    title: {
+      es: 'Abrir la caja negra de un transformer',
+      en: 'Opening the black box of a transformer',
+    },
+    short: {
+      es: 'Un transformer que aprende a sumar módulo 113 con grokking, y el algoritmo de Fourier que esconde, leído de los pesos y confirmado con ablaciones.',
+      en: 'A transformer that learns modular addition by grokking, and the Fourier algorithm it hides, read off its weights and confirmed with ablations.',
+    },
+    result: { value: { es: '98.8 %', en: '98.8%' }, label: { es: 'de los logits explicado por 3 cosenos', en: 'of the logits explained by 3 cosines' } },
+    tools: {
+      es: ['Python', 'PyTorch', 'NumPy', 'pytest', 'LaTeX'],
+      en: ['Python', 'PyTorch', 'NumPy', 'pytest', 'LaTeX'],
+    },
+  },
+
   // ---------------- Técnicas Avanzadas de Optimización ----------------
   {
     slug: 'scp-heuristicos',
     course: 'tao',
-    areas: ['optimizacion'],
     kind: { es: 'Práctica 1', en: 'Assignment 1' },
     date: '2026-11',
     title: {
@@ -152,7 +266,7 @@ export const projects: Project[] = [
       es: 'Ocho algoritmos voraces programados en C sobre una instancia de 500 filas y 10 000 columnas, con la garantía de Chvátal y la eliminación de redundantes.',
       en: 'Eight greedy algorithms written in C on an instance with 500 rows and 10,000 columns, with Chvátal’s guarantee and redundancy elimination.',
     },
-    result: { value: { es: '7.37 %', en: '7.37%' }, label: { es: 'sobre el óptimo', en: 'above the optimum' } },
+    result: { value: { es: '7.37 %', en: '7.37%' }, label: { es: 'sobre el óptimo', en: 'above the optimum' } },
     tools: {
       es: ['C', 'matrices dispersas', 'HiGHS como referencia'],
       en: ['C', 'sparse matrices', 'HiGHS as reference'],
@@ -161,7 +275,6 @@ export const projects: Project[] = [
   {
     slug: 'centro-chebyshev',
     course: 'tao',
-    areas: ['optimizacion'],
     kind: { es: 'Práctica 2', en: 'Assignment 2' },
     date: '2026-12',
     title: { es: 'Centro de Chebyshev de un polígono', en: 'The Chebyshev center of a polygon' },
@@ -178,7 +291,6 @@ export const projects: Project[] = [
   {
     slug: 'seguridad-tabla',
     course: 'tao',
-    areas: ['optimizacion', 'estadistica'],
     kind: { es: 'Práctica 3', en: 'Assignment 3' },
     date: '2026-12',
     title: { es: 'Seguridad de una tabla estadística', en: 'Auditing a statistical table' },
@@ -194,10 +306,30 @@ export const projects: Project[] = [
   },
   {
     slug: 'scp-metaheuristicas',
+    principal: {
+      orden: 3,
+      pitch: {
+        es: 'Un problema NP-duro con 10 000 variables binarias y tres metaheurísticas programadas en C, en pareja: GRASP, búsqueda tabú y búsqueda en entorno variable, calibradas y comparadas con el mismo tiempo de CPU. La búsqueda tabú que cruza la frontera de la factibilidad se queda a un 0.55 % del óptimo, y el trabajo explica por qué: es la única que llega a soluciones con la estructura del óptimo.',
+        en: 'An NP-hard problem with 10,000 binary variables and three metaheuristics written in C as a pair project: GRASP, tabu search and variable neighbourhood search, tuned and compared with the same CPU time. The tabu search that crosses the feasibility boundary gets within 0.55% of the optimum, and the project explains why: it is the only one that reaches solutions with the structure of the optimum.',
+      },
+      cifras: [
+        { value: { es: '0.55 %', en: '0.55%' }, label: { es: 'del óptimo con la búsqueda tabú', en: 'from the optimum with tabu search' } },
+        { value: { es: '1.51 %', en: '1.51%' }, label: { es: 'de media en seis instancias', en: 'on average over six instances' } },
+        { value: { es: '10 000', en: '10,000' }, label: { es: 'variables binarias, 500 restricciones', en: 'binary variables, 500 constraints' } },
+        { value: { es: '≈1.4 M', en: '≈1.4 M' }, label: { es: 'iteraciones en 60 s de CPU', en: 'iterations in 60 s of CPU time' } },
+      ],
+      imagen: '/img/scp-metaheuristicas/estructura_soluciones.png',
+      imagenAlt: {
+        es: 'Coste de las soluciones frente al número medio de filas que cubre cada columna',
+        en: 'Cost of the solutions against the mean number of rows covered by each column',
+      },
+      descargas: [
+        { label: { es: 'Informe (PDF)', en: 'Report (PDF, in Spanish)' }, href: '/docs/scp-metaheuristicas-informe.pdf' },
+        { label: { es: 'Presentación (PDF)', en: 'Slides (PDF, in Spanish)' }, href: '/docs/scp-metaheuristicas-presentacion.pdf' },
+      ],
+    },
     course: 'tao',
-    areas: ['optimizacion'],
-    featured: true,
-    kind: { es: 'Trabajo en grupo', en: 'Team project' },
+    kind: { es: 'Trabajo en pareja', en: 'Pair project' },
     date: '2026-12',
     title: {
       es: 'Metaheurísticas para el problema de cubrimiento',
@@ -207,7 +339,7 @@ export const projects: Project[] = [
       es: 'Búsqueda tabú con soluciones infactibles penalizadas, VNS y GRASP, calibradas y comparadas con el mismo tiempo de CPU en seis instancias.',
       en: 'Tabu search with penalized infeasible solutions, VNS and GRASP, tuned and compared under the same CPU time on six instances.',
     },
-    result: { value: { es: '0.55 %', en: '0.55%' }, label: { es: 'sobre el óptimo', en: 'above the optimum' } },
+    result: { value: { es: '0.55 %', en: '0.55%' }, label: { es: 'sobre el óptimo', en: 'above the optimum' } },
     tools: { es: ['C', 'Python', 'bash'], en: ['C', 'Python', 'bash'] },
   },
 
@@ -215,7 +347,6 @@ export const projects: Project[] = [
   {
     slug: 'grafos-dijkstra-prim',
     course: 'mdl',
-    areas: ['logistica'],
     kind: { es: 'Entrega de grafos', en: 'Graphs assignment' },
     date: '2026-11',
     title: { es: 'Dijkstra y Prim programados en GAMS', en: 'Dijkstra and Prim programmed in GAMS' },
@@ -229,7 +360,6 @@ export const projects: Project[] = [
   {
     slug: 'localizacion-almacenes',
     course: 'mdl',
-    areas: ['logistica', 'optimizacion'],
     kind: { es: 'Ejercicio', en: 'Exercise' },
     title: {
       es: 'Localización de almacenes con costes fijos',
@@ -245,7 +375,6 @@ export const projects: Project[] = [
   {
     slug: 'rutas-vrp',
     course: 'mdl',
-    areas: ['logistica', 'optimizacion'],
     kind: { es: 'Ejercicio VRP 2026', en: 'VRP exercise 2026' },
     date: '2026-12',
     title: {
@@ -264,8 +393,6 @@ export const projects: Project[] = [
   {
     slug: 'poblacion-nutriente',
     course: 'mna',
-    areas: ['numerico'],
-    featured: true,
     kind: { es: 'Trabajo final', en: 'Final project' },
     date: '2026-12',
     title: {
@@ -282,7 +409,6 @@ export const projects: Project[] = [
   {
     slug: 'metodo-disparo',
     course: 'mna',
-    areas: ['numerico'],
     kind: { es: 'Ejercicios', en: 'Exercises' },
     title: {
       es: 'El método del disparo para problemas de contorno',
@@ -299,9 +425,25 @@ export const projects: Project[] = [
   // ---------------- Estadística Aplicada y Minería de Datos ----------------
   {
     slug: 'nacimientos-box-jenkins',
+    principal: {
+      orden: 2,
+      pitch: {
+        es: 'Un trabajo completo de series temporales con datos reales del INE: diecisiete años de nacimientos mensuales en España, una caída del 36 % y dos experimentos naturales. Con la metodología Box-Jenkins y el análisis de intervención mido el efecto del fin del cheque-bebé y del confinamiento, y predigo los nacimientos de 2026 y 2027.',
+        en: 'A complete time series project with real data from Spain’s statistics office: seventeen years of monthly births, a 36% drop and two natural experiments. With the Box-Jenkins methodology and intervention analysis I measure the effect of the end of the baby bonus and of the lockdown, and I forecast births for 2026 and 2027.',
+      },
+      cifras: [
+        { value: { es: '2.21 %', en: '2.21%' }, label: { es: 'de error medio al predecir un año', en: 'mean error forecasting one year ahead' } },
+        { value: { es: '−18.1 %', en: '−18.1%' }, label: { es: 'nacimientos nueve meses tras el confinamiento', en: 'births nine months after the lockdown' } },
+        { value: { es: '2 292', en: '2,292' }, label: { es: 'partos adelantados por el fin del cheque-bebé', en: 'births brought forward by the end of the baby bonus' } },
+        { value: { es: '204', en: '204' }, label: { es: 'meses de datos (2009-2025)', en: 'months of data (2009-2025)' } },
+      ],
+      imagen: '/img/nacimientos-box-jenkins/fig11_prediccion_2026_2027.png',
+      imagenAlt: {
+        es: 'Predicción de los nacimientos para 2026 y 2027 con sus intervalos',
+        en: 'Forecast of births for 2026 and 2027 with prediction intervals',
+      },
+    },
     course: 'eamd',
-    areas: ['estadistica'],
-    featured: true,
     kind: { es: 'Trabajo de series temporales', en: 'Time series project' },
     date: '2026-12',
     title: {
@@ -312,13 +454,12 @@ export const projects: Project[] = [
       es: 'Un modelo de líneas aéreas con calendario e intervenciones para 2009-2025 que mide el efecto del cheque-bebé y del confinamiento y predice 2026.',
       en: 'An airline model with calendar effects and interventions for 2009-2025 that measures the effect of the baby bonus and the lockdown and forecasts 2026.',
     },
-    result: { value: { es: '2.21 %', en: '2.21%' }, label: { es: 'MAPE medio a un año', en: 'mean one-year MAPE' } },
+    result: { value: { es: '2.21 %', en: '2.21%' }, label: { es: 'MAPE medio a un año', en: 'mean one-year MAPE' } },
     tools: { es: ['SAS', 'Python'], en: ['SAS', 'Python'] },
   },
   {
     slug: 'paradojas-estadisticas',
     course: 'eamd',
-    areas: ['estadistica'],
     kind: { es: 'Laboratorio', en: 'Lab session' },
     title: {
       es: 'Paradojas estadísticas: Anscombe, Simpson y datos contaminados',
@@ -380,12 +521,6 @@ export function getCourse(slug: string): Course {
   return c;
 }
 
-export function getArea(slug: string): Area {
-  const a = areas.find((a) => a.slug === slug);
-  if (!a) throw new Error(`Área desconocida: ${slug}`);
-  return a;
-}
-
 export function projectsOf(courseSlug: string): Project[] {
   return projects.filter((p) => p.course === courseSlug);
 }
@@ -398,7 +533,22 @@ export function getProject(slug: string): Project {
 
 /** Color de un proyecto: el de su asignatura o, si no tiene, el suyo propio. */
 export function projectColor(p: Project): string {
-  return p.course ? getCourse(p.course).color : (p.color ?? getArea(p.areas[0]).color);
+  return p.course ? getCourse(p.course).color : (p.color ?? '#f2d06b');
+}
+
+/** Los proyectos principales, en su orden. */
+export function principales(): Project[] {
+  return projects.filter((p) => p.principal).sort((a, b) => a.principal!.orden - b.principal!.orden);
+}
+
+/**
+ * Dirección de la página de un proyecto.
+ * Principales: /proyectos/<slug>/ y /en/projects/<slug>/
+ * Entregas:    /asignaturas/<asignatura>/<slug>/ y /en/courses/<asignatura>/<slug>/
+ */
+export function projectUrl(p: Project, lang: Lang): string {
+  if (p.principal || !p.course) return lang === 'es' ? `/proyectos/${p.slug}/` : `/en/projects/${p.slug}/`;
+  return lang === 'es' ? `/asignaturas/${p.course}/${p.slug}/` : `/en/courses/${p.course}/${p.slug}/`;
 }
 
 /** De dónde sale un proyecto: el nombre de su asignatura o su contexto. */

@@ -1,6 +1,6 @@
 // =========================================================================
 // Información personal de la portada, en español e inglés.
-// Cambia aquí la presentación, la experiencia, la formación o las cifras;
+// Cambia aquí la presentación, la experiencia o la formación;
 // src/components/Home.astro solo las coloca en la página.
 // =========================================================================
 
@@ -25,43 +25,6 @@ export const perfil = {
     en: 'Mathematics graduate from Universidad Autónoma de Madrid, now studying the Master’s in Mathematical Engineering at Complutense University of Madrid. I have worked as an artificial intelligence analyst at Deloitte and as a data scientist at AlamoConsulting.',
   },
 
-  // Cifras destacadas. `proyecto` enlaza la cifra con la página de un proyecto.
-  cifras: [
-    {
-      valor: { es: '0.55 %', en: '0.55%' },
-      texto: {
-        es: 'del óptimo con mi búsqueda tabú, en un problema NP-duro de 10 000 variables',
-        en: 'from the optimum with my tabu search, on an NP-hard problem with 10,000 variables',
-      },
-      proyecto: 'scp-metaheuristicas',
-    },
-    {
-      valor: { es: '×16', en: '×16' },
-      texto: {
-        es: 'píxeles en cada foto con la red generativa antagónica de mi TFG',
-        en: 'pixels in every photo with the generative adversarial network from my thesis',
-      },
-      proyecto: 'tfg-srgan',
-    },
-    {
-      valor: { es: '2.21 %', en: '2.21%' },
-      texto: {
-        es: 'de error al predecir a un año los nacimientos en España',
-        en: 'error when forecasting births in Spain one year ahead',
-      },
-      proyecto: 'nacimientos-box-jenkins',
-    },
-    {
-      valor: { es: '2.00', en: '2.00' },
-      texto: {
-        es: 'orden de convergencia medido en mi simulación de quimiotaxis',
-        en: 'order of convergence measured in my chemotaxis simulation',
-      },
-      proyecto: 'poblacion-nutriente',
-    },
-  ] as { valor: L; texto: L; proyecto: string }[],
-
-  // "Sobre mí": cada elemento es un párrafo. Se puede usar <strong> y <em>.
   sobreMi: {
     es: [
       'Lo que más me gusta es el momento en que un modelo matemático se convierte en un programa que funciona. Plantear bien el problema, entender por qué el método es correcto, escribir el código que lo resuelve y, al final, <strong>comprobar el resultado por un camino independiente</strong>: con el dual, con una solución exacta o con otro método. Si una cifra aparece en esta web, la he comprobado.',

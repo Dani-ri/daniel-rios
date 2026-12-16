@@ -3,8 +3,8 @@
 //   src/pages/proyectos/<slug>.md      (español)
 //   src/pages/en/projects/<slug>.md    (inglés)
 // El frontmatter de cada página necesita `slug` y `resumen`, y admite
-// `datos`, `autoria`, `tutores` y `pdf`. El resto (asignatura, título,
-// herramientas, navegación) sale de src/data/site.ts.
+// `datos`, `autoria` y `tutores`. El resto (asignatura, título, herramientas,
+// cifras y descargas de los principales, navegación) sale de src/data/site.ts.
 // El idioma se deduce de la carpeta: lo que está bajo /en/ es inglés.
 import Base from './Base.astro';
 import {
@@ -13,6 +13,8 @@ import {
   projectsOf,
   projectColor,
   projectContext,
+  projectUrl,
+  principales,
 } from '../data/site';
 import { ui, rutas, fmt, formatMonth, langFromUrl, type Lang } from '../i18n/ui';
 
@@ -23,7 +25,9 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
 const project = getProject(frontmatter.slug);
 const course = project.course ? getCourse(project.course) : undefined;
 const color = projectColor(project);
-const hermanos = course ? projectsOf(course.slug) : [];
+const pr = project.principal;
+// Un proyecto principal navega entre los principales; una entrega, entre las de su asignatura.
+const hermanos = pr ? principales() : course ? projectsOf(course.slug) : [];
 const i = hermanos.findIndex((p) => p.slug === project.slug);
 const anterior = i > 0 ? hermanos[i - 1] : undefined;
 const siguiente = i >= 0 && i < hermanos.length - 1 ? hermanos[i + 1] : undefined;
@@ -38,11 +42,18 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
   accent={color}
   current="proyectos"
   lang={lang}
-  alt={rutas.proyecto(project.slug)[otro]}
+  alt={projectUrl(project, otro)}
 >
   <article class="trabajo wrap">
     <header class="cabecera">
       <p class="contexto">
+        {
+          pr && (
+            <a class="marca" href={rutas.proyectos[lang]}>
+              {ui.proyectoPrincipal[lang]}
+            </a>
+          )
+        }
         {
           course ? (
             <a href={rutas.asignatura(course.slug)[lang]}>
@@ -60,6 +71,18 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
       </p>
       <h1>{project.title[lang]}</h1>
       <p class="resumen">{frontmatter.resumen}</p>
+      {
+        pr && (
+          <ul class="cifras">
+            {pr.cifras.map((c) => (
+              <li>
+                <strong>{c.value[lang]}</strong>
+                <span>{c.label[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
       <dl class="ficha">
         <div>
           <dt>{ui.herramientasFicha[lang]}</dt>
@@ -91,11 +114,13 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
         }
       </dl>
       {
-        frontmatter.pdf && (
+        pr?.descargas && (
           <p class="descarga">
-            <a href={frontmatter.pdf} target="_blank" rel="noopener">
-              {ui.memoriaPdf[lang]}
-            </a>
+            {pr.descargas.map((d) => (
+              <a href={d.href} target="_blank" rel="noopener">
+                {d.label[lang]}
+              </a>
+            ))}
           </p>
         )
       }
@@ -123,11 +148,11 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
       }
     </div>
 
-    <nav class="paso" aria-label={ui.otrosTrabajos[lang]}>
+    <nav class="paso" aria-label={pr ? ui.otrosPrincipales[lang] : ui.otrosTrabajos[lang]}>
       <div>
         {
           anterior && (
-            <a href={rutas.proyecto(anterior.slug)[lang]} rel="prev">
+            <a href={projectUrl(anterior, lang)} rel="prev">
               <span class="muted">{ui.anterior[lang]}</span>
               {anterior.title[lang]}
             </a>
@@ -136,7 +161,7 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
       </div>
       <div class="centro">
         {
-          course ? (
+          course && !pr ? (
             <a href={rutas.asignatura(course.slug)[lang]}>{fmt(ui.todosLosDe[lang], { x: course.name[lang] })}</a>
           ) : (
             <a href={rutas.proyectos[lang]}>{ui.volverProyectos[lang]}</a>
@@ -146,7 +171,7 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
       <div class="dcha">
         {
           siguiente && (
-            <a href={rutas.proyecto(siguiente.slug)[lang]} rel="next">
+            <a href={projectUrl(siguiente, lang)} rel="next">
               <span class="muted">{ui.siguiente[lang]}</span>
               {siguiente.title[lang]}
             </a>
@@ -218,8 +243,45 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
     margin: 0;
     color: var(--chalk);
   }
+  .marca {
+    padding: 0.08rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+  .cifras {
+    list-style: none;
+    margin: 1.8rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem 1.6rem;
+    max-width: 52rem;
+  }
+  .cifras li {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding-left: 0.9rem;
+    border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .cifras strong {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .cifras span {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--chalk-3);
+  }
   .descarga {
     margin-top: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
   .descarga a {
     display: inline-block;
@@ -232,6 +294,9 @@ const contexto = project.kind[lang] + (project.date ? `, ${formatMonth(project.d
   }
   .descarga a::before {
     content: '↓ ';
+  }
+  .descarga a[href^='http']::before {
+    content: '↗ ';
   }
   .descarga a:hover {
     background: color-mix(in srgb, var(--accent) 14%, transparent);

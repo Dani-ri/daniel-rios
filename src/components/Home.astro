@@ -2,17 +2,17 @@
 // Portada, en los dos idiomas. La usan src/pages/index.astro (es) y src/pages/en/index.astro (en).
 // Los textos personales están en src/data/perfil.ts; los proyectos, en src/data/site.ts.
 import Base from '../layouts/Base.astro';
-import ProjectCard from './ProjectCard.astro';
-import { site, courses, projects, projectsOf, notes, getProject, projectColor } from '../data/site';
+import Principales from './Principales.astro';
+import IndiceMaster from './IndiceMaster.astro';
+import { site, notes } from '../data/site';
 import { perfil } from '../data/perfil';
-import { ui, rutas, fmt, type Lang } from '../i18n/ui';
+import { ui, rutas, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const otro: Lang = lang === 'es' ? 'en' : 'es';
-const destacados = projects.filter((p) => p.featured);
 ---
 
 <Base board="hero" current="inicio" lang={lang} alt={rutas.inicio[otro]}>
@@ -24,7 +24,7 @@ const destacados = projects.filter((p) => p.featured);
       <p class="lema">{perfil.lema[lang]}</p>
       <p class="lede">{perfil.entradilla[lang]}</p>
       <p class="enlaces">
-        <a class="principal" href={rutas.proyectos[lang]}>{ui.verProyectos[lang]}</a>
+        <a class="principal" href="#proyectos">{ui.verProyectos[lang]}</a>
         <a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.descargarCV[lang]}</a>
         <a href={`mailto:${site.email}`}>{ui.escribirme[lang]}</a>
         <a href={site.github} rel="me">GitHub</a>
@@ -35,40 +35,14 @@ const destacados = projects.filter((p) => p.featured);
     </p>
   </section>
 
-  <!-- ============================ CIFRAS ============================ -->
-  <section class="bloque cifras-bloque" aria-label={lang === 'es' ? 'Cifras' : 'In numbers'}>
-    <div class="wrap">
-      <ul class="cifras">
-        {
-          perfil.cifras.map((c) => {
-            const p = getProject(c.proyecto);
-            return (
-              <li style={`--c: ${projectColor(p)}`}>
-                <a href={rutas.proyecto(p.slug)[lang]}>
-                  <strong>{c.valor[lang]}</strong>
-                  <span>{c.texto[lang]}</span>
-                </a>
-              </li>
-            );
-          })
-        }
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============================ DESTACADOS ============================ -->
-  <section id="destacados" class="bloque">
+  <!-- ============================ PROYECTOS PRINCIPALES ============================ -->
+  <section id="proyectos" class="bloque">
     <div class="wrap">
       <header class="cabecera-seccion">
-        <h2>{ui.destacados[lang]}</h2>
-        <p>{ui.destacadosIntro[lang]}</p>
+        <h2>{ui.principalesTitulo[lang]}</h2>
+        <p>{ui.principalesIntro[lang]}</p>
       </header>
-      <div class="rejilla">
-        {destacados.map((p) => <ProjectCard project={p} lang={lang} grande />)}
-      </div>
-      <p class="mas">
-        <a href={rutas.proyectos[lang]}>{fmt(ui.verTodos[lang], { n: projects.length })} →</a>
-      </p>
+      <Principales lang={lang} />
     </div>
   </section>
 
@@ -184,31 +158,7 @@ const destacados = projects.filter((p) => p.featured);
         <p>{ui.porAsignaturaIntro[lang]}</p>
       </header>
 
-      <div class="indice">
-        {
-          courses.map((c) => (
-            <section class="curso" style={`--c: ${c.color}`}>
-              <h3>
-                <a href={rutas.asignatura(c.slug)[lang]}>{c.name[lang]}</a>
-              </h3>
-              <p class="curso-corto">{c.short[lang]}</p>
-              <ol>
-                {projectsOf(c.slug).map((p) => (
-                  <li>
-                    <a href={rutas.proyecto(p.slug)[lang]}>
-                      <span class="t">{p.title[lang]}</span>
-                      <span class="puntos" aria-hidden="true" />
-                      <span class="v">
-                        {p.result.value[lang]} <span class="l">{p.result.label[lang]}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))
-        }
-      </div>
+      <IndiceMaster lang={lang} />
     </div>
   </section>
 
@@ -346,6 +296,19 @@ const destacados = projects.filter((p) => p.featured);
     font-size: clamp(2rem, 4vw, 2.8rem);
     margin-bottom: 1rem;
   }
+  /* Un trazo de tiza debajo de cada título de sección */
+  .bloque h2::after {
+    content: '';
+    display: block;
+    width: 5.2rem;
+    height: 0.6rem;
+    margin-top: 0.6rem;
+    background: var(--accent);
+    opacity: 0.8;
+    -webkit-mask: var(--trazo) no-repeat center / 100% 100%;
+    mask: var(--trazo) no-repeat center / 100% 100%;
+    --trazo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10 C 26 6 48 5 72 7 S 106 9 117 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 13 C 40 10 74 11 110 9' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
   .cabecera-seccion {
     margin-bottom: 2rem;
   }
@@ -355,63 +318,6 @@ const destacados = projects.filter((p) => p.featured);
   }
 
   /* ---------- Cifras ---------- */
-  .cifras-bloque {
-    padding-top: 3rem;
-  }
-  .cifras {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  .cifras a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    height: 100%;
-    padding: 1.1rem 1.2rem 1.2rem;
-    border-left: 3px solid var(--c);
-    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
-    border-radius: 0 6px 6px 0;
-    text-decoration: none;
-  }
-  .cifras strong {
-    font-family: var(--serif);
-    font-weight: 500;
-    font-size: clamp(2rem, 3.6vw, 2.8rem);
-    line-height: 1;
-    color: var(--c);
-  }
-  .cifras span {
-    font-size: 0.92rem;
-    color: var(--chalk-2);
-    line-height: 1.45;
-  }
-  .cifras a:hover span {
-    color: var(--chalk);
-  }
-
-  /* ---------- Destacados ---------- */
-  .rejilla {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.3rem;
-  }
-  .mas {
-    margin-top: 1.6rem;
-  }
-  .mas a {
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 1.02rem;
-  }
-  .mas a:hover {
-    text-decoration: underline;
-  }
-
-  /* ---------- Sobre mí ---------- */
   .sobre {
     display: grid;
     grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
@@ -593,77 +499,6 @@ const destacados = projects.filter((p) => p.featured);
   }
 
   /* ---------- Índice por asignatura ---------- */
-  .indice {
-    margin-top: 0.5rem;
-    display: grid;
-    gap: 3rem;
-  }
-  .curso h3 {
-    font-size: 1.6rem;
-    display: flex;
-    align-items: baseline;
-    gap: 0.7rem;
-  }
-  .curso h3::before {
-    content: '';
-    width: 2.2rem;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--c);
-    transform: translateY(-0.3rem);
-    flex: none;
-  }
-  .curso h3 a {
-    text-decoration: none;
-  }
-  .curso h3 a:hover {
-    color: var(--c);
-  }
-  .curso-corto {
-    color: var(--chalk-3);
-    margin: 0.35rem 0 0.9rem 2.9rem;
-    font-size: 0.95rem;
-  }
-  .curso ol {
-    list-style: none;
-    margin: 0 0 0 2.9rem;
-    padding: 0;
-  }
-  .curso li a {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.5rem 0;
-    text-decoration: none;
-  }
-  .curso .t {
-    font-size: 1.06rem;
-    color: var(--chalk);
-  }
-  .curso .puntos {
-    flex: 1;
-    min-width: 2rem;
-    border-bottom: 2px dotted var(--rule);
-    transform: translateY(-0.3rem);
-  }
-  .curso .v {
-    font-family: var(--serif);
-    font-size: 1.12rem;
-    color: var(--c);
-    white-space: nowrap;
-  }
-  .curso .l {
-    font-family: var(--sans);
-    font-size: 0.85rem;
-    color: var(--chalk-3);
-  }
-  .curso li a:hover .t {
-    color: var(--c);
-  }
-  .curso li a:hover .puntos {
-    border-bottom-color: var(--c);
-  }
-
   /* ---------- Fuera del aula ---------- */
   .fuera ul {
     list-style: none;
@@ -699,9 +534,6 @@ const destacados = projects.filter((p) => p.featured);
   }
 
   @media (max-width: 1000px) {
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .pilares {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -711,30 +543,11 @@ const destacados = projects.filter((p) => p.featured);
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
-    .rejilla,
     .experiencia {
       grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 640px) {
-    .cifras {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .curso-corto,
-    .curso ol {
-      margin-left: 0;
-    }
-    .curso li a {
-      flex-wrap: wrap;
-      gap: 0.1rem 0.6rem;
-    }
-    .curso .puntos {
-      display: none;
-    }
-    .curso .v {
-      width: 100%;
-      font-size: 1rem;
-    }
     .leyenda {
       position: static;
       margin-top: 3rem;

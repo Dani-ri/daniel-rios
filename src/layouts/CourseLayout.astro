@@ -2,9 +2,10 @@
 // Plantilla de las páginas de asignatura:
 //   src/pages/asignaturas/<slug>.md   (español)
 //   src/pages/en/courses/<slug>.md    (inglés)
-// El texto de la asignatura va en el markdown; la lista de trabajos sale de src/data/site.ts.
+// Arriba, la lista ordenada de entregas (sale de src/data/site.ts, en el orden de `projects`);
+// debajo, el texto de la asignatura, que va en el markdown.
 import Base from './Base.astro';
-import { getCourse, projectsOf } from '../data/site';
+import { getCourse, projectsOf, projectUrl } from '../data/site';
 import { ui, rutas, langFromUrl, type Lang } from '../i18n/ui';
 
 const { frontmatter } = Astro.props;
@@ -25,37 +26,42 @@ const lista = projectsOf(course.slug);
   <div class="wrap asignatura">
     <header class="cabecera">
       <p class="contexto">
-        <a href={rutas.proyectos[lang]}>{ui.trabajosDelMaster[lang]}</a>
+        <a href={`${rutas.proyectos[lang]}#master`}>{ui.trabajosDelMaster[lang]}</a>
         <span class="muted">{frontmatter.curso}</span>
       </p>
       <h1><span class="swatch"></span>{course.name[lang]}</h1>
       <p class="lema">{course.short[lang]}</p>
     </header>
 
-    <div class="cuerpo">
-      <div class="prose">
-        <slot />
-      </div>
-
-      <section class="lista" aria-labelledby="titulo-trabajos">
-        <h2 id="titulo-trabajos">{ui.trabajos[lang]}</h2>
-        <ol>
-          {
-            lista.map((p) => (
-              <li>
-                <a href={rutas.proyecto(p.slug)[lang]}>
-                  <span class="tipo">{p.kind[lang]}</span>
+    <section class="lista" aria-labelledby="titulo-entregas">
+      <h2 id="titulo-entregas">{ui.entregas[lang]}</h2>
+      <ol>
+        {
+          lista.map((p, n) => (
+            <li class:list={{ principal: p.principal }}>
+              <a href={projectUrl(p, lang)}>
+                <span class="num">{String(n + 1).padStart(2, '0')}</span>
+                <span class="cuerpo-entrega">
+                  <span class="tipo">
+                    {p.kind[lang]}
+                    {p.principal && <span class="marca">{ui.proyectoPrincipal[lang]}</span>}
+                  </span>
                   <span class="titulo">{p.title[lang]}</span>
                   <span class="corto">{p.short[lang]}</span>
-                  <span class="cifra">
-                    <strong>{p.result.value[lang]}</strong> {p.result.label[lang]}
-                  </span>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
+                </span>
+                <span class="cifra">
+                  <strong>{p.result.value[lang]}</strong>
+                  <span>{p.result.label[lang]}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <div class="prose texto">
+      <slot />
     </div>
   </div>
 </Base>
@@ -90,15 +96,8 @@ const lista = projectsOf(course.slug);
     color: var(--chalk);
     max-width: 40rem;
   }
-  .cuerpo {
-    display: grid;
-    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
-    gap: 4.5rem;
-    margin-top: 2.5rem;
-    align-items: start;
-  }
-  .cuerpo :global(.prose h2:first-child) {
-    margin-top: 0;
+  .lista {
+    margin-top: 2.8rem;
   }
   .lista h2 {
     font-size: 1.85rem;
@@ -115,18 +114,40 @@ const lista = projectsOf(course.slug);
   }
   .lista a {
     display: grid;
-    gap: 0.25rem;
-    padding: 1.2rem 0.2rem 1.3rem;
+    grid-template-columns: 2.4rem minmax(0, 1fr) minmax(9rem, 13rem);
+    gap: 1.4rem;
+    align-items: baseline;
+    padding: 1.3rem 0.3rem 1.4rem;
     text-decoration: none;
     color: inherit;
+    transition: background 0.15s;
+  }
+  .lista a:hover {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--chalk-3);
+  }
+  .cuerpo-entrega {
+    display: grid;
+    gap: 0.3rem;
   }
   .tipo {
     font-size: 0.85rem;
     color: var(--accent);
   }
+  .marca {
+    margin-left: 0.6rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 0.72rem;
+  }
   .titulo {
     font-family: var(--serif);
-    font-size: 1.45rem;
+    font-size: 1.5rem;
     line-height: 1.2;
     color: var(--chalk);
   }
@@ -136,22 +157,38 @@ const lista = projectsOf(course.slug);
   .corto {
     color: var(--chalk-2);
     font-size: 0.97rem;
+    max-width: 46rem;
   }
   .cifra {
-    font-size: 0.9rem;
+    display: grid;
+    gap: 0.15rem;
+    text-align: right;
+    font-size: 0.85rem;
     color: var(--chalk-3);
-    margin-top: 0.3rem;
   }
   .cifra strong {
     font-family: var(--serif);
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     font-weight: 500;
-    color: var(--chalk);
+    color: var(--accent);
   }
-  @media (max-width: 960px) {
-    .cuerpo {
+  .texto {
+    margin-top: 4rem;
+  }
+  .texto :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  @media (max-width: 700px) {
+    .lista a {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2.5rem;
+      gap: 0.6rem;
+    }
+    .num {
+      display: none;
+    }
+    .cifra {
+      text-align: left;
     }
   }
 </style>

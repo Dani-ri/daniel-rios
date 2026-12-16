@@ -1,0 +1,245 @@
+---
+// Los proyectos principales, en filas grandes con imagen, cifras y enlace.
+// Lo usan la portada (Home.astro) y la página /proyectos (Catalogo.astro).
+// Los datos de cada uno (texto, cifras, imagen) están en src/data/site.ts → principal.
+import { principales, projectColor, projectContext, projectUrl } from '../data/site';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const lista = principales();
+---
+
+<ol class="principales">
+  {
+    lista.map((p, i) => {
+      const pr = p.principal!;
+      const url = projectUrl(p, lang);
+      return (
+        <li class:list={['fila', { par: i % 2 === 1 }]} style={`--c: ${projectColor(p)}`}>
+          <div class="texto">
+            <p class="contexto">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              {projectContext(p, lang)}
+            </p>
+            <h3>
+              <a href={url}>{p.title[lang]}</a>
+            </h3>
+            <p class="pitch">{pr.pitch[lang]}</p>
+            <ul class="cifras">
+              {pr.cifras.map((c) => (
+                <li>
+                  <strong>{c.value[lang]}</strong>
+                  <span>{c.label[lang]}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="herr">{p.tools[lang].join(' · ')}</p>
+            <p class="acciones">
+              <a class="ver" href={url}>
+                {ui.verProyecto[lang]} →
+              </a>
+              {pr.descargas?.map((d) => (
+                <a href={d.href} target="_blank" rel="noopener">
+                  {d.label[lang]}
+                </a>
+              ))}
+            </p>
+          </div>
+          <a class:list={['imagen', { foto: pr.imagenFoto }]} href={url} tabindex="-1" aria-hidden="true">
+            <img src={typeof pr.imagen === 'string' ? pr.imagen : pr.imagen[lang]} alt={pr.imagenAlt[lang]} loading="lazy" />
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .principales {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.2rem;
+  }
+  .fila {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 2.6rem;
+    align-items: center;
+    padding: 2.2rem 2.2rem 2.2rem 2.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--board-raised) 80%, transparent);
+  }
+  .fila::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    bottom: -1px;
+    width: 4px;
+    border-radius: 8px 0 0 8px;
+    background: var(--c);
+  }
+  .fila.par .texto {
+    order: 2;
+  }
+  .contexto {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0 0 0.7rem;
+    font-size: 0.85rem;
+    color: var(--c);
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--chalk-3);
+  }
+  h3 {
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    margin: 0 0 1rem;
+  }
+  h3 a {
+    color: var(--chalk);
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: var(--c);
+  }
+  .pitch {
+    color: var(--chalk-2);
+    font-size: 1.02rem;
+    line-height: 1.62;
+    margin: 0 0 1.4rem;
+  }
+  .cifras {
+    list-style: none;
+    margin: 0 0 1.2rem;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 1.2rem;
+  }
+  .cifras li {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+  }
+  .cifras strong {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.65rem;
+    line-height: 1;
+    color: var(--c);
+  }
+  .cifras span {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--chalk-3);
+  }
+  .herr {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--chalk-3);
+    margin: 0 0 1.2rem;
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .acciones a {
+    text-decoration: none;
+    font-size: 0.88rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    color: var(--chalk-2);
+  }
+  .acciones a:hover {
+    border-color: var(--c);
+    color: var(--chalk);
+  }
+  .acciones a.ver {
+    border-color: var(--c);
+    color: var(--c);
+  }
+  .acciones a.ver:hover {
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  /* La imagen, como una hoja sujeta a la pizarra con un trozo de cinta:
+     un poco girada (al otro lado en las filas pares) y recta al pasar el ratón. */
+  .imagen {
+    position: relative;
+    display: block;
+    border-radius: 4px;
+    background: var(--paper);
+    padding: 0.7rem;
+    box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.7);
+    transform: rotate(-0.7deg);
+    transition: transform 0.25s;
+  }
+  .fila.par .imagen {
+    transform: rotate(0.7deg);
+  }
+  .imagen::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -0.6rem;
+    left: 50%;
+    width: 4.8rem;
+    height: 1.25rem;
+    transform: translateX(-50%) rotate(-2.5deg);
+    background: color-mix(in srgb, var(--chalk) 42%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .fila.par .imagen::before {
+    transform: translateX(-50%) rotate(2deg);
+  }
+  .imagen.foto {
+    padding: 0;
+    background: var(--board-deep);
+  }
+  .imagen:hover,
+  .fila.par .imagen:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  .imagen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 900px) {
+    .fila {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.6rem;
+      padding: 1.6rem 1.3rem 1.6rem 1.5rem;
+    }
+    .fila .imagen,
+    .fila.par .imagen {
+      order: -1;
+    }
+    .fila.par .texto {
+      order: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
