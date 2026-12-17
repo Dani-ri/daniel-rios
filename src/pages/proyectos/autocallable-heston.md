@@ -123,7 +123,7 @@ que aprovecha la correlación para cubrir una fracción $\rho^2$ (un 62 % aquí
 
 ## Implementación
 
-Escribí un paquete de Python, `autocall`, desde cero y solo con NumPy y SciPy: la función característica y su gradiente, el método COS, la calibración, los esquemas de Monte Carlo, el solver de la EDP, el producto y la simulación de la cobertura. El código completo, con los tests y los scripts que reproducen todas las cifras y figuras, está en [github.com/Dani-ri/heston-autocallable](https://github.com/Dani-ri/heston-autocallable). La EDP valora las 12 ecuaciones a la vez, como una matriz de 12 columnas, y factoriza una sola vez las matrices de cada dirección:
+Escribí un paquete de Python, `autocall`, desde cero y solo con NumPy y SciPy: la función característica y su gradiente, el método COS, la calibración, los esquemas de Monte Carlo, el solver de la EDP, el producto y la simulación de la cobertura. El código incluye los tests y los scripts que reproducen todas las cifras y figuras. La EDP valora las 12 ecuaciones a la vez, como una matriz de 12 columnas, y factoriza una sola vez las matrices de cada dirección:
 
 <div class="code-file">src/autocall/pde.py (fragmento)</div>
 

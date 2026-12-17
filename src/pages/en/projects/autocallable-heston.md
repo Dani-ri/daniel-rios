@@ -123,7 +123,7 @@ which uses the correlation to hedge a fraction $\rho^2$ (62% here) of the volati
 
 ## Implementation
 
-I wrote a Python package, `autocall`, from scratch and with NumPy and SciPy only: the characteristic function and its gradient, the COS method, the calibration, the Monte Carlo schemes, the PDE solver, the product and the hedging simulation. The full code, with the tests and the scripts that reproduce every number and figure, is at [github.com/Dani-ri/heston-autocallable](https://github.com/Dani-ri/heston-autocallable). The PDE prices the 12 equations at once, as a 12-column matrix, and factorises the matrices of each direction only once:
+I wrote a Python package, `autocall`, from scratch and with NumPy and SciPy only: the characteristic function and its gradient, the COS method, the calibration, the Monte Carlo schemes, the PDE solver, the product and the hedging simulation. The code includes the tests and the scripts that reproduce every number and figure. The PDE prices the 12 equations at once, as a 12-column matrix, and factorises the matrices of each direction only once:
 
 <div class="code-file">src/autocall/pde.py (excerpt)</div>
 

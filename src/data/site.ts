@@ -176,7 +176,7 @@ export const projects: Project[] = [
           label: { es: 'Documento técnico (PDF, en inglés)', en: 'Technical note (PDF)' },
           href: '/docs/Daniel_Rios_autocallable_heston.pdf',
         },
-        { label: { es: 'Código en GitHub', en: 'Code on GitHub' }, href: 'https://github.com/Dani-ri/heston-autocallable' },
+       // { label: { es: 'Código en GitHub', en: 'Code on GitHub' }, href: 'https://github.com/Dani-ri/heston-autocallable' },
       ],
     },
     context: {
