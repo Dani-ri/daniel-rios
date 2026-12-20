@@ -61,14 +61,6 @@ export const ui = {
   idioma: { es: 'Idioma', en: 'Language' },
   cambiarIdioma: { es: 'Read this page in English', en: 'Leer esta página en español' },
   pie: { es: 'Hecho con Astro y KaTeX.', en: 'Built with Astro and KaTeX.' },
-  firma: { es: 'demostrado a mano', en: 'proved by hand' },
-
-  // Notas escritas a mano junto a los dibujos de la portada
-  notaFourier: { es: 'sumar también es girar', en: 'adding is also turning' },
-  notaCampana: { es: 'el ruido también tiene forma', en: 'noise has a shape too' },
-  notaGrafo: { es: 'de la pizarra a la empresa', en: 'from the blackboard to the office' },
-  notaOndas: { es: 'toda conversación empieza en un punto', en: 'every conversation starts at a point' },
-  muestrario: { es: 'lo que dibujo en los márgenes', en: 'what I doodle in the margins' },
   tituloSitio: {
     es: 'Daniel Ríos Palencia, ingeniería matemática',
     en: 'Daniel Ríos Palencia, mathematical engineering',

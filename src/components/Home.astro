@@ -25,7 +25,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   <section class="portada">
     <figure class="nota nota-portada" aria-hidden="true">
       <Dibujo nombre="fourier" />
-      <figcaption class="nota-dibujo">{ui.notaFourier[lang]}</figcaption>
     </figure>
     <div class="wrap portada-inner">
       <p class="etiqueta">{perfil.etiqueta[lang]}</p>
@@ -55,7 +54,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
 
       <!-- El muestrario: garabatos matemáticos en una tira de celdas -->
       <div class="muestrario" aria-hidden="true">
-        <p class="nota-dibujo">{ui.muestrario[lang]}</p>
         <div class="celdas"><Dibujo nombre="celdas" /></div>
       </div>
     </div>
@@ -95,7 +93,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
         </ul>
         <figure class="nota nota-lateral" aria-hidden="true">
           <Dibujo nombre="campana" />
-          <figcaption class="nota-dibujo">{ui.notaCampana[lang]}</figcaption>
         </figure>
       </aside>
     </div>
@@ -122,7 +119,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
         <h2>{ui.experiencia[lang]}</h2>
         <figure class="nota nota-cabecera" aria-hidden="true">
           <Dibujo nombre="grafo" />
-          <figcaption class="nota-dibujo">{ui.notaGrafo[lang]}</figcaption>
         </figure>
       </header>
       <div class="experiencia">
@@ -190,7 +186,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     <div class="wrap contacto">
       <figure class="ondas" aria-hidden="true">
         <Dibujo nombre="ondas" />
-        <figcaption class="nota-dibujo">{ui.notaOndas[lang]}</figcaption>
       </figure>
       <h2>{ui.contactoTitulo[lang]}</h2>
       <p>{perfil.contacto[lang]}</p>
@@ -217,9 +212,10 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   function trazar() {
     if (!cuaderno || !svg || !camino) return;
     const W = cuaderno.clientWidth;
-    const H = cuaderno.scrollHeight;
+    // altura del contenido, sin contar el propio hilo (si no, la página
+    // crecería sola por debajo del pie)
+    const H = cuaderno.clientHeight;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.style.height = `${H}px`;
     // puntos cada ~160 px con un vaivén suave (suma de dos senos) alrededor del centro
     const paso = 160;
     const amp = Math.min(W * 0.32, 420);
@@ -247,7 +243,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
 
   function avanzar() {
     if (!cuaderno || !camino || !punta || !largo) return;
-    const H = cuaderno.scrollHeight;
+    const H = cuaderno.clientHeight;
     const hecho = quieto ? 1 : Math.min(1, (window.scrollY + window.innerHeight * 0.75) / H);
     camino.style.strokeDashoffset = `${largo * (1 - hecho)}`;
     const p = camino.getPointAtLength(largo * hecho);
@@ -272,6 +268,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     top: 0;
     left: 0;
     width: 100%;
+    height: 100%;
     z-index: 1;
     pointer-events: none;
     overflow: visible;
@@ -317,10 +314,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     background: rgba(70, 58, 40, 0.14);
     transform: translate(5px, 6px);
   }
-  .nota figcaption {
-    margin-top: 0.4rem;
-    text-align: center;
-  }
 
   /* ---------- Portada ---------- */
   .portada {
@@ -340,15 +333,15 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     top: 22%;
     z-index: 2;
     width: 15.5rem;
-    transform: rotate(2.2deg);
+    transform: rotate(1deg);
   }
   .etiqueta {
     display: inline-flex;
     align-items: flex-start;
     gap: 0.7rem;
-    font-family: var(--mano);
-    font-size: 1.02rem;
-    text-transform: lowercase;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
     color: var(--accent);
     margin-bottom: 1.6rem;
   }
@@ -369,9 +362,10 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
       0 0 36px var(--board);
   }
   .lema {
-    font-family: var(--mano);
-    font-size: clamp(1.3rem, 2.3vw, 1.65rem);
-    line-height: 1.4;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
     max-width: 38rem;
     color: var(--chalk);
     text-shadow: 0 0 14px var(--board);
@@ -393,13 +387,13 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   /* Botones con borde de trazo a mano (radios desiguales) */
   .enlaces a {
     text-decoration: none;
-    padding: 0.5rem 1.15rem;
+    padding: 0.6rem 1.1rem;
     border: 1px solid var(--chalk-2);
-    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
     background: color-mix(in srgb, var(--board) 85%, transparent);
     color: var(--chalk);
-    font-family: var(--mano);
-    font-size: 1.05rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
   .enlaces a.principal {
@@ -423,8 +417,8 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     bottom: 1.2rem;
     z-index: 2;
     margin: 0 auto;
-    font-family: var(--mano);
-    font-size: 0.88rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
     color: var(--chalk-3);
   }
   .leyenda span {
@@ -478,15 +472,19 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   }
   .bloque h2 {
     font-size: clamp(1.9rem, 3.4vw, 2.5rem);
-    text-transform: lowercase;
+    font-weight: 400;
+    letter-spacing: -0.03em;
     margin-bottom: 1rem;
   }
   /* Encima de cada título, su número escrito a mano (§ 1, § 2...) */
   .bloque h2::before {
-    content: '§ ' counter(bloque);
+    content: '§ ' counter(bloque, decimal-leading-zero);
     display: block;
-    margin-bottom: 0.6rem;
-    font-size: 1rem;
+    margin-bottom: 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
     color: var(--accent);
   }
   .cabecera-seccion {
@@ -512,16 +510,13 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     grid-column: 3;
     justify-self: end;
     width: 13.5rem;
-    transform: rotate(-1.8deg);
+    transform: rotate(-0.8deg);
   }
 
   /* ---------- Muestrario ---------- */
   .muestrario {
     margin: 5rem 0 2rem;
     text-align: center;
-  }
-  .muestrario .nota-dibujo {
-    margin-bottom: 1rem;
   }
   .celdas {
     display: grid;
@@ -554,8 +549,10 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     padding-top: 0.6rem;
   }
   .lateral h3 {
-    font-size: 1.15rem;
-    text-transform: lowercase;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
     color: var(--chalk-3);
     margin: 0 0 1.1rem;
   }
@@ -586,13 +583,14 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     border-color: var(--rosa);
   }
   .anio {
-    font-family: var(--mano);
-    font-size: 0.95rem;
+    font-family: var(--mono);
+    font-size: 0.76rem;
     color: var(--accent);
   }
   .que {
-    font-family: var(--mano);
-    font-size: 1.2rem;
+    font-weight: 500;
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
     line-height: 1.3;
     color: var(--chalk);
   }
@@ -615,7 +613,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .nota-lateral {
     margin-top: 2.6rem;
     max-width: 16rem;
-    transform: rotate(1.6deg);
+    transform: rotate(0.8deg);
   }
 
   .pilares {
@@ -631,13 +629,13 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     position: relative;
     isolation: isolate;
     padding: 1.5rem 1.5rem 1.2rem;
-    transform: rotate(-0.6deg);
+    
   }
   .pilares li:nth-child(2) {
-    transform: rotate(0.5deg) translateY(0.6rem);
+    transform: translateY(0.6rem);
   }
   .pilares li:nth-child(3) {
-    transform: rotate(-0.3deg);
+    
   }
   .pilares li::before,
   .pilares li::after {
@@ -658,8 +656,9 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     transform: translate(5px, 6px);
   }
   .pilares h3 {
-    font-size: 1.35rem;
-    text-transform: lowercase;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: -0.025em;
     color: var(--c);
     margin-bottom: 0.6rem;
   }
@@ -668,8 +667,8 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     font-size: 0.95rem;
   }
   .pilares .herr {
-    font-family: var(--mano);
-    font-size: 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
     color: var(--chalk-3);
     margin-bottom: 0;
   }
@@ -704,10 +703,11 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     transform: translate(5px, 6px);
   }
   .fechas {
-    font-family: var(--mano);
-    font-size: 0.95rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
     color: var(--accent);
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
   }
   .puesto h3 {
     font-size: 1.7rem;
@@ -738,19 +738,20 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     padding: 0;
   }
   .chips li {
-    font-family: var(--mano);
-    font-size: 0.88rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
     color: var(--chalk-2);
-    border: 1px solid var(--chalk-3);
-    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-    padding: 0.05rem 0.6rem;
+    border: 1px solid var(--rule);
+    padding: 0.15rem 0.55rem;
+    background: color-mix(in srgb, var(--board-raised) 60%, transparent);
   }
   .herramientas {
     margin-top: 3.2rem;
   }
   .herramientas h3 {
-    font-size: 1.5rem;
-    text-transform: lowercase;
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: -0.025em;
     margin-bottom: 1.1rem;
   }
   .herramientas dl {
@@ -766,9 +767,9 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   }
   .herramientas dt {
     color: var(--chalk-3);
-    font-family: var(--mano);
-    font-size: 0.95rem;
-    text-transform: lowercase;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.01em;
   }
   .herramientas dd {
     margin: 0;
@@ -796,9 +797,6 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     margin: 0 auto 1rem;
     max-width: 26rem;
     color: var(--chalk-3);
-  }
-  .ondas figcaption {
-    margin-top: 0.4rem;
   }
 
   @media (max-width: 1100px) {

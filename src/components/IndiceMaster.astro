@@ -56,6 +56,7 @@ const { lang } = Astro.props;
   }
   .curso h3 {
     font-size: 1.35rem;
+    letter-spacing: -0.025em;
     display: flex;
     align-items: baseline;
     gap: 0.7rem;
@@ -84,8 +85,8 @@ const { lang } = Astro.props;
     font-size: 0.92rem;
   }
   .curso-corto .n {
-    font-family: var(--mano);
-    font-size: 0.96rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
     color: var(--c);
     white-space: nowrap;
   }
@@ -107,8 +108,9 @@ const { lang } = Astro.props;
   }
   .k {
     grid-area: k;
-    font-family: var(--mano);
-    font-size: 0.87rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.01em;
     color: var(--chalk-3);
   }
   .t {
@@ -121,12 +123,12 @@ const { lang } = Astro.props;
     margin-left: 0.5rem;
     padding: 0.05rem 0.4rem;
     border: 1px solid var(--c);
-    font-family: var(--mano);
-    font-size: 0.79rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.01em;
     color: var(--c);
     transform: translateY(-0.1rem);
     white-space: nowrap;
-    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   }
   .puntos {
     grid-area: p;

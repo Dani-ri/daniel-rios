@@ -23,10 +23,10 @@ src/
 │   ├── Catalogo.astro      página de proyectos: principales e índice del máster
 │   ├── Principales.astro   filas grandes de los proyectos principales
 │   ├── IndiceMaster.astro  trabajos del máster agrupados por asignatura
-│   ├── Dibujo.astro        dibujos a mano de la portada (epiciclo, campana, grafo, ondas, muestrario)
+│   ├── Dibujo.astro        dibujos de tinta de la portada (epiciclo, campana, grafo, ondas, muestrario)
 │   └── ChalkBoard.astro    fondo: árbol generador mínimo (Prim) de puntos en movimiento
 ├── scripts/encajar.ts      en el móvil, parte o reduce las fórmulas y tablas que no caben
-├── styles/global.css       estilo común (cuaderno: papel, tinta, notas rasgadas)
+├── styles/global.css       estilo común (cuaderno: papel, tinta fina, notas rasgadas)
 └── pages/
     ├── index.astro, proyectos/, asignaturas/<curso>/          español
     ├── en/index.astro, en/projects/, en/courses/<curso>/      inglés
@@ -35,7 +35,7 @@ public/
 ├── img/<proyecto>/         figuras de cada proyecto
 ├── cv/                     CV en PDF (español e inglés)
 ├── docs/                   memoria del TFG, informe y presentación de metaheurísticas, notas técnicas de Heston y del transformer
-└── fonts/                  Space Grotesk, JetBrains Mono, griegas de Commissioner (OFL) y Coming Soon (Apache 2.0)
+└── fonts/                  Space Grotesk, JetBrains Mono y las griegas de Commissioner (licencia OFL)
 ```
 
 ## Añadir un proyecto

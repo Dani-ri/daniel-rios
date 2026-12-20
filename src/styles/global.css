@@ -1,19 +1,10 @@
 /* =========================================================================
    Estilo común: un cuaderno de dibujo.
-   Papel claro, tinta fina, rótulos escritos a mano (Coming Soon), texto en
-   Space Grotesk, notas de papel rasgado en vez de tarjetas, secciones con
-   papel de color y un hilo que recorre la portada. El fondo sigue siendo el
+   Papel claro, tinta fina, Space Grotesk para títulos y texto, JetBrains
+   Mono para rótulos y datos, notas de papel rasgado en vez de tarjetas,
+   secciones con papel de color y un hilo que recorre la portada. El fondo sigue siendo el
    árbol generador mínimo de Prim, ahora dibujado en tinta.
    ========================================================================= */
-
-/* Coming Soon (Kimberly Geswein, licencia Apache 2.0): la letra a mano */
-@font-face {
-  font-family: 'Coming Soon';
-  src: url('/fonts/coming-soon-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: 'Space Grotesk';
@@ -94,7 +85,6 @@
   --accent: var(--salvia);
 
   --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mano: 'Coming Soon', 'Space Grotesk', cursive;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Borde de papel rasgado: una máscara que se estira al tamaño de la nota.
@@ -170,10 +160,10 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--mano);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0.005em;
+  font-family: var(--sans);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   margin: 0;
   text-wrap: balance;
 }
@@ -237,8 +227,9 @@ img {
   display: inline-flex;
   align-items: baseline;
   gap: 0.6rem;
-  font-family: var(--mano);
-  font-size: 1.12rem;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   text-decoration: none;
   color: var(--chalk);
 }
@@ -255,9 +246,9 @@ img {
   display: flex;
   align-items: center;
   gap: 1.6rem;
-  font-family: var(--mano);
-  font-size: 0.98rem;
-  text-transform: lowercase;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.01em;
 }
 .topbar nav a {
   text-decoration: none;
@@ -273,12 +264,10 @@ img {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--rule);
-  font-family: var(--mano);
-  font-size: 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
   letter-spacing: 0.04em;
   line-height: 1;
-  text-transform: lowercase;
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   overflow: hidden;
   align-self: center;
 }
@@ -323,19 +312,9 @@ img {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--mano);
-  font-size: 0.98rem;
-}
-.site-footer .firma {
-  color: var(--chalk-2);
-}
-.site-footer .firma span {
-  color: var(--accent);
-}
-.site-footer .hecho {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
 }
 .site-footer a {
   color: var(--chalk-2);
@@ -370,11 +349,13 @@ img {
   align-items: baseline;
 }
 .prose.numerada h2::before {
-  content: counter(seccion) '.';
-  font-family: var(--mano);
+  content: counter(seccion, decimal-leading-zero);
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--accent);
-  font-size: 1.2rem;
-  min-width: 1.4rem;
+  font-size: 0.9rem;
+  min-width: 1.6rem;
 }
 .prose h3 {
   font-size: 1.25rem;
@@ -405,7 +386,8 @@ img {
   list-style-type: '–  ';
 }
 .prose ol li::marker {
-  font-family: var(--mano);
+  font-family: var(--mono);
+  font-size: 0.85em;
 }
 .prose li + li {
   margin-top: 0.35em;
@@ -422,8 +404,6 @@ img {
   margin: 1.5rem 0;
   padding-left: 1.2rem;
   border-left: 1px solid var(--chalk-3);
-  font-family: var(--mano);
-  font-size: 1.1rem;
   color: var(--chalk);
 }
 
@@ -504,8 +484,8 @@ pre {
   display: inline-block;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-family: var(--mano);
-  font-size: 0.95rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
   color: var(--chalk-3);
   margin: 0.6rem 0 0.4rem;
 }
@@ -525,9 +505,10 @@ pre {
 }
 .prose thead th {
   text-align: left;
-  font-family: var(--mano);
+  font-family: var(--mono);
   font-weight: 400;
-  font-size: 1em;
+  font-size: 0.82em;
+  letter-spacing: 0.02em;
   color: var(--chalk);
   border-bottom: 1px solid var(--chalk-3);
   padding: 0.45rem 0.8rem 0.45rem 0;
@@ -560,7 +541,6 @@ pre {
 }
 .figura figcaption,
 .figura figcaption p {
-  font-family: var(--mano);
   font-size: 0.88rem;
   line-height: 1.5;
   color: var(--chalk-3);
@@ -622,8 +602,8 @@ pre {
 .comparador .etiquetas {
   display: flex;
   justify-content: space-between;
-  font-family: var(--mano);
-  font-size: 0.92rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
   color: var(--chalk-3);
   margin-top: 0.5rem;
 }
@@ -662,9 +642,7 @@ pre {
   padding: 1.2rem 1.45rem 0.5rem;
 }
 .caja > p:first-child strong:first-child {
-  font-family: var(--mano);
-  font-weight: 400;
-  font-size: 1.12em;
+  font-weight: 700;
   color: var(--accent);
   margin-right: 0.3em;
 }
@@ -687,9 +665,9 @@ pre {
   padding: 1.25rem 1.45rem 0.6rem;
 }
 .resultados > p:first-child {
-  font-family: var(--mano);
-  font-size: 1.1rem;
-  text-transform: lowercase;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
   color: var(--accent);
   margin-bottom: 0.7rem;
 }
@@ -719,12 +697,6 @@ pre {
 }
 .dibujo * {
   vector-effect: non-scaling-stroke;
-}
-.nota-dibujo {
-  font-family: var(--mano);
-  font-size: 0.95rem;
-  color: var(--chalk-2);
-  text-transform: lowercase;
 }
 
 .swatch {

@@ -99,12 +99,12 @@ const lista = principales();
   .contexto {
     display: flex;
     align-items: baseline;
-    gap: 0.8rem;
-    margin: 0 0 0.8rem;
-    font-family: var(--mano);
-    font-size: 0.98rem;
-    line-height: 1.4;
-    text-transform: lowercase;
+    gap: 0.9rem;
+    margin: 0 0 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+    line-height: 1.5;
     color: var(--c);
   }
   .num {
@@ -113,7 +113,7 @@ const lista = principales();
     color: var(--chalk-3);
   }
   .num::after {
-    content: ' ·';
+    content: ' /';
   }
   h3 {
     font-size: clamp(1.7rem, 2.7vw, 2.15rem);
@@ -156,14 +156,13 @@ const lista = principales();
     color: var(--c);
   }
   .cifras span {
-    font-family: var(--mano);
-    font-size: 0.88rem;
+    font-size: 0.8rem;
     line-height: 1.35;
     color: var(--chalk-3);
   }
   .herr {
-    font-family: var(--mano);
-    font-size: 0.92rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
     color: var(--chalk-3);
     margin: 0 0 1.2rem;
   }
@@ -173,14 +172,14 @@ const lista = principales();
     gap: 0.7rem;
     margin: 0;
   }
-  /* Botones con borde de trazo a mano (radios desiguales) */
+  /* Botones de línea fina */
   .acciones a {
     text-decoration: none;
-    font-family: var(--mano);
-    font-size: 0.98rem;
-    padding: 0.4rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.01em;
+    padding: 0.5rem 0.95rem;
     border: 1px solid var(--chalk-3);
-    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
     color: var(--chalk-2);
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
@@ -203,11 +202,11 @@ const lista = principales();
     background: var(--paper);
     padding: 0.7rem;
     box-shadow: 4px 5px 0 rgba(70, 58, 40, 0.13), 0 1px 2px rgba(70, 58, 40, 0.12);
-    transform: rotate(-0.8deg);
+    transform: rotate(-0.4deg);
     transition: transform 0.25s;
   }
   .fila.par .imagen {
-    transform: rotate(0.8deg);
+    transform: rotate(0.4deg);
   }
   .imagen.foto {
     padding: 0.45rem;

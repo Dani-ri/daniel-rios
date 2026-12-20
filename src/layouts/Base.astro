@@ -119,14 +119,13 @@ const altAbs = absoluta(alt);
 
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p class="firma">{site.name.toLowerCase()} · {ui.firma[lang]} · 2026 <span aria-hidden="true">∎</span></p>
+        <p>{site.name}, 2026. {ui.pie[lang]}</p>
         <ul>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           {/* <li><a href={site.github} rel="me">GitHub</a></li> */}
           <li><a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.navCV[lang]}</a></li>
           <li><a href={alt} hreflang={otro} data-idioma={otro}>{otro === 'en' ? 'English' : 'Español'}</a></li>
         </ul>
-        <p class="hecho">{ui.pie[lang]}</p>
       </div>
     </footer>
 
