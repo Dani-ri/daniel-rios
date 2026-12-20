@@ -74,7 +74,10 @@ const lista = projectsOf(course.slug);
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
-    font-size: 0.95rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     margin-bottom: 1.4rem;
   }
   .contexto a {
@@ -82,7 +85,8 @@ const lista = projectsOf(course.slug);
   }
   h1 {
     font-size: clamp(2.3rem, 5.5vw, 4rem);
-    line-height: 1.05;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
     margin-bottom: 1rem;
     max-width: 18ch;
   }
@@ -100,7 +104,7 @@ const lista = projectsOf(course.slug);
     margin-top: 2.8rem;
   }
   .lista h2 {
-    font-size: 1.85rem;
+    font-size: 1.75rem;
     margin-bottom: 1rem;
   }
   .lista ol {
@@ -135,20 +139,23 @@ const lista = projectsOf(course.slug);
     gap: 0.3rem;
   }
   .tipo {
-    font-size: 0.85rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--accent);
   }
   .marca {
     margin-left: 0.6rem;
-    padding: 0.05rem 0.5rem;
+    padding: 0.05rem 0.45rem;
     border: 1px solid var(--accent);
-    border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.66rem;
   }
   .titulo {
-    font-family: var(--serif);
-    font-size: 1.5rem;
+    font-weight: 600;
+    font-size: 1.4rem;
     line-height: 1.2;
+    letter-spacing: -0.025em;
     color: var(--chalk);
   }
   .lista a:hover .titulo {
@@ -167,9 +174,10 @@ const lista = projectsOf(course.slug);
     color: var(--chalk-3);
   }
   .cifra strong {
-    font-family: var(--serif);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 500;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
     color: var(--accent);
   }
   .texto {

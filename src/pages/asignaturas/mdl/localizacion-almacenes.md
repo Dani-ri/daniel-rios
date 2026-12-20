@@ -97,9 +97,9 @@ El resolvedor (SCIP) demuestra la optimalidad en el nodo raíz.
 ## Resultados
 
 <figure class="figura">
-<svg viewBox="0 0 640 300" role="img" aria-labelledby="alm-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="alm-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft)">
 <title id="alm-titulo">Envíos óptimos: el almacén 1 envía 3000 unidades al cliente 1 y 1000 al cliente 2, el almacén 3 envía 4000 al cliente 2 y el almacén 2 no se construye</title>
-<g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#8a968e">
+<g font-family="Geist, sans-serif" font-size="13" fill="#8a968e">
 <text x="40" y="28">almacenes</text>
 <text x="470" y="28">clientes</text>
 </g>
@@ -108,12 +108,12 @@ El resolvedor (SCIP) demuestra la optimalidad en el nodo raíz.
 <line x1="178" y1="74" x2="462" y2="208" stroke="#8ec5e8" stroke-width="2.6"/>
 <line x1="178" y1="250" x2="462" y2="214" stroke="#8ec5e8" stroke-width="9.5"/>
 </g>
-<g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#ece9df">
+<g font-family="Geist, sans-serif" font-size="13" fill="#ece9df">
 <text x="300" y="66">3 000</text>
 <text x="246" y="132">1 000</text>
 <text x="300" y="256">4 000</text>
 </g>
-<g font-family="CMU Serif, Georgia, serif" font-size="18" fill="#ece9df">
+<g font-family="Geist, sans-serif" font-size="18" fill="#ece9df">
 <rect x="40" y="48" width="138" height="48" rx="3" fill="#202b26" stroke="#8ec5e8" stroke-width="1.5"/>
 <text x="56" y="78">Almacén 1</text>
 <rect x="40" y="138" width="138" height="48" rx="3" fill="none" stroke="#5a6a62" stroke-width="1.2" stroke-dasharray="5 4"/>
@@ -125,7 +125,7 @@ El resolvedor (SCIP) demuestra la optimalidad en el nodo raíz.
 <rect x="462" y="186" width="138" height="48" rx="24" fill="#202b26" stroke="#ece9df" stroke-width="1.5"/>
 <text x="490" y="216">Cliente 2</text>
 </g>
-<g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#8a968e">
+<g font-family="Geist, sans-serif" font-size="12.5" fill="#8a968e">
 <text x="40" y="114">4 000 de 4 000</text>
 <text x="40" y="204">no se construye</text>
 <text x="40" y="294">4 000 de 6 000</text>

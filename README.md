@@ -25,7 +25,7 @@ src/
 │   ├── IndiceMaster.astro  trabajos del máster agrupados por asignatura
 │   └── ChalkBoard.astro    fondo: árbol generador mínimo (Prim) de puntos en movimiento
 ├── scripts/encajar.ts      en el móvil, parte o reduce las fórmulas y tablas que no caben
-├── styles/global.css       estilo común (pizarra, Computer Modern, colores)
+├── styles/global.css       estilo común (pizarra, Geist, colores)
 └── pages/
     ├── index.astro, proyectos/, asignaturas/<curso>/          español
     ├── en/index.astro, en/projects/, en/courses/<curso>/      inglés
@@ -34,7 +34,7 @@ public/
 ├── img/<proyecto>/         figuras de cada proyecto
 ├── cv/                     CV en PDF (español e inglés)
 ├── docs/                   memoria del TFG, informe y presentación de metaheurísticas, notas técnicas de Heston y del transformer
-└── fonts/                  CMU Serif e IBM Plex (licencia OFL)
+└── fonts/                  Geist y Geist Mono (licencia OFL)
 ```
 
 ## Añadir un proyecto

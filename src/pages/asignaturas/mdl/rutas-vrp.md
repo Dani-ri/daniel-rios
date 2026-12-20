@@ -101,7 +101,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 ## Resultados
 
 <figure class="figura">
-<svg viewBox="0 0 720 420" role="img" aria-labelledby="vrp-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft);border-radius:4px">
+<svg viewBox="0 0 720 420" role="img" aria-labelledby="vrp-titulo" style="width:100%;height:auto;display:block;background:var(--board-deep);border:1px solid var(--rule-soft)">
 <title id="vrp-titulo">Rutas óptimas: el vehículo 1 recorre 1, 3, 6, 5 y vuelve, y el vehículo 3 recorre 1, 4, 2 y vuelve</title>
 <defs>
 <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ec5e8"/></marker>
@@ -116,7 +116,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 <line x1="634" y1="208" x2="610" y2="343" stroke="#f2d06b" marker-end="url(#fb)"/>
 <line x1="585" y1="358" x2="364" y2="295" stroke="#f2d06b" marker-end="url(#fb)"/>
 </g>
-<g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#bcc5be">
+<g font-family="Geist, sans-serif" font-size="13" fill="#bcc5be">
 <text x="196" y="236">4 (2 h)</text>
 <text x="62" y="128">5 (2.5 h)</text>
 <text x="232" y="42">2 (1 h)</text>
@@ -125,7 +125,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 <text x="628" y="282">2 (1 h)</text>
 <text x="458" y="346">3 (1.5 h)</text>
 </g>
-<g font-family="CMU Serif, Georgia, serif" font-size="17" text-anchor="middle">
+<g font-family="Geist Mono, monospace" font-size="17" text-anchor="middle">
 <rect x="327" y="267" width="36" height="36" rx="3" fill="#202b26" stroke="#ece9df" stroke-width="1.5"/>
 <text x="345" y="291" fill="#ece9df">1</text>
 <circle cx="67" cy="211" r="19" fill="#202b26" stroke="#ece9df" stroke-width="1.5"/><text x="67" y="217" fill="#ece9df">3</text>
@@ -134,7 +134,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 <circle cx="637" cy="186" r="19" fill="#202b26" stroke="#ece9df" stroke-width="1.5"/><text x="637" y="192" fill="#ece9df">4</text>
 <circle cx="607" cy="366" r="19" fill="#202b26" stroke="#ece9df" stroke-width="1.5" stroke-dasharray="4 3"/><text x="607" y="372" fill="#ece9df">2</text>
 </g>
-<g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#8a968e">
+<g font-family="Geist, sans-serif" font-size="12.5" fill="#8a968e">
 <text x="345" y="324" text-anchor="middle">depósito</text>
 <text x="67" y="252" text-anchor="middle">entrega 3, [0,6]</text>
 <text x="116" y="40" text-anchor="end">entrega 2, [4,8]</text>
@@ -142,7 +142,7 @@ Con `optCR = 0` el resolvedor no para hasta demostrar la optimalidad. Después d
 <text x="637" y="156" text-anchor="middle">entrega 4, [3,10]</text>
 <text x="607" y="406" text-anchor="middle">recoge 4, [2,8]</text>
 </g>
-<g font-family="IBM Plex Sans, sans-serif" font-size="13">
+<g font-family="Geist, sans-serif" font-size="13">
 <line x1="24" y1="384" x2="54" y2="384" stroke="#8ec5e8" stroke-width="2.2"/><text x="62" y="389" fill="#ece9df">vehículo 1</text>
 <line x1="24" y1="406" x2="54" y2="406" stroke="#f2d06b" stroke-width="2.2"/><text x="62" y="411" fill="#ece9df">vehículo 3</text>
 <circle cx="182" cy="384" r="7" fill="none" stroke="#ece9df" stroke-width="1.3"/><text x="196" y="389" fill="#bcc5be">entrega</text>

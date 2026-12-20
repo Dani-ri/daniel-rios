@@ -1,64 +1,52 @@
 /* =========================================================================
-   Estilo común: una pizarra de seminario.
-   Fondo de pizarra, texto en tiza, títulos en Computer Modern (la letra de
-   LaTeX) y un color de tiza por asignatura.
+   Estilo común: una pizarra de seminario con aire de cuaderno técnico.
+   Fondo de pizarra, texto en tiza, una sola familia de letra (Geist) con su
+   versión monoespaciada para datos y etiquetas, líneas finas sin redondear
+   y marcas de esquina en vez de bordes de color. Un color de tiza por
+   asignatura.
    ========================================================================= */
 
+/* Geist y Geist Mono (Vercel, licencia OFL): fuentes variables, un archivo
+   por alfabeto que sirve para todos los pesos. */
 @font-face {
-  font-family: 'CMU Serif';
-  src: url('/fonts/cmu-serif-500-roman.woff2') format('woff2');
-  font-weight: 400 600;
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'CMU Serif';
-  src: url('/fonts/cmu-serif-500-italic.woff2') format('woff2');
-  font-weight: 400 600;
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-italic.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'CMU Serif';
-  src: url('/fonts/cmu-serif-700-roman.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/ibm-plex-sans-latin-400-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
@@ -80,9 +68,21 @@
   /* color de la página: lo cambia cada asignatura */
   --accent: var(--tiza-amarilla);
 
-  --serif: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern Serif', Georgia, serif;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Marcas de esquina, como las de un plano: se pintan con el color de
+     texto (currentColor) del elemento que las usa. */
+  --esquina: 10px;
+  --esquinas:
+    linear-gradient(currentColor, currentColor) 0 0 / var(--esquina) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1px var(--esquina) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--esquina) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1px var(--esquina) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / var(--esquina) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1px var(--esquina) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / var(--esquina) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1px var(--esquina) no-repeat;
 
   --measure: 44rem;
   --wide: 74rem;
@@ -107,7 +107,8 @@ body {
   color: var(--chalk);
   font-family: var(--sans);
   font-size: 1.0625rem;
-  line-height: 1.65;
+  line-height: 1.7;
+  letter-spacing: -0.003em;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -133,9 +134,9 @@ body::before {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.25em;
   transition: text-decoration-color 0.15s, color 0.15s;
 }
 a:hover {
@@ -145,17 +146,16 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--serif);
-  font-weight: 500;
+  font-family: var(--sans);
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.022em;
   margin: 0;
   text-wrap: balance;
 }
@@ -216,16 +216,31 @@ img {
   gap: 1rem;
 }
 .topbar .home {
-  font-family: var(--serif);
-  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: -0.015em;
   text-decoration: none;
   color: var(--chalk);
+}
+/* Un cuadradito de tiza delante del nombre */
+.topbar .home::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+  align-self: center;
 }
 .topbar nav {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  font-size: 0.92rem;
+  gap: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .topbar nav a {
   text-decoration: none;
@@ -241,10 +256,9 @@ img {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--rule);
-  border-radius: 999px;
   font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   line-height: 1;
   overflow: hidden;
   align-self: center;
@@ -278,8 +292,9 @@ img {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
-  color: var(--chalk-3);
-  font-size: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
 }
 .site-footer a {
   color: var(--chalk-2);
@@ -306,7 +321,7 @@ img {
   margin-top: 0;
 }
 .prose h2 {
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   margin: 3.4rem 0 1.1rem;
   counter-increment: seccion;
   display: flex;
@@ -314,13 +329,16 @@ img {
   align-items: baseline;
 }
 .prose.numerada h2::before {
-  content: counter(seccion);
+  content: counter(seccion, decimal-leading-zero);
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--accent);
-  font-size: 1.3rem;
-  min-width: 1.1rem;
+  font-size: 0.9rem;
+  min-width: 1.6rem;
 }
 .prose h3 {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   margin: 2.2rem 0 0.7rem;
   color: var(--chalk);
 }
@@ -344,6 +362,13 @@ img {
   padding-left: 1.3rem;
   margin: 0 0 1.1em;
 }
+.prose ul {
+  list-style-type: square;
+}
+.prose ol li::marker {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
 .prose li + li {
   margin-top: 0.35em;
 }
@@ -357,8 +382,8 @@ img {
 }
 .prose blockquote {
   margin: 1.5rem 0;
-  padding-left: 1.1rem;
-  border-left: 2px solid var(--accent);
+  padding-left: 1.2rem;
+  border-left: 1px solid var(--chalk-3);
   color: var(--chalk);
 }
 
@@ -420,7 +445,6 @@ code {
 :not(pre) > code {
   background: var(--board-raised);
   border: 1px solid var(--rule-soft);
-  border-radius: 3px;
   padding: 0.08em 0.35em;
   color: var(--chalk);
 }
@@ -432,7 +456,6 @@ pre {
   padding: 1.1rem 1.3rem;
   overflow-x: auto;
   border: 1px solid var(--rule-soft);
-  border-radius: 4px;
   background: var(--board-deep) !important;
   tab-size: 4;
 }
@@ -461,7 +484,10 @@ pre {
 }
 .prose thead th {
   text-align: left;
-  font-weight: 500;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.82em;
+  letter-spacing: 0.02em;
   color: var(--chalk);
   border-bottom: 1px solid var(--chalk-3);
   padding: 0.45rem 0.8rem 0.45rem 0;
@@ -486,7 +512,6 @@ pre {
   display: block;
   width: 100%;
   background: var(--paper);
-  border-radius: 3px;
   padding: 0.7rem;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
 }
@@ -507,7 +532,6 @@ pre {
 .comparador .comp {
   position: relative;
   overflow: hidden;
-  border-radius: 3px;
   background: var(--board-deep);
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
   user-select: none;
@@ -557,23 +581,35 @@ pre {
 .comparador .etiquetas {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
   color: var(--chalk-3);
-  margin-top: 0.4rem;
+  margin-top: 0.5rem;
 }
 
-/* Cajas (como los recuadros de las memorias) */
-.caja {
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  border-left-width: 3px;
-  border-radius: 3px;
-  padding: 1rem 1.25rem 0.4rem;
+/* Cajas (como los recuadros de las memorias): línea fina neutra y marcas
+   de esquina en el color de la página. */
+.caja,
+.resultados {
+  position: relative;
+  border: 1px solid var(--rule);
   margin: 1.6rem 0 2rem;
+}
+.caja::before,
+.resultados::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  color: var(--accent);
+  background: var(--esquinas);
+}
+.caja {
+  padding: 1.1rem 1.35rem 0.4rem;
   background: color-mix(in srgb, var(--board-raised) 75%, transparent);
 }
 .caja > p:first-child strong:first-child {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
   margin-right: 0.3em;
 }
@@ -581,9 +617,8 @@ pre {
 .caja li {
   color: var(--chalk);
 }
-.caja.teorema {
-  border-color: var(--rule);
-  border-left-color: var(--accent);
+.caja.teorema::before {
+  color: var(--chalk-3);
 }
 .caja.teorema p,
 .caja.teorema li {
@@ -592,21 +627,23 @@ pre {
 
 /* Los resultados principales de un trabajo, arriba */
 .resultados {
-  margin: 0 0 1rem;
-  padding: 1.1rem 1.3rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 4px;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  padding: 1.15rem 1.35rem 0.5rem;
   background: color-mix(in srgb, var(--board-deep) 70%, transparent);
 }
 .resultados > p:first-child {
-  font-family: var(--serif);
-  font-size: 1.15rem;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.7rem;
 }
 .resultados ul {
   margin: 0 0 0.6rem;
   padding-left: 1.1rem;
+  list-style-type: square;
 }
 .resultados li {
   color: var(--chalk);
@@ -623,9 +660,8 @@ pre {
 }
 .swatch {
   display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
+  width: 0.6em;
+  height: 0.6em;
   background: var(--c, var(--accent));
   margin-right: 0.45em;
   transform: translateY(-0.05em);
@@ -654,7 +690,7 @@ pre {
     font-size: 1.55rem;
   }
   .topbar nav {
-    gap: 1rem;
+    gap: 1.1rem;
   }
   .topbar nav .opcional {
     display: none;
