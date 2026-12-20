@@ -49,7 +49,7 @@ export const perfil = {
         en: 'Linear and integer models, heuristics with guarantees and tuned metaheuristics: from the formulation to a certified optimum.',
       },
       herramientas: 'C · GAMS · HiGHS · Python',
-      color: '#f2d06b',
+      color: '#9c8037',
     },
     {
       titulo: { es: 'Cálculo numérico y estadística', en: 'Numerical computing and statistics' },
@@ -58,7 +58,7 @@ export const perfil = {
         en: 'Differential equations with finite volumes and finite elements, time series and critical analysis of real data.',
       },
       herramientas: 'MATLAB · SAS · R · Python',
-      color: '#a7dbb1',
+      color: '#5f7f58',
     },
     {
       titulo: { es: 'Inteligencia artificial', en: 'Artificial intelligence' },
@@ -67,7 +67,7 @@ export const perfil = {
         en: 'Neural networks and GANs, autonomous agents, RAG and intelligent document processing in enterprise settings.',
       },
       herramientas: 'PyTorch · TensorFlow · LangChain · Azure OpenAI',
-      color: '#c9b6f2',
+      color: '#6f5f99',
     },
   ] as { titulo: L; texto: L; herramientas: string; color: string }[],
 

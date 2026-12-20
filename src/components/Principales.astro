@@ -63,26 +63,35 @@ const lista = principales();
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 2.2rem;
+    gap: 3rem;
   }
+  /* Cada proyecto, una hoja de papel rasgado con su sombra (ver --rasgado en global.css) */
   .fila {
     position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
     gap: 2.6rem;
     align-items: center;
-    padding: 2.4rem;
-    border: 1px solid var(--rule-soft);
-    background: color-mix(in srgb, var(--board-raised) 80%, transparent);
+    padding: 2.6rem 2.6rem 2.4rem;
   }
-  /* Marcas de esquina en el color del proyecto (ver --esquinas en global.css) */
-  .fila::before {
+  .fila::before,
+  .fila::after {
     content: '';
     position: absolute;
-    inset: -1px;
+    inset: 0;
     pointer-events: none;
-    color: var(--c);
-    background: var(--esquinas);
+    -webkit-mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+    mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+  }
+  .fila::before {
+    z-index: -1;
+    background: var(--board-raised);
+  }
+  .fila::after {
+    z-index: -2;
+    background: rgba(70, 58, 40, 0.13);
+    transform: translate(6px, 7px);
   }
   .fila.par .texto {
     order: 2;
@@ -90,13 +99,12 @@ const lista = principales();
   .contexto {
     display: flex;
     align-items: baseline;
-    gap: 0.9rem;
-    margin: 0 0 0.9rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    line-height: 1.5;
+    gap: 0.8rem;
+    margin: 0 0 0.8rem;
+    font-family: var(--mano);
+    font-size: 0.98rem;
+    line-height: 1.4;
+    text-transform: lowercase;
     color: var(--c);
   }
   .num {
@@ -105,12 +113,11 @@ const lista = principales();
     color: var(--chalk-3);
   }
   .num::after {
-    content: ' /';
+    content: ' ·';
   }
   h3 {
-    font-size: clamp(1.65rem, 2.8vw, 2.1rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.7rem, 2.7vw, 2.15rem);
+    line-height: 1.15;
     margin: 0 0 1rem;
   }
   h3 a {
@@ -123,25 +130,25 @@ const lista = principales();
   .pitch {
     color: var(--chalk-2);
     font-size: 1.02rem;
-    line-height: 1.62;
+    line-height: 1.65;
     margin: 0 0 1.4rem;
   }
   .cifras {
     list-style: none;
     margin: 0 0 1.2rem;
     padding: 1rem 0 0;
-    border-top: 1px solid var(--rule-soft);
+    border-top: 1px dashed var(--rule);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem 1.2rem;
   }
   .cifras li {
     display: grid;
-    gap: 0.2rem;
+    gap: 0.25rem;
     align-content: start;
   }
   .cifras strong {
-    font-weight: 500;
+    font-weight: 400;
     font-size: 1.55rem;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -149,29 +156,31 @@ const lista = principales();
     color: var(--c);
   }
   .cifras span {
-    font-size: 0.8rem;
+    font-family: var(--mano);
+    font-size: 0.88rem;
     line-height: 1.35;
     color: var(--chalk-3);
   }
   .herr {
-    font-family: var(--mono);
-    font-size: 0.75rem;
+    font-family: var(--mano);
+    font-size: 0.92rem;
     color: var(--chalk-3);
     margin: 0 0 1.2rem;
   }
   .acciones {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.7rem;
     margin: 0;
   }
+  /* Botones con borde de trazo a mano (radios desiguales) */
   .acciones a {
     text-decoration: none;
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    letter-spacing: 0.02em;
-    padding: 0.5rem 0.9rem;
-    border: 1px solid var(--rule);
+    font-family: var(--mano);
+    font-size: 0.98rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--chalk-3);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
     color: var(--chalk-2);
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
@@ -184,24 +193,28 @@ const lista = principales();
     color: var(--c);
   }
   .acciones a.ver:hover {
-    background: color-mix(in srgb, var(--c) 14%, transparent);
+    background: color-mix(in srgb, var(--c) 10%, transparent);
   }
-  /* La imagen, como una lámina sobre la pizarra: recta, sin esquinas
-     redondeadas, que sube un poco al pasar el ratón. */
+  /* La imagen, como una lámina pegada en la hoja: un poco torcida
+     (al otro lado en las filas pares) y recta al pasar el ratón. */
   .imagen {
     position: relative;
     display: block;
     background: var(--paper);
     padding: 0.7rem;
-    box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.7);
+    box-shadow: 4px 5px 0 rgba(70, 58, 40, 0.13), 0 1px 2px rgba(70, 58, 40, 0.12);
+    transform: rotate(-0.8deg);
     transition: transform 0.25s;
   }
-  .imagen.foto {
-    padding: 0;
-    background: var(--board-deep);
+  .fila.par .imagen {
+    transform: rotate(0.8deg);
   }
-  .imagen:hover {
-    transform: translateY(-3px);
+  .imagen.foto {
+    padding: 0.45rem;
+  }
+  .imagen:hover,
+  .fila.par .imagen:hover {
+    transform: rotate(0deg) translateY(-3px);
   }
   .imagen img {
     display: block;
@@ -213,7 +226,7 @@ const lista = principales();
     .fila {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.6rem;
-      padding: 1.5rem 1.3rem;
+      padding: 1.7rem 1.4rem 1.6rem;
     }
     .fila .imagen,
     .fila.par .imagen {

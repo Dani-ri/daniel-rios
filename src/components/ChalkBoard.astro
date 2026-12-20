@@ -6,7 +6,7 @@ interface Props {
   mode?: 'hero' | 'quiet';
   color?: string;
 }
-const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
+const { mode = 'quiet', color = '#5f7f58' } = Astro.props;
 ---
 
 <canvas id="pizarra" data-mode={mode} data-color={color} aria-hidden="true"></canvas>
@@ -21,7 +21,7 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
     pointer-events: none;
   }
   #pizarra[data-mode='quiet'] {
-    opacity: 0.42;
+    opacity: 0.5;
   }
 </style>
 
@@ -31,7 +31,7 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
   if (canvas) {
     const ctx = canvas.getContext('2d')!;
     const hero = canvas.dataset.mode === 'hero';
-    const accent = canvas.dataset.color || '#f2d06b';
+    const accent = canvas.dataset.color || '#5f7f58';
     const readout = document.getElementById('mst-longitud');
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,7 +70,7 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
           y: Math.random() * H,
           vx: Math.cos(ang) * v,
           vy: Math.sin(ang) * v,
-          r: 0.8 + Math.random() * 1.5,
+          r: 0.7 + Math.random() * 1.1,
         });
       }
       enArbol = new Uint8Array(n);
@@ -158,14 +158,14 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
       const n = pts.length;
 
       // 1. vecinos cercanos: trazos de tiza muy tenues
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = 0.5;
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
           const dx = pts[i].x - pts[j].x;
           const dy = pts[i].y - pts[j].y;
           const d = Math.sqrt(dx * dx + dy * dy);
           if (d < RADIO_VECINO) {
-            ctx.strokeStyle = `rgba(236,233,223,${(1 - d / RADIO_VECINO) * (hero ? 0.16 : 0.12)})`;
+            ctx.strokeStyle = `rgba(43,41,37,${(1 - d / RADIO_VECINO) * (hero ? 0.13 : 0.1)})`;
             ctx.beginPath();
             ctx.moveTo(pts[i].x, pts[i].y);
             ctx.lineTo(pts[j].x, pts[j].y);
@@ -177,8 +177,8 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
       // 2. árbol generador mínimo en tiza de color
       const total = prim();
       ctx.lineCap = 'round';
-      ctx.lineWidth = hero ? 1.35 : 1.1;
-      ctx.strokeStyle = `rgba(${ar},${ag},${ab},${hero ? 0.62 : 0.5})`;
+      ctx.lineWidth = hero ? 1 : 0.85;
+      ctx.strokeStyle = `rgba(${ar},${ag},${ab},${hero ? 0.6 : 0.48})`;
       ctx.beginPath();
       for (let j = 0; j < n; j++) {
         const k = padre[j];
@@ -189,7 +189,7 @@ const { mode = 'quiet', color = '#f2d06b' } = Astro.props;
       ctx.stroke();
 
       // 3. puntos
-      ctx.fillStyle = 'rgba(236,233,223,0.85)';
+      ctx.fillStyle = 'rgba(43,41,37,0.7)';
       for (const p of pts) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);

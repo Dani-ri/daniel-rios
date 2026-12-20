@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Principales from './Principales.astro';
 import IndiceMaster from './IndiceMaster.astro';
+import Dibujo from './Dibujo.astro';
 import { site } from '../data/site';
 import { perfil } from '../data/perfil';
 import { ui, rutas, type Lang } from '../i18n/ui';
@@ -16,8 +17,16 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
 ---
 
 <Base board="hero" current="inicio" lang={lang} alt={rutas.inicio[otro]}>
+  <div class="cuaderno">
+  <!-- El hilo que recorre la portada de arriba abajo (lo traza el script del final) -->
+  <svg class="hilo" aria-hidden="true" focusable="false"><path /><circle r="2.6" /></svg>
+
   <!-- ============================ PORTADA ============================ -->
   <section class="portada">
+    <figure class="nota nota-portada" aria-hidden="true">
+      <Dibujo nombre="fourier" />
+      <figcaption class="nota-dibujo">{ui.notaFourier[lang]}</figcaption>
+    </figure>
     <div class="wrap portada-inner">
       <p class="etiqueta">{perfil.etiqueta[lang]}</p>
       <h1>Daniel<br />Ríos Palencia</h1>
@@ -43,11 +52,17 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
         <p>{ui.principalesIntro[lang]}</p>
       </header>
       <Principales lang={lang} />
+
+      <!-- El muestrario: garabatos matemáticos en una tira de celdas -->
+      <div class="muestrario" aria-hidden="true">
+        <p class="nota-dibujo">{ui.muestrario[lang]}</p>
+        <div class="celdas"><Dibujo nombre="celdas" /></div>
+      </div>
     </div>
   </section>
 
   <!-- ============================ SOBRE MÍ ============================ -->
-  <section id="sobre-mi" class="bloque">
+  <section id="sobre-mi" class="bloque papel-rosa">
     <div class="wrap sobre">
       <div class="prose">
         <h2>{ui.navSobreMi[lang]}</h2>
@@ -78,6 +93,10 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
             ))
           }
         </ul>
+        <figure class="nota nota-lateral" aria-hidden="true">
+          <Dibujo nombre="campana" />
+          <figcaption class="nota-dibujo">{ui.notaCampana[lang]}</figcaption>
+        </figure>
       </aside>
     </div>
 
@@ -97,10 +116,14 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   </section>
 
   <!-- ============================ EXPERIENCIA ============================ -->
-  <section id="experiencia" class="bloque">
+  <section id="experiencia" class="bloque papel-salvia">
     <div class="wrap">
-      <header class="cabecera-seccion">
+      <header class="cabecera-seccion con-nota">
         <h2>{ui.experiencia[lang]}</h2>
+        <figure class="nota nota-cabecera" aria-hidden="true">
+          <Dibujo nombre="grafo" />
+          <figcaption class="nota-dibujo">{ui.notaGrafo[lang]}</figcaption>
+        </figure>
       </header>
       <div class="experiencia">
         {
@@ -163,8 +186,12 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   </section>
 
   <!-- ============================ CONTACTO ============================ -->
-  <section id="contacto" class="bloque">
+  <section id="contacto" class="bloque noche">
     <div class="wrap contacto">
+      <figure class="ondas" aria-hidden="true">
+        <Dibujo nombre="ondas" />
+        <figcaption class="nota-dibujo">{ui.notaOndas[lang]}</figcaption>
+      </figure>
       <h2>{ui.contactoTitulo[lang]}</h2>
       <p>{perfil.contacto[lang]}</p>
       <p class="enlaces">
@@ -174,9 +201,127 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
       </p>
     </div>
   </section>
+  </div>
 </Base>
 
+<script>
+  // El hilo: una línea fina que baja serpenteando por toda la portada y se va
+  // dibujando a medida que bajas. Con «reducir movimiento» se ve entera.
+  const cuaderno = document.querySelector<HTMLElement>('.cuaderno');
+  const svg = cuaderno?.querySelector<SVGSVGElement>('.hilo');
+  const camino = svg?.querySelector('path');
+  const punta = svg?.querySelector('circle');
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let largo = 0;
+
+  function trazar() {
+    if (!cuaderno || !svg || !camino) return;
+    const W = cuaderno.clientWidth;
+    const H = cuaderno.scrollHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.style.height = `${H}px`;
+    // puntos cada ~160 px con un vaivén suave (suma de dos senos) alrededor del centro
+    const paso = 160;
+    const amp = Math.min(W * 0.32, 420);
+    const pts: [number, number][] = [];
+    for (let y = 0; y <= H + paso; y += paso) {
+      const x = W * 0.62 + amp * (0.7 * Math.sin(y / 900 + 0.6) + 0.3 * Math.sin(y / 330 + 2.1));
+      pts.push([Math.max(12, Math.min(W - 12, x)), Math.min(y, H - 6)]);
+    }
+    // curva suave por los puntos (Catmull-Rom convertida a Bézier)
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    camino.setAttribute('d', d);
+    largo = camino.getTotalLength();
+    camino.style.strokeDasharray = `${largo}`;
+    avanzar();
+  }
+
+  function avanzar() {
+    if (!cuaderno || !camino || !punta || !largo) return;
+    const H = cuaderno.scrollHeight;
+    const hecho = quieto ? 1 : Math.min(1, (window.scrollY + window.innerHeight * 0.75) / H);
+    camino.style.strokeDashoffset = `${largo * (1 - hecho)}`;
+    const p = camino.getPointAtLength(largo * hecho);
+    punta.setAttribute('cx', p.x.toFixed(1));
+    punta.setAttribute('cy', p.y.toFixed(1));
+  }
+
+  if (cuaderno) {
+    trazar();
+    new ResizeObserver(() => trazar()).observe(cuaderno);
+    window.addEventListener('scroll', avanzar, { passive: true });
+  }
+</script>
+
 <style>
+  /* ---------- El cuaderno y su hilo ---------- */
+  .cuaderno {
+    position: relative;
+  }
+  .hilo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+  /* el hilo pasa por debajo del texto y de las notas, como si estuviera cosido al papel */
+  .cuaderno .wrap:not(.leyenda) {
+    position: relative;
+    z-index: 2;
+  }
+  .hilo path {
+    fill: none;
+    stroke: var(--hilo);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    opacity: 0.85;
+  }
+  .hilo circle {
+    fill: var(--hilo);
+  }
+
+  /* Notas de papel con un dibujo y su leyenda escrita a mano */
+  .nota {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding: 1rem 1.1rem 0.8rem;
+  }
+  .nota::before,
+  .nota::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+    mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+  }
+  .nota::before {
+    z-index: -1;
+    background: var(--board-raised);
+  }
+  .nota::after {
+    z-index: -2;
+    background: rgba(70, 58, 40, 0.14);
+    transform: translate(5px, 6px);
+  }
+  .nota figcaption {
+    margin-top: 0.4rem;
+    text-align: center;
+  }
+
   /* ---------- Portada ---------- */
   .portada {
     min-height: calc(100svh - 3.2rem);
@@ -189,133 +334,210 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .portada-inner {
     width: 100%;
   }
+  .nota-portada {
+    position: absolute;
+    right: max(2rem, calc((100vw - var(--wide)) / 2 + 1rem));
+    top: 22%;
+    z-index: 2;
+    width: 15.5rem;
+    transform: rotate(2.2deg);
+  }
   .etiqueta {
     display: inline-flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    gap: 0.7rem;
+    font-family: var(--mano);
+    font-size: 1.02rem;
+    text-transform: lowercase;
     color: var(--accent);
-    padding: 0.35rem 0.7rem 0.35rem 0;
-    margin-bottom: 1.8rem;
-    background: color-mix(in srgb, var(--board) 80%, transparent);
+    margin-bottom: 1.6rem;
   }
   .etiqueta::before {
-    content: '';
+    content: '✳';
     flex: none;
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-top: 0.42em;
-    background: var(--accent);
+    color: var(--rosa);
   }
   .portada h1 {
-    font-size: clamp(3.2rem, 10vw, 8.2rem);
-    line-height: 0.92;
-    letter-spacing: -0.055em;
-    font-weight: 600;
-    margin-bottom: 1.8rem;
+    font-size: clamp(2.6rem, 5.8vw, 4.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-family: var(--sans);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
     text-shadow:
-      0 0 24px var(--board),
-      0 0 48px var(--board);
+      0 0 18px var(--board),
+      0 0 36px var(--board);
   }
   .lema {
-    font-size: clamp(1.4rem, 2.8vw, 2rem);
-    font-weight: 400;
-    letter-spacing: -0.025em;
-    line-height: 1.25;
-    max-width: 40rem;
+    font-family: var(--mano);
+    font-size: clamp(1.3rem, 2.3vw, 1.65rem);
+    line-height: 1.4;
+    max-width: 38rem;
     color: var(--chalk);
-    text-shadow: 0 0 18px var(--board);
+    text-shadow: 0 0 14px var(--board);
     margin-bottom: 1.1rem;
   }
   .lede {
-    font-size: clamp(1.02rem, 1.6vw, 1.15rem);
-    line-height: 1.6;
+    font-size: clamp(1.02rem, 1.5vw, 1.12rem);
+    line-height: 1.65;
     max-width: 38rem;
     color: var(--chalk-2);
-    text-shadow: 0 0 18px var(--board);
+    text-shadow: 0 0 14px var(--board), 0 0 4px var(--board);
     margin-bottom: 2rem;
   }
   .enlaces {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
+    gap: 0.9rem;
   }
+  /* Botones con borde de trazo a mano (radios desiguales) */
   .enlaces a {
     text-decoration: none;
-    padding: 0.65rem 1.1rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--board) 80%, transparent);
+    padding: 0.5rem 1.15rem;
+    border: 1px solid var(--chalk-2);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    background: color-mix(in srgb, var(--board) 85%, transparent);
     color: var(--chalk);
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
+    font-family: var(--mano);
+    font-size: 1.05rem;
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
   .enlaces a.principal {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--board-deep);
-    font-weight: 500;
+    border-color: var(--chalk);
+    background: var(--chalk);
+    color: var(--board);
   }
   .enlaces a:hover {
     border-color: var(--accent);
     color: var(--accent);
   }
   .enlaces a.principal:hover {
-    color: var(--board-deep);
-    background: color-mix(in srgb, var(--accent) 85%, white);
+    color: var(--board);
+    border-color: var(--accent);
+    background: var(--accent);
   }
   .leyenda {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 1.2rem;
+    z-index: 2;
     margin: 0 auto;
-    font-family: var(--mono);
-    font-size: 0.72rem;
+    font-family: var(--mano);
+    font-size: 0.88rem;
     color: var(--chalk-3);
   }
   .leyenda span {
     color: var(--accent);
+    font-family: var(--sans);
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- Bloques: un panel de pizarra encima del fondo animado ---------- */
+  /* ---------- Bloques: hojas del cuaderno encima del fondo animado ---------- */
   .bloque {
-    padding: 5rem 0 1rem;
-    background: color-mix(in srgb, var(--board) 84%, transparent);
+    position: relative;
+    padding: 5.5rem 0 2rem;
+    background: color-mix(in srgb, var(--board) 86%, transparent);
     counter-increment: bloque;
   }
+  /* Secciones de papel de color o de noche, con el borde de arriba rasgado */
+  .papel-rosa,
+  .papel-salvia,
+  .noche {
+    --fondo: var(--papel-rosa);
+    background: var(--fondo);
+    margin-top: 1rem;
+  }
+  .papel-salvia {
+    --fondo: var(--papel-salvia);
+  }
+  .noche {
+    --fondo: var(--noche);
+    --chalk: #ebe5d8;
+    --chalk-2: #c4bdaf;
+    --chalk-3: #918a7d;
+    --rule: #45413a;
+    --rule-soft: #34312c;
+    --board: var(--noche);
+    --board-raised: #2d2a26;
+    --accent: #c5b06d;
+    color: var(--chalk);
+  }
+  .papel-rosa::before,
+  .papel-salvia::before,
+  .noche::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 16px;
+    background: var(--fondo);
+    -webkit-mask: var(--corte) 0 0 / 100% 100% no-repeat;
+    mask: var(--corte) 0 0 / 100% 100% no-repeat;
+  }
   .bloque h2 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    letter-spacing: -0.04em;
+    font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+    text-transform: lowercase;
     margin-bottom: 1rem;
   }
-  /* Encima de cada título de sección, una línea fina y su número (§ 01, § 02...) */
+  /* Encima de cada título, su número escrito a mano (§ 1, § 2...) */
   .bloque h2::before {
-    content: '§ ' counter(bloque, decimal-leading-zero);
+    content: '§ ' counter(bloque);
     display: block;
-    padding-top: 0.85rem;
-    margin-bottom: 1.3rem;
-    border-top: 1px solid var(--rule);
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
     color: var(--accent);
   }
   .cabecera-seccion {
-    margin-bottom: 2rem;
+    margin-bottom: 2.6rem;
+    text-align: center;
   }
   .cabecera-seccion p {
     color: var(--chalk-2);
-    max-width: 42rem;
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cabecera-seccion.con-nota {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .cabecera-seccion.con-nota h2 {
+    grid-column: 2;
+  }
+  .nota-cabecera {
+    grid-column: 3;
+    justify-self: end;
+    width: 13.5rem;
+    transform: rotate(-1.8deg);
   }
 
-  /* ---------- Cifras ---------- */
+  /* ---------- Muestrario ---------- */
+  .muestrario {
+    margin: 5rem 0 2rem;
+    text-align: center;
+  }
+  .muestrario .nota-dibujo {
+    margin-bottom: 1rem;
+  }
+  .celdas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    border-top: 1px dashed var(--rule);
+    border-left: 1px dashed var(--rule);
+  }
+  .celdas :global(.celda) {
+    width: 100%;
+    height: auto;
+    padding: 18%;
+    border-right: 1px dashed var(--rule);
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  /* ---------- Sobre mí ---------- */
   .sobre {
     display: grid;
     grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
@@ -332,11 +554,8 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     padding-top: 0.6rem;
   }
   .lateral h3 {
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    text-transform: lowercase;
     color: var(--chalk-3);
     margin: 0 0 1.1rem;
   }
@@ -344,7 +563,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     list-style: none;
     margin: 0 0 2.2rem;
     padding: 0 0 0 1.2rem;
-    border-left: 1px solid var(--rule);
+    border-left: 1px solid var(--chalk-3);
   }
   .linea li {
     position: relative;
@@ -354,25 +573,27 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .linea li::before {
     content: '';
     position: absolute;
-    left: calc(-1.2rem - 3px);
-    top: 0.5rem;
+    left: calc(-1.2rem - 4px);
+    top: 0.45rem;
     width: 7px;
     height: 7px;
-    background: var(--board);
-    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--fondo, var(--board));
+    border: 1px solid var(--chalk);
   }
   .linea li:first-child::before {
-    background: var(--accent);
+    background: var(--rosa);
+    border-color: var(--rosa);
   }
   .anio {
-    font-family: var(--mono);
-    font-size: 0.76rem;
+    font-family: var(--mano);
+    font-size: 0.95rem;
     color: var(--accent);
   }
   .que {
-    font-weight: 500;
-    font-size: 1.1rem;
-    letter-spacing: -0.015em;
+    font-family: var(--mano);
+    font-size: 1.2rem;
+    line-height: 1.3;
     color: var(--chalk);
   }
   .donde {
@@ -391,33 +612,54 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     display: grid;
     gap: 0.3rem;
   }
+  .nota-lateral {
+    margin-top: 2.6rem;
+    max-width: 16rem;
+    transform: rotate(1.6deg);
+  }
 
   .pilares {
     list-style: none;
-    margin: 3rem 0 0;
+    margin: 3.5rem 0 1rem;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.3rem;
+    gap: 1.8rem;
   }
+  /* Tres notas de papel rasgado, un poco torcidas */
   .pilares li {
     position: relative;
-    padding: 1.4rem 1.4rem 1.1rem;
-    border: 1px solid var(--rule-soft);
-    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
+    isolation: isolate;
+    padding: 1.5rem 1.5rem 1.2rem;
+    transform: rotate(-0.6deg);
   }
-  /* Marcas de esquina en el color de cada área (ver --esquinas en global.css) */
-  .pilares li::before {
+  .pilares li:nth-child(2) {
+    transform: rotate(0.5deg) translateY(0.6rem);
+  }
+  .pilares li:nth-child(3) {
+    transform: rotate(-0.3deg);
+  }
+  .pilares li::before,
+  .pilares li::after {
     content: '';
     position: absolute;
-    inset: -1px;
+    inset: 0;
     pointer-events: none;
-    color: var(--c);
-    background: var(--esquinas);
+    -webkit-mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+    mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+  }
+  .pilares li::before {
+    z-index: -1;
+    background: var(--board-raised);
+  }
+  .pilares li::after {
+    z-index: -2;
+    background: rgba(70, 58, 40, 0.14);
+    transform: translate(5px, 6px);
   }
   .pilares h3 {
-    font-size: 1.3rem;
-    letter-spacing: -0.025em;
+    font-size: 1.35rem;
+    text-transform: lowercase;
     color: var(--c);
     margin-bottom: 0.6rem;
   }
@@ -426,8 +668,8 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     font-size: 0.95rem;
   }
   .pilares .herr {
-    font-family: var(--mono);
-    font-size: 0.74rem;
+    font-family: var(--mano);
+    font-size: 0.9rem;
     color: var(--chalk-3);
     margin-bottom: 0;
   }
@@ -436,32 +678,39 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .experiencia {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.3rem;
+    gap: 2rem;
   }
   .puesto {
     position: relative;
-    padding: 1.5rem 1.6rem 1.4rem;
-    border: 1px solid var(--rule-soft);
-    background: color-mix(in srgb, var(--board-raised) 70%, transparent);
+    isolation: isolate;
+    padding: 1.7rem 1.8rem 1.5rem;
   }
-  .puesto::before {
+  .puesto::before,
+  .puesto::after {
     content: '';
     position: absolute;
-    inset: -1px;
+    inset: 0;
     pointer-events: none;
-    color: var(--chalk-3);
-    background: var(--esquinas);
+    -webkit-mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+    mask: var(--rasgado) 0 0 / 100% 100% no-repeat;
+  }
+  .puesto::before {
+    z-index: -1;
+    background: var(--board-raised);
+  }
+  .puesto::after {
+    z-index: -2;
+    background: rgba(70, 58, 40, 0.14);
+    transform: translate(5px, 6px);
   }
   .fechas {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
+    font-family: var(--mano);
+    font-size: 0.95rem;
     color: var(--accent);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
   }
   .puesto h3 {
-    font-size: 1.6rem;
-    letter-spacing: -0.03em;
+    font-size: 1.7rem;
   }
   .cargo {
     color: var(--chalk);
@@ -470,7 +719,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .logros {
     margin: 0 0 1rem;
     padding-left: 1.15rem;
-    list-style-type: square;
+    list-style-type: '–  ';
   }
   .logros li {
     color: var(--chalk-2);
@@ -483,25 +732,25 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .chips li {
-    font-family: var(--mono);
-    font-size: 0.72rem;
+    font-family: var(--mano);
+    font-size: 0.88rem;
     color: var(--chalk-2);
-    border: 1px solid var(--rule);
-    padding: 0.15rem 0.55rem;
-    background: color-mix(in srgb, var(--board-deep) 50%, transparent);
+    border: 1px solid var(--chalk-3);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 0.05rem 0.6rem;
   }
   .herramientas {
-    margin-top: 3rem;
+    margin-top: 3.2rem;
   }
   .herramientas h3 {
-    font-size: 1.4rem;
-    letter-spacing: -0.025em;
+    font-size: 1.5rem;
+    text-transform: lowercase;
     margin-bottom: 1.1rem;
   }
   .herramientas dl {
@@ -517,29 +766,52 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
   }
   .herramientas dt {
     color: var(--chalk-3);
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--mano);
+    font-size: 0.95rem;
+    text-transform: lowercase;
   }
   .herramientas dd {
     margin: 0;
   }
 
-  /* ---------- Índice por asignatura ---------- */
-  /* ---------- Contacto ---------- */
+  /* ---------- Contacto (de noche) ---------- */
   #contacto {
-    padding-bottom: 4rem;
+    padding-bottom: 5rem;
+    margin-bottom: -6rem;
+  }
+  .contacto {
+    text-align: center;
   }
   .contacto p {
     color: var(--chalk-2);
     font-size: 1.1rem;
-    max-width: 40rem;
+    max-width: 38rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .contacto .enlaces {
+    justify-content: center;
+  }
+  .ondas {
+    margin: 0 auto 1rem;
+    max-width: 26rem;
+    color: var(--chalk-3);
+  }
+  .ondas figcaption {
+    margin-top: 0.4rem;
   }
 
+  @media (max-width: 1100px) {
+    .nota-portada {
+      display: none;
+    }
+  }
   @media (max-width: 1000px) {
     .pilares {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .celdas {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
   @media (max-width: 900px) {
@@ -550,11 +822,22 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
     .experiencia {
       grid-template-columns: minmax(0, 1fr);
     }
+    .cabecera-seccion.con-nota {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cabecera-seccion.con-nota h2,
+    .nota-cabecera {
+      grid-column: 1;
+      justify-self: center;
+    }
   }
   @media (max-width: 640px) {
     .leyenda {
       position: static;
       margin-top: 3rem;
+    }
+    .celdas {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .herramientas dl > div {
       grid-template-columns: minmax(0, 1fr);

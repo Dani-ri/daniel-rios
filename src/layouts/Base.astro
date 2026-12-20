@@ -25,7 +25,7 @@ const otro: Lang = lang === 'es' ? 'en' : 'es';
 const {
   title,
   description = ui.descripcionSitio[lang],
-  accent = '#f2d06b',
+  accent = '#5f7f58',
   board = 'quiet',
   current,
   alt = rutas.inicio[otro],
@@ -47,7 +47,7 @@ const altAbs = absoluta(alt);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1a2420" />
+    <meta name="theme-color" content="#f1ece1" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -56,8 +56,8 @@ const altAbs = absoluta(alt);
     {aquiAbs && <link rel="alternate" hreflang={lang} href={aquiAbs} />}
     {altAbs && <link rel="alternate" hreflang={otro} href={altAbs} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"
@@ -76,6 +76,13 @@ const altAbs = absoluta(alt);
   </head>
   <body style={`--accent: ${accent}`}>
     <a class="skip" href="#contenido">{ui.saltar[lang]}</a>
+    <!-- Filtro que hace temblar un poco los trazos de los dibujos, como hechos a mano -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="trazo" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="2.2" />
+      </filter>
+    </svg>
     <ChalkBoard mode={board} color={accent} />
 
     <header class="topbar">
@@ -112,13 +119,14 @@ const altAbs = absoluta(alt);
 
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p>{site.name}, 2026. {ui.pie[lang]}</p>
+        <p class="firma">{site.name.toLowerCase()} · {ui.firma[lang]} · 2026 <span aria-hidden="true">∎</span></p>
         <ul>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           {/* <li><a href={site.github} rel="me">GitHub</a></li> */}
           <li><a href={rutas.cv[lang]} target="_blank" rel="noopener">{ui.navCV[lang]}</a></li>
           <li><a href={alt} hreflang={otro} data-idioma={otro}>{otro === 'en' ? 'English' : 'Español'}</a></li>
         </ul>
+        <p class="hecho">{ui.pie[lang]}</p>
       </div>
     </footer>
 

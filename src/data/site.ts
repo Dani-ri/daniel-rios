@@ -41,7 +41,7 @@ export const courses: Course[] = [
       es: 'Heurísticas, metaheurísticas y programación lineal para problemas combinatorios y geométricos.',
       en: 'Heuristics, metaheuristics and linear programming for combinatorial and geometric problems.',
     },
-    color: '#f2d06b',
+    color: '#9c8037',
   },
   {
     slug: 'mdl',
@@ -50,7 +50,7 @@ export const courses: Course[] = [
       es: 'Grafos, localización y rutas: programación entera escrita y resuelta en GAMS.',
       en: 'Graphs, facility location and routing: integer programming written and solved in GAMS.',
     },
-    color: '#8ec5e8',
+    color: '#4f6f9f',
   },
   {
     slug: 'mna',
@@ -59,7 +59,7 @@ export const courses: Course[] = [
       es: 'Ecuaciones diferenciales: volúmenes finitos, elementos finitos y el método del disparo en MATLAB.',
       en: 'Differential equations: finite volumes, finite elements and the shooting method in MATLAB.',
     },
-    color: '#f1a7a0',
+    color: '#a84a3f',
   },
   {
     slug: 'eamd',
@@ -68,7 +68,7 @@ export const courses: Course[] = [
       es: 'Series temporales con la metodología Box-Jenkins y análisis crítico de datos.',
       en: 'Time series with the Box-Jenkins methodology and critical data analysis.',
     },
-    color: '#a7dbb1',
+    color: '#5f7f58',
   },
 ];
 
@@ -134,7 +134,7 @@ export const projects: Project[] = [
       es: 'Trabajo de fin de grado, Universidad Autónoma de Madrid',
       en: 'Bachelor’s thesis, Universidad Autónoma de Madrid',
     },
-    color: '#c9b6f2',
+    color: '#6f5f99',
     kind: { es: 'Grado en Matemáticas, curso 2024-2025', en: 'BSc in Mathematics, 2024-2025' },
     title: {
       es: 'GANs para superresolución fotorrealista',
@@ -183,7 +183,7 @@ export const projects: Project[] = [
       es: 'Proyecto personal de finanzas cuantitativas',
       en: 'Personal quantitative-finance project',
     },
-    color: '#8fd3c8',
+    color: '#3f7d76',
     kind: { es: 'Valoración de derivados', en: 'Derivatives pricing' },
     date: '2026-12',
     title: {
@@ -234,7 +234,7 @@ export const projects: Project[] = [
       es: 'Proyecto personal de inteligencia artificial',
       en: 'Personal artificial-intelligence project',
     },
-    color: '#f5b97a',
+    color: '#8d5478',
     kind: { es: 'Interpretabilidad mecanicista', en: 'Mechanistic interpretability' },
     date: '2026-12',
     title: {
@@ -496,7 +496,7 @@ export function getProject(slug: string): Project {
 
 /** Color de un proyecto: el de su asignatura o, si no tiene, el suyo propio. */
 export function projectColor(p: Project): string {
-  return p.course ? getCourse(p.course).color : (p.color ?? '#f2d06b');
+  return p.course ? getCourse(p.course).color : (p.color ?? '#9c8037');
 }
 
 /** Los proyectos principales, en su orden. */
